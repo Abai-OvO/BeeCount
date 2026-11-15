@@ -77,11 +77,21 @@ class TransactionTileBinding extends ConsumerWidget {
         accountName: !accountsEnabled
             ? null
             : transfer
-                ? [row.account?.name, row.toAccount?.name]
-                    .whereType<String>()
-                    .join(' → ')
-                // 账户详情页等单账户上下文:页面标题已宣告账户,普通行不再
-                // 重复展示账户 chip(Redundant Entry),给余额标签腾出空间。
+                ? showAccountChip
+                    ? [row.account?.name, row.toAccount?.name]
+                        .whereType<String>()
+                        .join(' → ')
+                    // 单账户上下文:省略本账户,chip 只显示对方账户 ——
+                    // 转出/转入方向由金额符号(−/+)与 transferDirection
+                    // 表达,避免「本账户 → 对方」整串挤占元数据行。
+                    : (transferDirection == -1
+                        ? row.toAccount?.name
+                        : transferDirection == 1
+                            ? row.account?.name
+                            : [row.account?.name, row.toAccount?.name]
+                                .whereType<String>()
+                                .join(' → '))
+                // 普通行:页面标题已宣告账户,不再重复展示(Redundant Entry)。
                 : showAccountChip
                     ? row.account?.name
                     : null,
