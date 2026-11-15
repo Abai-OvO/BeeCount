@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:beecount/data/db.dart';
-import 'package:beecount/widgets/biz/account_selector.dart';
+import 'package:beecount/pages/shared/selectors/account_selector.dart';
 
 Account _acc(int id, String name) => Account(
       id: id,

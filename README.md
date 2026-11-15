@@ -1,7 +1,5 @@
 # 蜜蜂记账(BeeCount) &nbsp; [English](README_EN.md)
 
-> 🧪 **[4.x 内测：下载 Android 安装包、查看注意事项与反馈问题](https://github.com/TNT-Likely/BeeCount/issues/580)**
-
 <div align="center">
 
 ![GitHub stars](https://img.shields.io/github/stars/TNT-Likely/BeeCount?style=social)
@@ -30,7 +28,7 @@
 <br/>
 <br/>
 
-[🌐 官网](https://count.beejz.com) · [📖 文档](https://count.beejz.com/docs/intro) · [💝 捐赠](#-捐赠支持) · [🤝 商务合作](mailto:sunxiaoyes@outlook.com?subject=BeeCount%20Business%20Inquiry) · [💬 Telegram](https://t.me/beecount) · [📦 APK](https://github.com/TNT-Likely/BeeCount/releases/latest) · [🚀 TestFlight](https://testflight.apple.com/join/Eaw2rWxa)
+[🌐 官网](https://count.beejz.com) · [📖 文档](https://count.beejz.com/docs/intro) · [Logo 设计共创](https://github.com/TNT-Likely/BeeCount/issues/608) · [💝 捐赠](#-捐赠支持) · [🤝 商务合作](mailto:sunxiaoyes@outlook.com?subject=BeeCount%20Business%20Inquiry) · [💬 Telegram](https://t.me/beecount) · [📦 APK](https://github.com/TNT-Likely/BeeCount/releases/latest) · [🚀 TestFlight](https://testflight.apple.com/join/Eaw2rWxa)
 
 </div>
 
@@ -119,12 +117,92 @@
 
 ## 📸 截图预览
 
+v4 真实 App 界面与操作演示，使用独立模拟器和合成示例数据。这里维护一套通用素材，不按平台重复展示。
+
+### 操作演示
+
+手动记账、图片识别与 AI 对话，选择顺手的记录方式。以下为真实 App 操作录屏，图片识别与 AI 对话调用实际模型。
+
 <div align="center">
-  <img src="demo/videos/zh/01-add-transaction.gif" alt="快速记账" width="200" />
-  <img src="demo/videos/zh/02-ocr-recognition.gif" alt="AI 图片记账" width="200" />
-  <img src="demo/videos/zh/04-data-analysis.gif" alt="数据分析" width="200" />
-  <img src="demo/videos/zh/05-copy-transaction.gif" alt="长按复制交易" width="200" />
+  <img src="demo/videos/v4/zh/light/01-add-transaction.gif" alt="随手记一笔" width="200" />
+  <img src="demo/videos/v4/zh/light/03-ai-photo-recognition.gif" alt="图片识别记账" width="200" />
+  <img src="demo/videos/v4/zh/light/02-ai-chat.gif" alt="和 AI 聊聊账本" width="200" />
 </div>
+
+<details>
+<summary>更多操作与暗黑模式</summary>
+
+<div align="center">
+  <img src="demo/videos/v4/zh/light/04-data-analysis.gif" alt="看懂收支变化" width="200" />
+  <img src="demo/videos/v4/zh/light/05-copy-transaction.gif" alt="复制交易" width="200" />
+  <img src="demo/videos/v4/zh/light/06-import-ledger.gif" alt="导入账单" width="200" />
+</div>
+
+<div align="center">
+  <img src="demo/videos/v4/zh/dark/01-add-transaction.gif" alt="随手记一笔" width="200" />
+  <img src="demo/videos/v4/zh/dark/03-ai-photo-recognition.gif" alt="图片识别记账" width="200" />
+  <img src="demo/videos/v4/zh/dark/02-ai-chat.gif" alt="和 AI 聊聊账本" width="200" />
+</div>
+
+<div align="center">
+  <img src="demo/videos/v4/zh/dark/04-data-analysis.gif" alt="看懂收支变化" width="200" />
+  <img src="demo/videos/v4/zh/dark/05-copy-transaction.gif" alt="复制交易" width="200" />
+  <img src="demo/videos/v4/zh/dark/06-import-ledger.gif" alt="导入账单" width="200" />
+</div>
+
+
+**iOS 快捷指令**：手动运行快捷指令，截屏后在后台识别并入账。
+
+<div align="center">
+  <img src="demo/videos/v4/zh/light/07-ios-shortcut.gif" alt="iOS 快捷指令自动记账，手动触发演示" width="240" />
+</div>
+
+</details>
+
+### 界面预览
+
+收支、记账、洞察、预算、资产与多账本，串起日常记账的完整路径。
+
+<div align="center">
+  <img src="preview/v4/zh/light/01-home.png" alt="明细" width="200" />
+  <img src="preview/v4/zh/light/05-transaction.png" alt="记一笔" width="200" />
+  <img src="preview/v4/zh/light/02-analytics.png" alt="洞察" width="200" />
+</div>
+
+<div align="center">
+  <img src="preview/v4/zh/light/06-budgets.png" alt="预算" width="200" />
+  <img src="preview/v4/zh/light/03-accounts.png" alt="资产" width="200" />
+  <img src="preview/v4/zh/light/04-ledgers.png" alt="多账本" width="200" />
+</div>
+
+<details>
+<summary>更多页面与暗黑模式</summary>
+
+<div align="center">
+  <img src="preview/v4/zh/light/08-tags.png" alt="彩色标签" width="200" />
+  <img src="preview/v4/zh/light/10-categories.png" alt="分类管理" width="200" />
+  <img src="preview/v4/zh/light/11-personalization.png" alt="主题配色" width="200" />
+</div>
+
+<div align="center">
+  <img src="preview/v4/zh/light/12-search.png" alt="搜索" width="200" />
+  <img src="preview/v4/zh/light/09-cloud.png" alt="云服务" width="200" />
+  <img src="preview/v4/zh/light/07-mine.png" alt="我的" width="200" />
+</div>
+
+<div align="center">
+  <img src="preview/v4/zh/dark/01-home.png" alt="明细" width="200" />
+  <img src="preview/v4/zh/dark/05-transaction.png" alt="记一笔" width="200" />
+  <img src="preview/v4/zh/dark/02-analytics.png" alt="洞察" width="200" />
+</div>
+
+<div align="center">
+  <img src="preview/v4/zh/dark/06-budgets.png" alt="预算" width="200" />
+  <img src="preview/v4/zh/dark/03-accounts.png" alt="资产" width="200" />
+  <img src="preview/v4/zh/dark/04-ledgers.png" alt="多账本" width="200" />
+</div>
+
+</details>
 
 ### 桌面小组件
 
@@ -135,40 +213,6 @@
 
 <div align="center">
   <img src="demo/widgets/widgets-showcase-zh.png" alt="桌面小组件全家福:收支速览 / 净资产 / 快速记账 / 预算进度 / 最近交易 / 综合仪表盘 / 消费节奏 / 记账连续蜂迹" width="820" />
-</div>
-
-</details>
-
-<details>
-<summary>更多截图（主要功能 / 暗黑模式）</summary>
-
-### 9 大功能主题
-
-<div align="center">
-  <img src="preview/store-zh/01-home.png" alt="首页" width="200" />
-  <img src="preview/store-zh/02-open-source.png" alt="云服务" width="200" />
-  <img src="preview/store-zh/03-analytics.png" alt="数据分析" width="200" />
-</div>
-
-<div align="center">
-  <img src="preview/store-zh/04-ai.png" alt="AI 智能记账" width="200" />
-  <img src="preview/store-zh/05-add.png" alt="记一笔" width="200" />
-  <img src="preview/store-zh/06-ledgers.png" alt="多账本" width="200" />
-</div>
-
-<div align="center">
-  <img src="preview/store-zh/07-tags.png" alt="彩色标签" width="200" />
-  <img src="preview/store-zh/08-accounts.png" alt="资产管理" width="200" />
-  <img src="preview/store-zh/09-mine.png" alt="设置中心" width="200" />
-</div>
-
-### 暗黑模式
-
-<div align="center">
-  <img src="preview/dark/zh/01-home.png" alt="首页-暗黑" width="200" />
-  <img src="preview/dark/zh/02-chart-analysis.png" alt="图表分析-暗黑" width="200" />
-  <img src="preview/dark/zh/04-profile.png" alt="我的-暗黑" width="200" />
-  <img src="preview/dark/zh/05-ai-chat.png" alt="AI对话-暗黑" width="200" />
 </div>
 
 </details>
@@ -286,35 +330,31 @@ flutter build apk --flavor prod --release
 
 ---
 
-## 🤝 贡献
+## 🤝 参与贡献
 
 <details>
 <summary>欢迎所有形式的贡献</summary>
 
-- 🐛 [报告 Bug](https://github.com/TNT-Likely/BeeCount/issues/new)
-- 💡 [功能建议](https://github.com/TNT-Likely/BeeCount/discussions/new?category=ideas)
-- 💻 [代码贡献](docs/contributing/CONTRIBUTING_ZH.md#代码贡献流程) · 🌍 [翻译](docs/contributing/CONTRIBUTING_ZH.md#翻译贡献) · 📝 [文档](docs/contributing/CONTRIBUTING_ZH.md#文档贡献) · 🎨 [设计师招募](docs/contributing/CONTRIBUTING_ZH.md#designer-recruitment)
+BeeCount 4.0 已正式上线。无论你是日常用户、开发者、设计师还是译者，都欢迎参与，让蜜蜂记账变得更好。
 
-**快速开始**:Fork → 创建 feature 分支 → 提交 → PR。详细规范见 [完整贡献指南](docs/contributing/CONTRIBUTING_ZH.md)。
+- 🐛 **问题反馈**：发现 Bug？请先搜索已有 [Issues](https://github.com/TNT-Likely/BeeCount/issues)，再[提交问题](https://github.com/TNT-Likely/BeeCount/issues/new)，尽量附上版本、设备信息和复现步骤。
+- 💡 **功能建议**：欢迎在 [Discussions · Ideas](https://github.com/TNT-Likely/BeeCount/discussions/new?category=ideas) 交流使用场景与想法；较大的改动建议先讨论，再开始实现。
+- 💻 **代码贡献**：从 [BeeCount 仓库](https://github.com/TNT-Likely/BeeCount) Fork，创建独立分支，完成修改与测试后提交 Pull Request。
+- 🌍 **翻译与文档**：欢迎补充语言、完善使用文档和开发说明。
+- 🎨 **设计与体验**：欢迎参与 UI/UX、组件和整体视觉体验改进；设计资源与交互原型见 [BeeCount-Design](https://github.com/TNT-Likely/BeeCount-Design)，也可以直接查看 [Figma 设计源文件](https://www.figma.com/design/s7bi4zexefEZkHf6TlHiWX/BeeCount)。同时欢迎参与 [Logo 社区共创](https://github.com/TNT-Likely/BeeCount/issues/608)，详见[设计需求与投稿规范](https://github.com/TNT-Likely/BeeCount/blob/main/docs/branding/LOGO_DESIGN_CHALLENGE.md)。
 
-</details>
+**提交 PR 前请留意：**
+- 一个 PR 尽量聚焦一个问题或一项改进，并说明修改动机与影响范围。
+- 根据改动补充测试；涉及界面变化时，尽量附上截图或录屏。
+- 不要提交真实账单、个人财务数据、密钥、令牌或其他隐私信息。
+- 提交信息与 PR 标题遵循约定式提交规范，使用中文描述。
 
----
+**快速开始**：Fork → 创建 `feature/*` 或 `fix/*` 分支 → 开发与测试 → 提交 → 创建 PR。
 
-## 🎨 皮肤
+详细流程、开发环境、代码规范和 PR 模板请查看[贡献指南](docs/contributing/CONTRIBUTING_ZH.md)。
 
-<details>
-<summary>贡献一款顶部皮肤</summary>
-
-「主题色 + 皮肤 = 顶部头图」。皮肤分**代码皮肤**(`CustomPainter` 画渐变 / 几何,跟随主题色)和**图片皮肤**(SVG,`BoxFit.cover` 铺满头部,可整幅染成主题色)两类。
-
-最简单的方式:照着 [`example_skin.svg`](assets/header_skins/example_skin.svg) 画一张 SVG → 丢进 `assets/header_skins/` → 在 `lib/styles/header_skins.dart` 注册一条 → 加 i18n 名跑 `flutter gen-l10n`。
-
-**完整规范(SVG 要求 + 主题色着色 + 接入步骤)见 [assets/header_skins/README.md](assets/header_skins/README.md)。**
 
 </details>
-
----
 
 ## 💬 常见问题
 
@@ -426,12 +466,13 @@ BeeCount 和 BeeCount Cloud 由同一作者维护。如果这些项目对你有�
 
 ---
 
-## 📦 相关仓库
+## 📦 相关项目
 
-| 仓库 | 说明 |
+| 项目 | 说明 |
 |---|---|
 | [BeeCount-Cloud](https://github.com/TNT-Likely/BeeCount-Cloud) | 自建云同步服务端 + Web 管理端(FastAPI + React) |
 | [BeeCount-Website](https://github.com/TNT-Likely/BeeCount-Website) | 官网 / 文档仓库 |
+| [BeeCount-Design](https://github.com/TNT-Likely/BeeCount-Design) | 4.0 设计源：页面设计、可交互 HTML 原型、组件规范与评审看板；[Figma 设计源文件](https://www.figma.com/design/s7bi4zexefEZkHf6TlHiWX/BeeCount) |
 | [beecount-openharmony](https://github.com/TNT-Likely/beecount-openharmony) | 鸿蒙版本(已停止更新) |
 | [honeycomb](https://github.com/TNT-Likely/honeycomb) | Claude Code 开发脚手架插件市场(本项目开发用的 skills/agents 集合) |
 

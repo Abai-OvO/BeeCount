@@ -1,22 +1,19 @@
-import 'package:drift/drift.dart' as d;
+import '../shared/scaffold/widgets/page_scaffold.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/services.dart';
+import 'package:beecount_ui/beecount_ui.dart';
+import 'package:beecount_business_ui/beecount_business_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
-import '../../providers/budget_providers.dart';
 import '../../data/db.dart';
 import '../../data/repositories/local/local_repository.dart';
 import '../../utils/shared_ledger_picker_filter.dart';
-import '../../widgets/ui/ui.dart';
-import '../../widgets/biz/amount_editor_sheet.dart';
-import '../../widgets/category/category_selector.dart';
-import '../../widgets/transaction/transfer_form.dart';
-import '../../styles/tokens.dart';
-import '../../services/billing/post_processor.dart';
-import '../../services/attachment_service.dart';
-import '../../services/data/tx_author_service.dart';
+import 'recording/bindings/amount_editor_sheet.dart';
+import 'recording/bindings/transfer_form.dart';
+import 'recording/bindings/recording_category_section.dart';
+import 'recording/bindings/recording_save.dart';
 import '../../utils/smart_account_by_category.dart';
 
 /// 交易编辑器页面
@@ -24,8 +21,9 @@ import '../../utils/smart_account_by_category.dart';
 class TransactionEditorPage extends ConsumerStatefulWidget {
   final bool isCopy;
   final String initialKind; // 'expense', 'income', or 'transfer'
-  // quickAdd: 点击分类后在当前弹窗上叠加金额输入
+  // Retained for existing callers; recording now opens the full editor.
   final bool quickAdd;
+
   final int? initialCategoryId;
   final String? initialNote; // 用于金额输入弹窗回填备注
   final double? initialAmount;
@@ -89,388 +87,395 @@ class TransactionEditorPage extends ConsumerStatefulWidget {
       );
 
   @override
-  ConsumerState<TransactionEditorPage> createState() => _TransactionEditorPageState();
+  ConsumerState<TransactionEditorPage> createState() =>
+      _TransactionEditorPageState();
 }
 
-class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage>
-    with SingleTickerProviderStateMixin {
-  late TabController _tab;
-  bool _autoOpened = false;
+class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
+  late int _selectedType;
+  Category? _cardCategory;
+  // 按分类记忆账户:当前分类的使用统计候选(chip 排序)+ 智能默认
+  List<int> _cardUsageOrder = const [];
+  GlobalKey<AmountEditorSheetState> _cardEditorKey =
+      GlobalKey<AmountEditorSheetState>();
+  final _transferEditorKey = GlobalKey<TransferFormState>();
+  bool _cardReset = false;
+  int? _retryTransactionId;
+  bool _cardDirty = false;
+  bool _cardReady = false;
+  bool _cardInitFailed = false;
+  bool _cardSaving = false;
+  int? _cardInitialAccountId;
+  late int _cardLedgerId;
+  late DateTime _cardInitialDate;
 
   @override
   void initState() {
     super.initState();
-    _tab = TabController(length: 3, vsync: this);
-    // 设置初始tab: 0=支出, 1=收入, 2=转账
-    if (widget.initialKind == 'income') {
-      _tab.index = 1;
-    } else if (widget.initialKind == 'transfer') {
-      _tab.index = 2;
-    } else {
-      _tab.index = 0;
-    }
+    _cardInitialDate = widget.initialDate ?? DateTime.now();
+    _selectedType = widget.initialKind == 'income'
+        ? 1
+        : widget.initialKind == 'transfer'
+            ? 2
+            : 0;
+    _cardLedgerId = ref.read(currentLedgerIdProvider);
+    _initializeCardEditor();
+  }
 
-    // 若需要自动打开金额输入，则在首帧后查询分类并触发
-    // 注意：转账类型不走这个逻辑
-    if (widget.quickAdd && widget.initialCategoryId != null && widget.initialKind != 'transfer') {
-      WidgetsBinding.instance.addPostFrameCallback((_) async {
-        if (!mounted || _autoOpened) return;
-        final repo = ref.read(repositoryProvider);
-        // §7 共享账本:initialCategoryId 可能是 synthetic(< 0)— Editor 编辑
-        // 共享账本下记的 tx,反查走 SharedLedger* 表。
-        Category? c;
-        if (widget.initialCategoryId! < 0 && repo is LocalRepository) {
-          c = await repo.db.findCategoryBySyntheticId(widget.initialCategoryId!);
-        } else {
-          c = await repo.getCategoryById(widget.initialCategoryId!);
-        }
-        if (c != null && mounted) {
-          // 切换到对应的 tab
-          final idx = c.kind == 'income' ? 1 : 0;
-          if (_tab.index != idx) _tab.animateTo(idx);
-          _autoOpened = true;
-          // 直接调用 onPick 逻辑，打开金额输入
-          // ignore: use_build_context_synchronously
-          await _onCategorySelected(context, c, c.kind);
-        }
+  Future<void> _initializeCardEditor() async {
+    if (_cardInitFailed) setState(() => _cardInitFailed = false);
+    try {
+      final repo = ref.read(repositoryProvider);
+      final initialId = widget.initialCategoryId;
+      Category? category;
+      if (initialId != null) {
+        category = initialId < 0 && repo is LocalRepository
+            ? await repo.db.findCategoryBySyntheticId(initialId)
+            : await repo.getCategoryById(initialId);
+      }
+      final account = widget.initialAccountId ??
+          (widget.editingTransactionId == null && !widget.isCopy
+              ? await defaultRecordingAccount(
+                  ref, widget.initialKind, _cardLedgerId)
+              : null);
+      if (!mounted) return;
+      setState(() {
+        _cardCategory = category;
+        _cardInitialAccountId = account;
+        _cardReady = true;
       });
+      // 深链带分类无账户时,统计优先于全局默认(上面已应用全局默认)
+      if (category != null) {
+        await _applyCardSmartDefault(category, widget.initialKind);
+      }
+    } catch (_) {
+      if (mounted) setState(() => _cardInitFailed = true);
     }
-    // 注意：转账编辑模式不需要在这里做任何操作，让 TransferForm 自己处理
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
-        children: [
-          // 紧凑顶部：去除多余留白 + 选中下划线
-          PrimaryHeader(
-            title: '',
-            padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-            bottom: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  height: 44,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Center(
-                          child: TabBar(
-                            controller: _tab,
-                            isScrollable: false,
-                            labelColor: BeeTokens.textPrimary(context),
-                            unselectedLabelColor: BeeTokens.textSecondary(context),
-                            indicator: UnderlineTabIndicator(
-                              borderSide:
-                                  BorderSide(width: 2, color: BeeTokens.textPrimary(context)),
-                              insets: const EdgeInsets.symmetric(horizontal: 0),
-                            ),
-                            tabs: [
-                              Tab(text: AppLocalizations.of(context)!.categoryExpense),
-                              Tab(text: AppLocalizations.of(context)!.categoryIncome),
-                              Tab(text: AppLocalizations.of(context)!.transferTitle),
-                            ],
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () => Navigator.pop(context),
-                        child: Text(AppLocalizations.of(context)!.commonCancel,
-                            style: TextStyle(color: BeeTokens.textPrimary(context))),
-                      )
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Expanded(
-            child: TabBarView(
-              controller: _tab,
-              children: [
-                CategorySelector(
-                  kind: 'expense',
-                  onCategorySelected: (c) => _onCategorySelected(context, c, 'expense'),
-                  initialCategoryId: widget.initialCategoryId,
-                ),
-                CategorySelector(
-                  kind: 'income',
-                  onCategorySelected: (c) => _onCategorySelected(context, c, 'income'),
-                  initialCategoryId: widget.initialCategoryId,
-                ),
-                TransferForm(
-                  onTransferComplete: () {
-                    // 关闭交易编辑器
-                    Navigator.pop(context);
-                  },
-                  initialFromAccountId: widget.initialAccountId,
-                  initialToAccountId: widget.initialToAccountId,
-                  editingTransactionId: widget.editingTransactionId,
-                  initialAmount: widget.initialAmount,
-                  initialNote: widget.initialNote,
-                  initialDate: widget.initialDate,
-                  initialTagIds: widget.initialTagIds,
-                  initialExcludeFromStats: widget.initialExcludeFromStats,
-                  initialExcludeFromBudget: widget.initialExcludeFromBudget,
-                  initialCurrencyCode: widget.initialCurrencyCode,
-                  initialNativeAmount: widget.initialNativeAmount,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+    final theme = Theme.of(context);
+    final cards = BeeCardTheme.fromBrightness(theme.brightness);
+    final l10n = AppLocalizations.of(context);
+    final onPrimary =
+        ThemeData.estimateBrightnessForColor(theme.colorScheme.primary) ==
+                Brightness.light
+            ? const Color(0xff262829)
+            : Colors.white;
+    final kind = _selectedType == 1
+        ? 'income'
+        : _selectedType == 2
+            ? 'transfer'
+            : 'expense';
+    return Theme(
+      data: theme.copyWith(
+          textButtonTheme: TextButtonThemeData(
+              style: TextButton.styleFrom(
+                  foregroundColor: theme.colorScheme.onSurfaceVariant)),
+          filledButtonTheme: FilledButtonThemeData(
+              style: FilledButton.styleFrom(
+                  foregroundColor: onPrimary,
+                  backgroundColor: theme.colorScheme.primary,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)))),
+          outlinedButtonTheme: OutlinedButtonThemeData(
+              style: OutlinedButton.styleFrom(
+                  foregroundColor: theme.colorScheme.onSurface,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16)))),
+          colorScheme: theme.colorScheme.copyWith(onPrimary: onPrimary),
+          extensions: [
+            ...theme.extensions.values
+                .where((extension) => extension is! BeeCardTheme),
+            cards
+          ]),
+      child: V4PageScaffold(
+          backgroundColor: cards.canvas,
+          body: SafeArea(
+              child: AbsorbPointer(
+            absorbing: _cardSaving,
+            child: Column(children: [
+              RecordingHeader(
+                  height: MediaQuery.sizeOf(context).height -
+                              MediaQuery.viewPaddingOf(context).vertical <
+                          720
+                      ? (MediaQuery.sizeOf(context).width <= 340 ? 44 : 46)
+                      : 50,
+                  labels: [
+                    l10n.categoryExpense,
+                    l10n.categoryIncome,
+                    l10n.transferTitle
+                  ],
+                  selectedIndex: _selectedType,
+                  backLabel: l10n.commonBack,
+                  onBack: () => Navigator.maybePop(context),
+                  moreLabel: l10n.txFlagMoreOptions,
+                  onMore: kind == 'transfer'
+                      ? null
+                      : () =>
+                          _cardEditorKey.currentState?.showRecordingOptions(),
+                  onChanged: _changeType),
+              Expanded(
+                child: _cardInitFailed
+                    ? Center(
+                        child: TextButton(
+                            onPressed: _initializeCardEditor,
+                            child: Text(l10n.v4RecordingRetry)))
+                    : !_cardReady
+                        ? const Center(child: CircularProgressIndicator())
+                        : kind == 'transfer'
+                            ? TransferForm(
+                                key: _transferEditorKey,
+                                systemKeyboardVisible:
+                                    MediaQuery.viewInsetsOf(context).bottom >
+                                        kMinInteractiveDimension,
+                                onSavingChanged: (saving) {
+                                  if (mounted) {
+                                    setState(() => _cardSaving = saving);
+                                  }
+                                },
+                                onTransferComplete: () =>
+                                    Navigator.pop(context),
+                                initialFromAccountId: widget.initialAccountId,
+                                initialToAccountId: widget.initialToAccountId,
+                                editingTransactionId:
+                                    widget.editingTransactionId,
+                                initialAmount: widget.initialAmount,
+                                initialNote: widget.initialNote,
+                                initialDate: widget.initialDate,
+                                initialTagIds: widget.initialTagIds,
+                                initialExcludeFromStats:
+                                    widget.initialExcludeFromStats,
+                                initialExcludeFromBudget:
+                                    widget.initialExcludeFromBudget,
+                                initialCurrencyCode: widget.initialCurrencyCode,
+                                initialNativeAmount: widget.initialNativeAmount,
+                              )
+                            : AmountEditorSheet(
+                                key: _cardEditorKey,
+                                cardLayout: true,
+                                systemKeyboardVisible:
+                                    // Some floating/minimized IMEs report a
+                                    // 1px inset without covering the editor.
+                                    MediaQuery.viewInsetsOf(context).bottom >
+                                        kMinInteractiveDimension,
+                                categoryName: _cardCategory?.name ?? '',
+                                categoryId: _cardCategory?.id,
+                                categorySyncId: (_cardCategory?.id ?? 0) < 0
+                                    ? _cardCategory?.syncId
+                                    : null,
+                                categorySection: RecordingCategorySection(
+                                    ledgerId: _cardLedgerId,
+                                    kind: kind,
+                                    selectedId: _cardCategory?.id,
+                                    onSelected: (category) => _onCardCategorySelected(category, kind)),
+                                canSubmit: _cardCategory != null,
+                                onLedgerChanged:
+                                    widget.editingTransactionId == null &&
+                                            !widget.isCopy
+                                        ? _changeCardLedger
+                                        : null,
+                                externalDraftChanged: _cardDirty,
+                                initialDate: _cardInitialDate,
+                                initialAmount:
+                                    _cardReset ? null : widget.initialAmount,
+                                initialNote:
+                                    _cardReset ? null : widget.initialNote,
+                                initialAccountId: _cardInitialAccountId,
+                                initialTagIds:
+                                    _cardReset ? null : widget.initialTagIds,
+                                showAccountPicker: true,
+                                usageOrderAccountIds: _cardUsageOrder,
+                                ledgerId: _cardLedgerId,
+                                editingTransactionId:
+                                    widget.editingTransactionId,
+                                transactionKind: kind,
+                                initialExcludeFromStats:
+                                    widget.initialExcludeFromStats,
+                                initialExcludeFromBudget:
+                                    widget.initialExcludeFromBudget,
+                                initialCurrencyCode: _cardReset
+                                    ? null
+                                    : widget.initialCurrencyCode,
+                                initialNativeAmount: _cardReset
+                                    ? null
+                                    : widget.initialNativeAmount,
+                                allowContinueAdding: !widget.isCopy &&
+                                    widget.editingTransactionId == null,
+                                onSubmit: (result) async {
+                                  final category = _cardCategory;
+                                  if (category == null || _cardSaving) return;
+                                  setState(() => _cardSaving = true);
+                                  try {
+                                    await _saveTransaction(
+                                        category, kind, result,
+                                        targetLedgerId: _cardLedgerId);
+                                  } finally {
+                                    if (mounted) {
+                                      setState(() => _cardSaving = false);
+                                    }
+                                  }
+                                }),
+              ),
+            ]),
+          ))),
     );
   }
 
-  Future<void> _onCategorySelected(BuildContext context, Category c, String kind) async {
-    if (!widget.quickAdd) {
-      Navigator.pop(context, c);
-      return;
-    }
-    final ledgerId = ref.read(currentLedgerIdProvider);
+  Future<void> _changeCardLedger(int ledgerId) async {
+    final kind = _selectedType == 1 ? 'income' : 'expense';
+    final accountId = await defaultRecordingAccount(ref, kind, ledgerId);
+    if (!mounted) return;
+    ref.read(currentLedgerIdProvider.notifier).state = ledgerId;
+    setState(() {
+      _cardLedgerId = ledgerId;
+      _cardInitialAccountId = accountId;
+      _cardCategory = null;
+      _cardUsageOrder = const [];
+      _cardDirty = false;
+      _cardReset = true;
+      _cardInitialDate = DateTime.now();
+      _retryTransactionId = null;
+      _cardEditorKey = GlobalKey<AmountEditorSheetState>();
+    });
+  }
 
-    // 确定初始账户ID（新建时使用默认账户，编辑时保持原值）
-    int? initialAccountId = widget.initialAccountId;
-    List<int> usageOrderAccountIds = const [];
-    if (!widget.isCopy && widget.editingTransactionId == null && widget.initialAccountId == null) {
-      // 新建模式：优先按分类使用次数选默认账户，无统计时回退全局默认。
-      // 两条查询链互不依赖,并行取,别串行阻塞面板弹出(P1-2)。
-      // 管线与周期记账模板共用,见 utils/smart_account_by_category.dart。
-      final results = await Future.wait<Object?>([
-        categoryAccountOrderForPicker(ref: ref, ledgerId: ledgerId, category: c),
-        defaultAccountForKind(ref, kind, ledgerId),
-      ]);
-      if (!context.mounted) return; // 等待期页面可能已被 pop(P2-5)
-      usageOrderAccountIds = results[0] as List<int>;
-      final defaultAccountId = results[1] as int?;
-      if (usageOrderAccountIds.isEmpty) {
-        initialAccountId = defaultAccountId;
-      } else {
-        initialAccountId = usageOrderAccountIds.first;
-        if (defaultAccountId != null &&
-            !usageOrderAccountIds.contains(defaultAccountId)) {
-          usageOrderAccountIds = [...usageOrderAccountIds, defaultAccountId];
-        }
+  Future<void> _changeType(int index) async {
+    if (!_cardReady || _cardSaving || _selectedType == index) return;
+    final previousIndex = _selectedType;
+    final previousLedger = _cardLedgerId;
+    final crossesTransfer = index == 2 || previousIndex == 2;
+    final hasInput = previousIndex == 2
+        ? (_transferEditorKey.currentState?.hasContentToDiscard ?? false)
+        : _cardCategory != null ||
+            (_cardEditorKey.currentState?.hasContentToDiscard ?? false);
+    if (crossesTransfer && hasInput) {
+      final l10n = AppLocalizations.of(context);
+      final discard = await showBeeConfirm(context,
+          title: l10n.v4RecordingDiscardTitle,
+          message: l10n.v4RecordingDiscardMessage,
+          confirmLabel: l10n.commonConfirm,
+          cancelLabel: l10n.commonCancel);
+      if (!discard || !mounted) return;
+    }
+    var hadChanges = _cardCategory != null ||
+        (_cardEditorKey.currentState?.hasDraftChanges ?? false);
+    if (!hadChanges &&
+        previousIndex != 2 &&
+        index != 2 &&
+        widget.editingTransactionId == null &&
+        !widget.isCopy &&
+        widget.initialAccountId == null &&
+        widget.initialCurrencyCode == null) {
+      final accountId = await defaultRecordingAccount(
+          ref, index == 1 ? 'income' : 'expense', _cardLedgerId);
+      if (!mounted ||
+          _selectedType != previousIndex ||
+          _cardLedgerId != previousLedger) {
+        return;
+      }
+      // Input may have changed while the default account was loading.
+      hadChanges = _cardCategory != null ||
+          (_cardEditorKey.currentState?.hasDraftChanges ?? false);
+      if (!hadChanges &&
+          (_cardEditorKey.currentState
+                  ?.applyDefaultAccountIfUntouched(accountId) ??
+              false)) {
+        _cardInitialAccountId = accountId;
       }
     }
-
-    await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: BeeTokens.surfaceSheet(context),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      builder: (ctx) => AmountEditorSheet(
-        categoryName: c.name,
-        categoryId: c.id,
-        categorySyncId: c.id < 0 ? c.syncId : null,
-        initialDate: widget.initialDate ?? DateTime.now(),
-        initialAmount: widget.initialAmount,
-        initialNote: widget.initialNote,
-        initialAccountId: initialAccountId,
-        initialTagIds: widget.initialTagIds,
-        showAccountPicker: true,
-        usageOrderAccountIds: usageOrderAccountIds,
-        ledgerId: ledgerId,
-        editingTransactionId: widget.editingTransactionId,
-        transactionKind: kind,
-        initialExcludeFromStats: widget.initialExcludeFromStats,
-        initialExcludeFromBudget: widget.initialExcludeFromBudget,
-        initialCurrencyCode: widget.initialCurrencyCode,
-        initialNativeAmount: widget.initialNativeAmount,
-        allowContinueAdding: widget.quickAdd &&
-            !widget.isCopy &&
-            widget.editingTransactionId == null &&
-            kind != 'transfer',
-        onSubmit: (res) async {
-          final repo = ref.read(repositoryProvider);
-          final attachmentService = ref.read(attachmentServiceProvider);
-          int transactionId;
-          // §7 v25:Category 是来自 SharedLedger* 的 synthetic (id<0)时,
-          // categoryId 留 null,override 走 syncId。同理对 account/toAccount。
-          // res.accountId 可能也是 synthetic(Account picker 用同一规则)。
-          final isSyntheticCategory = c.id < 0;
-          final isSyntheticAccount =
-              res.accountId != null && res.accountId! < 0;
-          final categoryIdForWrite = isSyntheticCategory ? null : c.id;
-          // synthetic / picker 返 null 时账户 id 写 null。
-          // addTransaction 的 accountId 是 int?(直接传 null 即写 null);
-          // updateTransaction 的 accountId 是 dynamic,dart null 被解释成
-          // Value.absent(=不更新该字段) → 用户选"不选择账户"无效;必须显式
-          // 传 d.Value<int?>(null) 才会真清空旧 accountId。
-          final accountIdForAdd = isSyntheticAccount ? null : res.accountId;
-          final accountIdForUpdate = d.Value<int?>(accountIdForAdd);
-          final categoryOverride = isSyntheticCategory ? c.syncId : null;
-          final accountOverride =
-              isSyntheticAccount ? await _resolveSyncIdByAccountId(res.accountId!, ledgerId) : null;
-          if (widget.editingTransactionId != null) {
-            // 编辑模式：使用repository更新交易
-            await repo.updateTransaction(
-              id: widget.editingTransactionId!,
-              type: kind,
-              amount: res.amount,
-              categoryId: categoryIdForWrite,
-              note: res.note,
-              happenedAt: res.date,
-              accountId: accountIdForUpdate,
-              categorySyncIdOverride: categoryOverride,
-              accountSyncIdOverride: accountOverride,
-              excludeFromStats: res.excludeFromStats,
-              excludeFromBudget: res.excludeFromBudget,
-              currencyCode: res.currencyCode,
-              nativeAmount: res.nativeAmount,
-            );
-            transactionId = widget.editingTransactionId!;
-            // 共享账本:本地 lastEditedByUserId 立即回填,UI 头像组直接展示
-            // 当前 user 为编辑人(否则要等 server 下次 pull 才回来)
-            await TxAuthorService.markEdited(ref, transactionId);
-          } else {
-            transactionId = await repo.addTransaction(
-              ledgerId: ledgerId,
-              type: kind,
-              amount: res.amount,
-              categoryId: categoryIdForWrite,
-              happenedAt: res.date,
-              note: res.note,
-              accountId: accountIdForAdd,
-              categorySyncIdOverride: categoryOverride,
-              accountSyncIdOverride: accountOverride,
-              excludeFromStats: res.excludeFromStats,
-              excludeFromBudget: res.excludeFromBudget,
-              currencyCode: res.currencyCode,
-              nativeAmount: res.nativeAmount,
-            );
-            // 共享账本:新建本地 tx 也回填创建人 + 编辑人(同一个 user)
-            await TxAuthorService.markCreated(ref, transactionId);
-          }
-          // 保存待上传的附件
-          if (res.pendingAttachments.isNotEmpty) {
-            await attachmentService.saveAttachments(
-              transactionId: transactionId,
-              sourceFiles: res.pendingAttachments,
-              startIndex: 0,
-            );
-            // 刷新附件列表缓存
-            ref.read(attachmentListRefreshProvider.notifier).state++;
-          }
-          // 更新标签关联
-          // §7 共享账本:tag.id < 0 是 synthetic(Owner tag from SharedLedger*),
-          // 主表 Tags 没该行,不能直接写 transaction_tags.tag_id。分两类:
-          // - 正数 id → 写 transaction_tags 主表(老路径)
-          // - 负数 id → 走 SharedLedgerTags 反查 syncId → 写 transaction_tag_overrides
-          final normalTagIds = res.tagIds.where((id) => id >= 0).toList();
-          final syntheticTagIds = res.tagIds.where((id) => id < 0).toList();
-
-          if (normalTagIds.isNotEmpty) {
-            await repo.updateTransactionTags(
-              transactionId: transactionId,
-              tagIds: normalTagIds,
-            );
-            ref.read(tagListRefreshProvider.notifier).state++;
-          } else if (widget.editingTransactionId != null) {
-            // 编辑模式没主表 tag → 清掉旧主表关联
-            await repo.removeAllTagsFromTransaction(transactionId);
-            ref.read(tagListRefreshProvider.notifier).state++;
-          }
-
-          // §7 写 override:先反查 tx.syncId + 把 synthetic tag_id 翻译成
-          // Owner tag syncId,再 upsert 进 TransactionTagOverrides
-          if (repo is LocalRepository) {
-            final txRow = await (repo.db.select(repo.db.transactions)
-                  ..where((t) => t.id.equals(transactionId)))
-                .getSingleOrNull();
-            final txSyncId = txRow?.syncId;
-            if (txSyncId != null) {
-              await (repo.db.delete(repo.db.transactionTagOverrides)
-                    ..where((t) => t.transactionSyncId.equals(txSyncId)))
-                  .go();
-              if (syntheticTagIds.isNotEmpty) {
-                final allShared =
-                    await repo.db.select(repo.db.sharedLedgerTags).get();
-                final now = DateTime.now().toUtc();
-                for (final sid in syntheticTagIds) {
-                  for (final s in allShared) {
-                    if (syntheticIdForSyncId(s.syncId) == sid) {
-                      await repo.db
-                          .into(repo.db.transactionTagOverrides)
-                          .insert(
-                        TransactionTagOverridesCompanion.insert(
-                          transactionSyncId: txSyncId,
-                          tagSyncId: s.syncId,
-                          createdAt: now,
-                        ),
-                      );
-                      break;
-                    }
-                  }
-                }
-                ref.read(tagListRefreshProvider.notifier).state++;
-              }
-              // 这里**不再**重复 recordLedgerChange(transaction:update)。
-              // 之前为了"override 变化也走 push"专门补一条 update,但
-              // - addTransaction / updateTransaction 已经登记过一次 change
-              // - _serializeEntityForPush('transaction') 在 push 时**统一**读 DB
-              //   最新状态(包括 transaction_tag_overrides 表),payload 自然含
-              //   最新 overrides
-              // 结论:那条补登记的 update 跟前面的 create/update 推同样 payload,
-              // 服务端 sync_changes 表凭空多一条 row(已观察到共享账本 Editor
-              // 创建 tx 时 1 秒内 2 条 identical upsert)。直接砍。
-            }
-          }
-          // 统一处理：自动/手动同步与状态刷新（后台静默）
-          PostProcessor.sync(ref, ledgerId: ledgerId);
-          // 刷新：账本笔数与全局统计
-          ref.invalidate(countsForLedgerProvider(ledgerId));
-          ref.read(statsRefreshProvider.notifier).state++;
-          // 刷新：预算数据
-          ref.read(budgetRefreshProvider.notifier).state++;
-          // 更新小组件数据（后台执行，不阻塞UI）
-          if (context.mounted) {
-            updateAppWidget(ref, context);
-          }
-          // 双击完成：只收起金额面板，保留分类选择页供下一笔使用。
-          // 普通完成：按原流程关闭金额面板和分类选择页。
-          if (ctx.mounted && Navigator.of(ctx).canPop()) Navigator.of(ctx).pop();
-          if (!res.continueAdding &&
-              context.mounted &&
-              Navigator.of(context).canPop()) {
-            Navigator.of(context).pop();
-          }
-          if (res.continueAdding && context.mounted) {
-            showToast(
-              context,
-              AppLocalizations.of(context).transactionSavedNextCategory,
-            );
-          }
-          // 反馈：轻微触感 + 系统点击音
-          HapticFeedback.lightImpact();
-          SystemSound.play(SystemSoundType.click);
-        },
-      ),
-    );
+    if (!mounted ||
+        _selectedType != previousIndex ||
+        _cardLedgerId != previousLedger) {
+      return;
+    }
+    setState(() {
+      _selectedType = index;
+      _cardCategory = null;
+      _cardUsageOrder = const [];
+      _cardDirty = crossesTransfer ? false : hadChanges;
+    });
   }
 
-  /// §7 v25:account picker 返 synthetic Account(id<0)时,把 id 反查
-  /// SharedLedgerAccounts 拿 syncId,写到 tx.accountSyncIdOverride。
-  /// 失败返 null,调用方应回到 accountId int 路径(synthetic 不一致时的兜底)。
-  Future<String?> _resolveSyncIdByAccountId(int accountId, int ledgerId) async {
-    if (accountId >= 0) return null;
-    final repo = ref.read(repositoryProvider);
-    if (repo is! LocalRepository) return null;
-    // 反查:本地 ledger.syncId → SharedLedgerAccounts ledgerSyncId 范围
-    final ledger = await (repo.db.select(repo.db.ledgers)
-          ..where((l) => l.id.equals(ledgerId)))
-        .getSingleOrNull();
-    if (ledger?.syncId == null) return null;
-    final rows = await (repo.db.select(repo.db.sharedLedgerAccounts)
-          ..where((t) => t.ledgerSyncId.equals(ledger!.syncId!)))
-        .get();
-    for (final r in rows) {
-      if (syntheticIdForSyncId(r.syncId) == accountId) return r.syncId;
+  /// 按分类记忆账户:选分类后按该分类使用统计预填常用账户,无统计回退全局
+  /// 默认;账户 chip 按 usage 顺序排列。等待期分类/账本已切换时丢弃结果。
+  Future<void> _onCardCategorySelected(Category category, String kind) async {
+    setState(() {
+      _cardCategory = category;
+      _cardDirty = true;
+    });
+    await _applyCardSmartDefault(category, kind);
+  }
+
+  Future<void> _applyCardSmartDefault(Category? category, String kind) async {
+    if (category == null) return;
+    // 编辑/复制保持原值;调用方显式指定账户时不覆盖
+    if (widget.editingTransactionId != null || widget.isCopy) return;
+    if (widget.initialAccountId != null) return;
+    final ledgerId = _cardLedgerId;
+    final results = await Future.wait<Object?>([
+      categoryAccountOrderByIds(
+        ref: ref,
+        ledgerId: ledgerId,
+        categoryId: category.id >= 0 ? category.id : null,
+        categorySyncId: category.id < 0 ? category.syncId : null,
+      ),
+      defaultAccountForKind(ref, kind, ledgerId),
+    ]);
+    if (!mounted ||
+        _cardCategory?.id != category.id ||
+        _cardLedgerId != ledgerId) {
+      return;
     }
-    return null;
+    final order = results[0] as List<int>;
+    final fallback = results[1] as int?;
+    if (order.isEmpty && fallback == null) return;
+    setState(() => _cardUsageOrder = order);
+    _cardEditorKey.currentState
+        ?.applyDefaultAccountIfUntouched(order.isNotEmpty ? order.first : fallback);
+  }
+
+  Future<void> _saveTransaction(
+    Category c,
+    String kind,
+    AmountEditorResult res, {
+    required int targetLedgerId,
+  }) async {
+    await persistRecordingDraft(ref,
+        ledgerId: targetLedgerId,
+        category: c,
+        kind: kind,
+        result: res,
+        editingId: widget.editingTransactionId ?? _retryTransactionId,
+        onCreated: (id) => _retryTransactionId = id);
+    // 更新小组件数据（后台执行，不阻塞UI）
+    if (mounted) {
+      updateAppWidget(ref, context);
+    }
+    _retryTransactionId = null;
+    if (res.continueAdding && mounted) {
+      setState(() {
+        _cardEditorKey = GlobalKey<AmountEditorSheetState>();
+        _cardReset = true;
+        _cardCategory = null;
+        _cardDirty = false;
+        _retryTransactionId = null;
+        _cardInitialDate = DateTime.now();
+      });
+    }
+    if (!res.continueAdding && mounted && Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    }
+    if (res.continueAdding && mounted) {
+      showBeeToast(
+        context,
+        AppLocalizations.of(context).transactionSavedNextCategory,
+        tone: BeeTone.success,
+      );
+    }
+    // 反馈：轻微触感 + 系统点击音
+    HapticFeedback.lightImpact();
+    SystemSound.play(SystemSoundType.click);
   }
 }

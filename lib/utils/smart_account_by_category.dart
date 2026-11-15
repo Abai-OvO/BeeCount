@@ -1,4 +1,4 @@
-/// 按分类记忆账户 — 共享查询管线（交易编辑器 / 周期记账模板两处共用）。
+/// 按分类记忆账户 — 共享查询管线（交易编辑器 / 周期记账模板 / 记账卡片共用）。
 ///
 /// 流程：开关早退 → 分类子树 / 共享账本 override 展开 → 使用统计（仓储按
 /// 次数+最近使用排序）→ 逐条校验（共享视角 / 隐藏 / 币种 / 估值账户）→
@@ -9,12 +9,21 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/db.dart';
+import '../data/repositories/base_repository.dart';
 import '../data/repositories/local/local_repository.dart';
 import '../providers/database_providers.dart';
 import '../providers/ui_state_providers.dart';
 import '../services/system/logger_service.dart';
 import 'account_type_utils.dart';
 import 'shared_ledger_picker_filter.dart';
+
+/// 分类范围：主表正 id 或共享账本 synthetic(syncId) 二选一。
+class CategoryScope {
+  const CategoryScope({this.positiveId, this.syncId});
+
+  final int? positiveId;
+  final String? syncId;
+}
 
 /// 校验使用统计并按序返回可选账户 id（顶层可注入函数，便于直接单测）。
 /// [usage] 由仓储排好序，这里只做逐条过滤：
@@ -69,7 +78,98 @@ Future<List<int>> resolveCategoryAccountOrder({
   return ordered;
 }
 
-/// 按分类推导账户候选顺序（读开关 → 展开分类 → 查统计 → 校验）。
+/// 解析分类范围（展开子树 / synthetic 子分类），管线其余部分共用。
+/// 返回 null = 无可用范围（分类不存在等）。
+Future<({List<int> categoryIds, List<String> categorySyncIds, LedgerPickerContext? pickerCtx})?>
+    _resolveCategoryScope({
+  required BaseRepository repo,
+  required int ledgerId,
+  Category? category,
+  int? categoryId,
+  String? categorySyncId,
+}) async {
+  // picker 上下文读一次：合成分类反查子树 + P1-1 防御层判断共用
+  final pickerCtx = repo is LocalRepository
+      ? await repo.db.loadLedgerPickerContext(ledgerId)
+      : null;
+
+  final ids = <int>[];
+  final syncIds = <String>[];
+
+  final int? positiveId = category?.id ?? categoryId;
+  // synthetic Category 对象(编辑器/模板页传入)时走 syncId 分支
+  final String? effectiveSyncId =
+      category != null && category.id < 0 ? category.syncId : categorySyncId;
+
+  if (positiveId != null && positiveId >= 0) {
+    final cat = category ?? await repo.getCategoryById(positiveId);
+    if (cat == null) return null;
+    ids.add(cat.id);
+    if (cat.level == 1) {
+      final subs = await repo.getSubCategories(cat.id);
+      ids.addAll(subs.map((s) => s.id));
+    }
+  } else if ((effectiveSyncId ?? '').isNotEmpty) {
+    syncIds.add(effectiveSyncId!);
+    if (repo is LocalRepository) {
+      final ledgerSyncId = pickerCtx?.ledgerSyncId;
+      if (ledgerSyncId != null) {
+        final subs = await repo.db.getSharedSubCategoriesBySyntheticParentId(
+            syntheticIdForSyncId(effectiveSyncId), ledgerSyncId);
+        syncIds
+            .addAll(subs.map((s) => s.syncId ?? '').where((s) => s.isNotEmpty));
+      }
+    }
+  }
+  if (ids.isEmpty && syncIds.isEmpty) return null;
+  return (
+    categoryIds: ids,
+    categorySyncIds: syncIds,
+    pickerCtx: pickerCtx,
+  );
+}
+
+/// 内部管线：范围解析 → 使用统计 → 校验。
+Future<List<int>> _resolveOrder({
+  required WidgetRef ref,
+  required int ledgerId,
+  required BaseRepository repo,
+  required CategoryScope scope,
+  String? currencyWanted,
+}) async {
+  final enabled =
+      await ref.read(smartAccountByCategoryEnabledProvider.future);
+  if (!enabled) return const [];
+
+  final resolved = await _resolveCategoryScope(
+    repo: repo,
+    ledgerId: ledgerId,
+    categoryId: scope.positiveId,
+    categorySyncId: scope.syncId,
+  );
+  if (resolved == null) return const [];
+
+  final usage = await repo.getCategoryAccountUsage(
+    ledgerId: ledgerId,
+    categoryIds: resolved.categoryIds,
+    categorySyncIds: resolved.categorySyncIds,
+  );
+  if (usage.isEmpty) return const [];
+
+  final ledger = await ref.read(ledgerByIdProvider(ledgerId).future);
+  if (ledger == null) return const [];
+
+  return await resolveCategoryAccountOrder(
+    enabled: enabled,
+    usage: usage,
+    ledgerCurrency: currencyWanted ?? ledger.currency,
+    isEditorInShared: resolved.pickerCtx?.isEditorInShared ?? false,
+    accountsByIds: repo.getAccountsByIds,
+    currencyByAnyId: repo.getAccountCurrencyByAnyId,
+  );
+}
+
+/// 按分类对象推导账户候选顺序（编辑器 / 模板页持有 Category 对象时用）。
 /// 返回空 = 无候选，调用方回退全局默认。
 /// [currencyWanted] 传调用方的生效币种（模板币种 / 记账币种）；不传按账本本位币。
 Future<List<int>> categoryAccountOrderForPicker({
@@ -83,54 +183,49 @@ Future<List<int>> categoryAccountOrderForPicker({
         await ref.read(smartAccountByCategoryEnabledProvider.future);
     if (!enabled) return const [];
     final repo = ref.read(repositoryProvider);
-
-    // picker 上下文读一次：合成分类反查子树 + P1-1 防御层判断共用
-    final pickerCtx = repo is LocalRepository
-        ? await repo.db.loadLedgerPickerContext(ledgerId)
-        : null;
-
-    final categoryIds = <int>[];
-    final categorySyncIds = <String>[];
-    if (category.id >= 0) {
-      categoryIds.add(category.id);
-      if (category.level == 1) {
-        final subs = await repo.getSubCategories(category.id);
-        categoryIds.addAll(subs.map((s) => s.id));
-      }
-    } else if ((category.syncId ?? '').isNotEmpty) {
-      categorySyncIds.add(category.syncId!);
-      if (category.level == 1 && repo is LocalRepository) {
-        final ledgerSyncId = pickerCtx?.ledgerSyncId;
-        if (ledgerSyncId != null) {
-          final subs = await repo.db
-              .getSharedSubCategoriesBySyntheticParentId(category.id, ledgerSyncId);
-          categorySyncIds.addAll(
-              subs.map((s) => s.syncId ?? '').where((s) => s.isNotEmpty));
-        }
-      }
-    }
-    if (categoryIds.isEmpty && categorySyncIds.isEmpty) return const [];
-
-    final usage = await repo.getCategoryAccountUsage(
+    return await _resolveOrder(
+      ref: ref,
       ledgerId: ledgerId,
-      categoryIds: categoryIds,
-      categorySyncIds: categorySyncIds,
-    );
-    if (usage.isEmpty) return const [];
-
-    final ledger = await ref.read(ledgerByIdProvider(ledgerId).future);
-    if (ledger == null) return const [];
-
-    return await resolveCategoryAccountOrder(
-      enabled: enabled,
-      usage: usage,
-      ledgerCurrency: currencyWanted ?? ledger.currency,
-      isEditorInShared: pickerCtx?.isEditorInShared ?? false,
-      accountsByIds: repo.getAccountsByIds,
-      currencyByAnyId: repo.getAccountCurrencyByAnyId,
+      repo: repo,
+      scope: CategoryScope(
+        positiveId: category.id >= 0 ? category.id : null,
+        syncId: category.id < 0 ? category.syncId : null,
+      ),
+      currencyWanted: currencyWanted,
     );
   } catch (e) {
     logger.debug('SmartAccount', '按分类记忆账户排序失败,回退全局默认: $e');
+    return const [];
+  }
+}
+
+/// 按分类 id / syncId 推导账户候选顺序 —— 给记账卡片这类只持有 id 的调用方用。
+/// [categoryId] 与 [categorySyncId] 至少传一个；正 id 内部回查主表拿 level，
+/// synthetic 从 SharedLedgerCategories 反查。
+Future<List<int>> categoryAccountOrderByIds({
+  required WidgetRef ref,
+  required int ledgerId,
+  int? categoryId,
+  String? categorySyncId,
+  String? currencyWanted,
+}) async {
+  try {
+    final enabled =
+        await ref.read(smartAccountByCategoryEnabledProvider.future);
+    if (!enabled) return const [];
+    final repo = ref.read(repositoryProvider);
+    return await _resolveOrder(
+      ref: ref,
+      ledgerId: ledgerId,
+      repo: repo,
+      scope: CategoryScope(
+        positiveId: (categoryId ?? 0) >= 0 ? categoryId : null,
+        syncId: (categorySyncId ?? '').isNotEmpty ? categorySyncId : null,
+      ),
+      currencyWanted: currencyWanted,
+    );
+  } catch (e) {
+    logger.debug('SmartAccount', '按 id 推导账户候选失败: $e');
     return const [];
   }
 }

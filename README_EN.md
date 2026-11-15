@@ -28,7 +28,7 @@ Sync via BeeCount Cloud (self-hosted) / iCloud / Supabase / WebDAV / S3
 <br/>
 <br/>
 
-[🌐 Website](https://count.beejz.com/en/) · [📖 Docs](https://count.beejz.com/en/docs/intro) · [💝 Donate](#-donate) · [🤝 Business](mailto:sunxiaoyes@outlook.com?subject=BeeCount%20Business%20Inquiry) · [💬 Telegram](https://t.me/beecount) · [📦 APK](https://github.com/TNT-Likely/BeeCount/releases/latest) · [🚀 TestFlight](https://testflight.apple.com/join/Eaw2rWxa)
+[🌐 Website](https://count.beejz.com/en/) · [📖 Docs](https://count.beejz.com/en/docs/intro) · [Logo Design Challenge](https://github.com/TNT-Likely/BeeCount/issues/608) · [💝 Donate](#-donate) · [🤝 Business](mailto:sunxiaoyes@outlook.com?subject=BeeCount%20Business%20Inquiry) · [💬 Telegram](https://t.me/beecount) · [📦 APK](https://github.com/TNT-Likely/BeeCount/releases/latest) · [🚀 TestFlight](https://testflight.apple.com/join/Eaw2rWxa)
 
 </div>
 
@@ -117,12 +117,92 @@ A lightweight, open-source, privacy-first **personal finance** and **expense tra
 
 ## 📸 Screenshots
 
+Real v4 App screens and workflows captured on isolated simulators with synthetic sample data. One shared showcase is maintained here, without platform duplicates.
+
+### Workflow demos
+
+Type an entry, recognize a receipt or ask your AI assistant. Recorded in the real App, using live models for image recognition and chat.
+
 <div align="center">
-  <img src="demo/videos/en/01-add-transaction.gif" alt="Add transaction" width="200" />
-  <img src="demo/videos/en/02-ai-text.gif" alt="AI text bookkeeping" width="200" />
-  <img src="demo/videos/en/04-data-analysis.gif" alt="Analytics" width="200" />
-  <img src="demo/videos/en/05-copy-transaction.gif" alt="Long press to copy a transaction" width="200" />
+  <img src="demo/videos/v4/en/light/01-add-transaction.gif" alt="Add an entry" width="200" />
+  <img src="demo/videos/v4/en/light/03-ai-photo-recognition.gif" alt="Record from an image" width="200" />
+  <img src="demo/videos/v4/en/light/02-ai-chat.gif" alt="Ask your AI assistant" width="200" />
 </div>
+
+<details>
+<summary>More workflows and dark mode</summary>
+
+<div align="center">
+  <img src="demo/videos/v4/en/light/04-data-analysis.gif" alt="Explore your spending" width="200" />
+  <img src="demo/videos/v4/en/light/05-copy-transaction.gif" alt="Copy a transaction" width="200" />
+  <img src="demo/videos/v4/en/light/06-import-ledger.gif" alt="Import a ledger" width="200" />
+</div>
+
+<div align="center">
+  <img src="demo/videos/v4/en/dark/01-add-transaction.gif" alt="Add an entry" width="200" />
+  <img src="demo/videos/v4/en/dark/03-ai-photo-recognition.gif" alt="Record from an image" width="200" />
+  <img src="demo/videos/v4/en/dark/02-ai-chat.gif" alt="Ask your AI assistant" width="200" />
+</div>
+
+<div align="center">
+  <img src="demo/videos/v4/en/dark/04-data-analysis.gif" alt="Explore your spending" width="200" />
+  <img src="demo/videos/v4/en/dark/05-copy-transaction.gif" alt="Copy a transaction" width="200" />
+  <img src="demo/videos/v4/en/dark/06-import-ledger.gif" alt="Import a ledger" width="200" />
+</div>
+
+
+**iOS Shortcuts**: manually run a real shortcut to capture the receipt and record it in the background. This demo is recorded in Chinese.
+
+<div align="center">
+  <img src="demo/videos/v4/zh/light/07-ios-shortcut.gif" alt="Real iOS shortcut, manually triggered" width="240" />
+</div>
+
+</details>
+
+### App screens
+
+Entries, recording, insights, budgets, accounts and ledgers — a complete everyday workflow.
+
+<div align="center">
+  <img src="preview/v4/en/light/01-home.png" alt="Transactions" width="200" />
+  <img src="preview/v4/en/light/05-transaction.png" alt="Record" width="200" />
+  <img src="preview/v4/en/light/02-analytics.png" alt="Insights" width="200" />
+</div>
+
+<div align="center">
+  <img src="preview/v4/en/light/06-budgets.png" alt="Budgets" width="200" />
+  <img src="preview/v4/en/light/03-accounts.png" alt="Accounts" width="200" />
+  <img src="preview/v4/en/light/04-ledgers.png" alt="Ledgers" width="200" />
+</div>
+
+<details>
+<summary>More screens and dark mode</summary>
+
+<div align="center">
+  <img src="preview/v4/en/light/08-tags.png" alt="Colorful tags" width="200" />
+  <img src="preview/v4/en/light/10-categories.png" alt="Categories" width="200" />
+  <img src="preview/v4/en/light/11-personalization.png" alt="Themes" width="200" />
+</div>
+
+<div align="center">
+  <img src="preview/v4/en/light/12-search.png" alt="Search" width="200" />
+  <img src="preview/v4/en/light/09-cloud.png" alt="Cloud" width="200" />
+  <img src="preview/v4/en/light/07-mine.png" alt="Tools" width="200" />
+</div>
+
+<div align="center">
+  <img src="preview/v4/en/dark/01-home.png" alt="Transactions" width="200" />
+  <img src="preview/v4/en/dark/05-transaction.png" alt="Record" width="200" />
+  <img src="preview/v4/en/dark/02-analytics.png" alt="Insights" width="200" />
+</div>
+
+<div align="center">
+  <img src="preview/v4/en/dark/06-budgets.png" alt="Budgets" width="200" />
+  <img src="preview/v4/en/dark/03-accounts.png" alt="Accounts" width="200" />
+  <img src="preview/v4/en/dark/04-ledgers.png" alt="Ledgers" width="200" />
+</div>
+
+</details>
 
 ### Home Widgets
 
@@ -133,40 +213,6 @@ A lightweight, open-source, privacy-first **personal finance** and **expense tra
 
 <div align="center">
   <img src="demo/widgets/widgets-showcase-en.png" alt="Home widget lineup: overview / net assets / quick add / budget / recent transactions / dashboard / Spending Rhythm / Record Bee Trail" width="820" />
-</div>
-
-</details>
-
-<details>
-<summary>More screenshots (core features / dark mode)</summary>
-
-### 9 Core Themes
-
-<div align="center">
-  <img src="preview/store-en/01-home.png" alt="Home" width="200" />
-  <img src="preview/store-en/02-open-source.png" alt="Cloud Service" width="200" />
-  <img src="preview/store-en/03-analytics.png" alt="Analytics" width="200" />
-</div>
-
-<div align="center">
-  <img src="preview/store-en/04-ai.png" alt="AI Smart Logging" width="200" />
-  <img src="preview/store-en/05-add.png" alt="Quick Entry" width="200" />
-  <img src="preview/store-en/06-ledgers.png" alt="Multi-Ledger" width="200" />
-</div>
-
-<div align="center">
-  <img src="preview/store-en/07-tags.png" alt="Color Tags" width="200" />
-  <img src="preview/store-en/08-accounts.png" alt="Net Worth" width="200" />
-  <img src="preview/store-en/09-mine.png" alt="Settings" width="200" />
-</div>
-
-### Dark Mode
-
-<div align="center">
-  <img src="preview/dark/en/01-home.png" alt="Home dark" width="200" />
-  <img src="preview/dark/en/02-chart-analysis.png" alt="Charts dark" width="200" />
-  <img src="preview/dark/en/04-profile.png" alt="Profile dark" width="200" />
-  <img src="preview/dark/en/05-ai-chat.png" alt="AI chat dark" width="200" />
 </div>
 
 </details>
@@ -289,30 +335,26 @@ See [docs/contributing/CONTRIBUTING.md](docs/contributing/CONTRIBUTING.md) for d
 <details>
 <summary>All contributions welcome</summary>
 
-- 🐛 [Report a bug](https://github.com/TNT-Likely/BeeCount/issues/new)
-- 💡 [Feature request](https://github.com/TNT-Likely/BeeCount/discussions/new?category=ideas)
-- 💻 [Code](docs/contributing/CONTRIBUTING.md#code-contribution-flow) · 🌍 [Translation](docs/contributing/CONTRIBUTING.md#translation-contributions) · 📝 [Docs](docs/contributing/CONTRIBUTING.md#documentation-contributions) · 🎨 [Designer recruitment](docs/contributing/CONTRIBUTING.md#designer-recruitment)
+BeeCount 4.0 is officially released! Whether you use the app, write code, design interfaces, or translate content, you're welcome to help make BeeCount better.
 
-**Quick start**: Fork → create feature branch → commit → PR. See the [full contributing guide](docs/contributing/CONTRIBUTING.md) for details.
+- 🐛 **Bug reports**: Search existing [Issues](https://github.com/TNT-Likely/BeeCount/issues) first, then [open a report](https://github.com/TNT-Likely/BeeCount/issues/new) with the app version, device details, and reproduction steps.
+- 💡 **Feature ideas**: Share use cases and proposals in [Discussions · Ideas](https://github.com/TNT-Likely/BeeCount/discussions/new?category=ideas). For larger changes, please discuss the approach before implementation.
+- 💻 **Code**: Fork the [BeeCount repository](https://github.com/TNT-Likely/BeeCount), create a focused branch, implement and test your change, then open a Pull Request.
+- 🌍 **Translations and docs**: Help add languages, improve user guides, or clarify development documentation.
+- 🎨 **Design and UX**: Help improve UI/UX, components, and the overall visual experience. Design resources and interactive prototypes live in [BeeCount-Design](https://github.com/TNT-Likely/BeeCount-Design), with the [Figma source file available here](https://www.figma.com/design/s7bi4zexefEZkHf6TlHiWX/BeeCount). We're also inviting the community to join the [Logo Design Challenge](https://github.com/TNT-Likely/BeeCount/issues/608); see the [design brief and submission guide](https://github.com/TNT-Likely/BeeCount/blob/main/docs/branding/LOGO_DESIGN_CHALLENGE.md).
 
-</details>
+**Before opening a PR:**
+- Keep each PR focused on one issue or improvement, and explain its motivation and scope.
+- Add or update tests where appropriate. Include screenshots or recordings for UI changes.
+- Never commit real bills, personal financial data, credentials, tokens, or other private information.
+- Follow the Conventional Commits format for commit messages and PR titles.
 
----
+**Quick start**: Fork → create a `feature/*` or `fix/*` branch → implement and test → commit → open a PR.
 
-## 🎨 Skins
+See the [contributing guide](docs/contributing/CONTRIBUTING.md) for the full workflow, development setup, coding conventions, and PR template.
 
-<details>
-<summary>Contribute a skin</summary>
-
-"Theme color + skin = the header banner." Skins come in two kinds: **code skins** (`CustomPainter` drawing gradients / shapes, auto-following the theme color) and **image skins** (an SVG painted edge-to-edge with `BoxFit.cover`, optionally recolored to the theme color via `themed: true`).
-
-Easiest path: copy [`example_skin.svg`](assets/header_skins/example_skin.svg) → drop your SVG into `assets/header_skins/` → register one entry in `lib/styles/header_skins.dart` → add an i18n name and run `flutter gen-l10n`.
-
-**Full spec (SVG requirements + theme recoloring + integration steps): [assets/header_skins/README_EN.md](assets/header_skins/README_EN.md).**
 
 </details>
-
----
 
 ## 💬 FAQ
 
@@ -424,12 +466,13 @@ For commercial licensing pricing and process, see [COMMERCIAL_LICENSE.md](COMMER
 
 ---
 
-## 📦 Related Repositories
+## 📦 Related Projects
 
-| Repository | Description |
+| Project | Description |
 |---|---|
 | [BeeCount-Cloud](https://github.com/TNT-Likely/BeeCount-Cloud) | Self-hosted sync server + Web admin (FastAPI + React) |
 | [BeeCount-Website](https://github.com/TNT-Likely/BeeCount-Website) | Website / docs repo |
+| [BeeCount-Design](https://github.com/TNT-Likely/BeeCount-Design) | v4 design source: screens, interactive HTML prototypes, component specs, review boards, and the [Figma source file](https://www.figma.com/design/s7bi4zexefEZkHf6TlHiWX/BeeCount) |
 | [beecount-openharmony](https://github.com/TNT-Likely/beecount-openharmony) | HarmonyOS version (discontinued) |
 | [honeycomb](https://github.com/TNT-Likely/honeycomb) | Claude Code plugin marketplace (skills/agents used for developing this project) |
 
