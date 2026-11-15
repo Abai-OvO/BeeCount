@@ -307,6 +307,7 @@ mixin _RecurringEditorActions on ConsumerState<RecurringEditorControls> {
       // 智能默认:模板与交易编辑器同源 —— 按分类使用统计选常用账户,无统计
       // 回退全局默认;按模板生效币种过滤。转账模板 from/to 均必选,不代填。
       final ledgerId = _selectedLedgerId;
+      final wantedCurrency = _effectiveCurrency();
       if (_type != 'transfer' &&
           _selectedAccountId == null &&
           ledgerId != null &&
@@ -316,24 +317,43 @@ mixin _RecurringEditorActions on ConsumerState<RecurringEditorControls> {
             ref: ref,
             ledgerId: ledgerId,
             category: selected,
-            currencyWanted: _effectiveCurrency(),
+            currencyWanted: wantedCurrency,
           ),
           defaultAccountForKind(
             ref,
             _type,
             ledgerId,
-            currencyWanted: _effectiveCurrency(),
+            currencyWanted: wantedCurrency,
           ),
         ]);
-        if (!mounted) return;
+        // P2-1 陈旧性守卫:await 期间换账本/切币种/手选账户都作废本次结果,
+        // 与交易编辑器的同类守卫(transaction_editor_page._applyCardSmartDefault)对齐。
+        if (!mounted ||
+            _selectedLedgerId != ledgerId ||
+            _selectedAccountId != null ||
+            _effectiveCurrency() != wantedCurrency) {
+          return;
+        }
         final order = results[0] as List<int>;
         final fallback = results[1] as int?;
-        final smart = order.isNotEmpty ? order.first : fallback;
+        var smart = order.isNotEmpty ? order.first : fallback;
+        // P1-1 fallback 门禁:共享账本 Editor 视角下正 id 全局默认不可选
+        if (order.isEmpty && fallback != null) {
+          final editorInShared =
+              await isEditorInSharedLedger(ref, ledgerId);
+          if (!mounted || _selectedLedgerId != ledgerId) return;
+          if (editorInShared) smart = null;
+        }
         if (smart != null) {
           final account = await ref.read(repositoryProvider).getAccount(smart);
-          if (!mounted) return;
+          // P2-2:账户恰好被删时两个字段一起置空,避免显示「无账户」却仍写 id
+          if (!mounted ||
+              _selectedLedgerId != ledgerId ||
+              _selectedAccountId != null) {
+            return;
+          }
           setState(() {
-            _selectedAccountId = smart;
+            _selectedAccountId = account != null ? smart : null;
             _accountName = account?.name;
           });
         }

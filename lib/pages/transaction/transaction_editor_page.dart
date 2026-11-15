@@ -414,14 +414,18 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
     if (widget.editingTransactionId != null || widget.isCopy) return;
     if (widget.initialAccountId != null) return;
     final ledgerId = _cardLedgerId;
+    // P2-3:手选外币时按同币种过滤候选与兜底,避免智能默认把币种拉回本位币
+    final pickedCurrency = _cardEditorKey.currentState?.pickedCurrencyCode;
     final results = await Future.wait<Object?>([
       categoryAccountOrderByIds(
         ref: ref,
         ledgerId: ledgerId,
         categoryId: category.id >= 0 ? category.id : null,
         categorySyncId: category.id < 0 ? category.syncId : null,
+        currencyWanted: pickedCurrency,
       ),
-      defaultAccountForKind(ref, kind, ledgerId),
+      defaultAccountForKind(ref, kind, ledgerId,
+          currencyWanted: pickedCurrency),
     ]);
     if (!mounted ||
         _cardCategory?.id != category.id ||
@@ -430,10 +434,24 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
     }
     final order = results[0] as List<int>;
     final fallback = results[1] as int?;
-    if (order.isEmpty && fallback == null) return;
+    // P2-2:无论是否有候选,都先同步为新分类的顺序,清掉旧分类的陈旧排序
     setState(() => _cardUsageOrder = order);
-    _cardEditorKey.currentState
-        ?.applyDefaultAccountIfUntouched(order.isNotEmpty ? order.first : fallback);
+    var smart = order.isNotEmpty ? order.first : fallback;
+    // P1-1 fallback 门禁:共享账本 Editor 视角下选择器只列 mirror synthetic
+    // 账户,正 id 全局默认不可见;静默写入会错位归属(P1-1 旁路)。
+    if (order.isEmpty && fallback != null) {
+      final editorInShared = await isEditorInSharedLedger(ref, ledgerId);
+      if (!mounted || _cardCategory?.id != category.id) return;
+      if (editorInShared) smart = null;
+    }
+    if (smart == null) return;
+    // P0:选分类本身即用户意图,走专用入口,不被金额草稿/置脏守卫拒绁;
+    // P1a:应用成功后同步基线,避免深链零输入编辑器误弹「放弃编辑」。
+    final applied = _cardEditorKey.currentState
+        ?.applyCategoryDefaultAccount(smart);
+    if (applied == true && smart != _cardInitialAccountId) {
+      setState(() => _cardInitialAccountId = smart);
+    }
   }
 
   Future<void> _saveTransaction(
@@ -459,6 +477,7 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
         _cardEditorKey = GlobalKey<AmountEditorSheetState>();
         _cardReset = true;
         _cardCategory = null;
+        _cardUsageOrder = const []; // P2-2:重置后空白编辑器不残留旧分类排序
         _cardDirty = false;
         _retryTransactionId = null;
         _cardInitialDate = DateTime.now();

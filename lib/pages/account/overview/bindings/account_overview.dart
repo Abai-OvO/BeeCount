@@ -594,9 +594,11 @@ mixin _AccountsOverviewBindings on ConsumerState<AccountsPage> {
                 .watch(smartAccountByCategoryEnabledProvider)
                 .valueOrNull;
             if (smart == null) return const SizedBox.shrink();
-            // 用 BeeToggleRow 而非 SwitchListTile:与弹层内其它开关同构,
-            // 且保持「设置弹层只有一个 material Switch」的不变量(上游
-            // v4_accounts_page_test 按 byType(Switch) 定位功能开关)。
+            // 用 BeeToggleRow 而非 SwitchListTile:与弹层内其它开关同构。
+            // 注意弹层里现在有两个 material Switch(功能开关 + 本行),上游
+            // v4_accounts_page_test 按 byType(Switch) 定位功能开关,本行的
+            // 加入正是其 Switch 消歧义(descendant 收窄到
+            // BeeAccountPreferences 子树)的原因。
             return BeeToggleRow(
                 title: l.smartAccountByCategoryTitle,
                 subtitle: l.smartAccountByCategoryDesc,

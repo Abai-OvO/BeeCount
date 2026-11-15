@@ -290,6 +290,25 @@ class AmountEditorSheetState extends ConsumerState<AmountEditorSheet> {
     return true;
   }
 
+  /// 按分类记忆账户的专用应用入口(P0 修复)。
+  ///
+  /// 与 [applyDefaultAccountIfUntouched] 的差异:4.0 卡片编辑器是常驻 sheet,
+  /// 「选分类」本身就会置脏(externalDraftChanged/金额草稿),沿用旧守卫会让
+  /// 智能默认被结构性拒绁。这里只尊重两类信号:提交中、用户已显式选过账户
+  /// (含显式选「无账户」);选分类即用户意图,允许覆盖草稿态账户。
+  bool applyCategoryDefaultAccount(int? accountId) {
+    if (_isSubmitting || _accountChoiceTouched) return false;
+    setState(() {
+      _selectedAccountId = accountId;
+      _selectedAccountCurrency = null;
+    });
+    if (accountId != null) _loadAccountCurrency(accountId);
+    return true;
+  }
+
+  /// 当前生效记账币种(手选外币优先),供页面侧管线按同币种过滤候选。
+  String? get pickedCurrencyCode => _pickedCurrency;
+
   final TextEditingController _noteCtrl = TextEditingController();
   // 运算缓存：支持简单 + / - 键入累计
   double _acc = 0;

@@ -1353,4 +1353,86 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  /// 按分类记忆账户(P0 回归):4.0 常驻卡片编辑器下,金额先输导致的草稿态
+  /// 不得阻断智能默认 —— 选分类本身即用户意图,账户应跟随统计第一名。
+  recordingTest('金额先输后选分类，账户自动跟随该分类常用账户', (tester) async {
+    final wechat =
+        await repo.createAccount(ledgerId: 1, name: '微信', currency: 'CNY');
+    final bank =
+        await repo.createAccount(ledgerId: 1, name: '招行', currency: 'CNY');
+    // 午餐:微信 3 笔,招行 1 笔 → 统计第一名 = 微信
+    for (var i = 0; i < 3; i++) {
+      await repo.addTransaction(
+        ledgerId: 1,
+        type: 'expense',
+        amount: 10,
+        categoryId: lunchId,
+        accountId: wechat,
+        happenedAt: DateTime(2026, 1, 1, 12, i),
+      );
+    }
+    await repo.addTransaction(
+      ledgerId: 1,
+      type: 'expense',
+      amount: 10,
+      categoryId: lunchId,
+      accountId: bank,
+      happenedAt: DateTime(2026, 1, 1, 12, 9),
+    );
+    await open(tester, accountsEnabled: true);
+    await key(tester, '1');
+    await key(tester, '2');
+    await category(tester, foodId); // 先展开父级,子分类才出现在网格里
+    await category(tester, lunchId);
+    await tester.pumpAndSettle();
+    expect(
+        tester
+            .widget<Text>(find.byKey(const ValueKey('recording-amount')))
+            .data,
+        '12.00');
+    expect(find.text('微信'), findsOneWidget);
+    expect(find.text('招行'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  /// P0 死区回归:连续换分类时账户必须跟随第二个分类(旧实现被草稿守卫
+  /// 拒绝后永远停在第一次的结果上)。
+  recordingTest('连续换两个分类，账户跟随第二个分类的常用账户', (tester) async {
+    final wechat =
+        await repo.createAccount(ledgerId: 1, name: '微信', currency: 'CNY');
+    final bank =
+        await repo.createAccount(ledgerId: 1, name: '招行', currency: 'CNY');
+    // 午餐 → 微信常用;饮品 → 招行常用
+    for (var i = 0; i < 3; i++) {
+      await repo.addTransaction(
+        ledgerId: 1,
+        type: 'expense',
+        amount: 10,
+        categoryId: lunchId,
+        accountId: wechat,
+        happenedAt: DateTime(2026, 1, 1, 12, i),
+      );
+    }
+    final drinkId = await repo.createCategory(
+        name: '饮品2', kind: 'expense', sortOrder: 99);
+    await repo.addTransaction(
+      ledgerId: 1,
+      type: 'expense',
+      amount: 10,
+      categoryId: drinkId,
+      accountId: bank,
+      happenedAt: DateTime(2026, 1, 1, 13, 0),
+    );
+    await open(tester, accountsEnabled: true);
+    await category(tester, foodId); // 展开父级
+    await category(tester, lunchId);
+    await tester.pumpAndSettle();
+    expect(find.text('微信'), findsOneWidget);
+    await category(tester, drinkId);
+    await tester.pumpAndSettle();
+    expect(find.text('招行'), findsOneWidget);
+    expect(find.text('微信'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }

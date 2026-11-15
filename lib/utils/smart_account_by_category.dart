@@ -230,6 +230,19 @@ Future<List<int>> categoryAccountOrderByIds({
   }
 }
 
+/// 共享账本 Editor 视角判定(P1-1 fallback 门禁用):该视角下账户选择器只列
+/// mirror synthetic 账户,任何正 id 的默认账户都不在候选里,静默预填会错位归属。
+Future<bool> isEditorInSharedLedger(WidgetRef ref, int ledgerId) async {
+  try {
+    final repo = ref.read(repositoryProvider);
+    if (repo is! LocalRepository) return false;
+    final ctx = await repo.db.loadLedgerPickerContext(ledgerId);
+    return ctx?.isEditorInShared ?? false;
+  } catch (_) {
+    return false;
+  }
+}
+
 /// 全局默认账户（支出/收入各一），带隐藏与币种校验（P2-7 归一化比较）。
 /// 账户隐藏 #240 E3：默认账户已被隐藏时按「无默认」处理（defensive 兜底，
 /// 正常路径下隐藏时已清 pref，这里防同步竞态等边缘情况）。
