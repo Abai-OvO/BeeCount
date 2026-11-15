@@ -73,6 +73,9 @@ class _AccountDetailPageState extends ConsumerState<AccountDetailPage>
         builder: (context, _) => Consumer(builder: (context, ref, _) {
               final metadata = ref.watch(accountRowMetadataProvider(
                   c.rows.map((t) => t.id).join(',')));
+              // 每笔交易后的运行余额(仅账户详情交易列表展示)
+              final balances =
+                  ref.watch(accountRunningBalancesProvider(c.account.id));
               final valuation = isValuationOnlyType(c.account.type),
                   hidden = ref.watch(hideAmountsProvider);
               String money(double v) => hidden
@@ -366,6 +369,10 @@ class _AccountDetailPageState extends ConsumerState<AccountDetailPage>
                                             allLedgers: true,
                                             ledgerName: resources
                                                 ?.ledgers[t.ledgerId]?.name,
+                                            balanceText: balances.valueOrNull?[t.id] ==
+                                                    null
+                                                ? null
+                                                : '余额 ${money(balances.valueOrNull![t.id]!)}',
                                             baseCurrency: resources
                                                 ?.ledgers[t.ledgerId]?.currency,
                                             transferDirection: direction,

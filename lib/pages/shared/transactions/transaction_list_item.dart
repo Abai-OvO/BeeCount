@@ -38,6 +38,7 @@ class TransactionListItem extends ConsumerWidget {
   final VoidCallback? onCategoryTap; // 点击分类图标/名称的回调
   final String? categoryName; // 分类名称，用于显示
   final String? ledgerName; // 账本名称（仅"全部账本"模式下显示标签）
+  final String? balanceText; // 交易后运行余额(仅账户详情交易列表传入)
   final FutureOr<void> Function()? onDelete; // 删除回调
   final String? accountName; // 账户名称，用于显示
   final DateTime? happenedAt; // 交易时间，用于显示时分
@@ -79,6 +80,7 @@ class TransactionListItem extends ConsumerWidget {
     this.onCategoryTap,
     this.categoryName,
     this.ledgerName,
+    this.balanceText,
     this.onDelete,
     this.accountName,
     this.happenedAt,
@@ -195,7 +197,8 @@ class TransactionListItem extends ConsumerWidget {
       onAttachmentTap: onAttachmentTap,
       statusLabels: [
         if (excludeFromStats) l10n.txFlagExcludedTag,
-        if (excludeFromBudget) l10n.txFlagBudgetExcludedTag
+        if (excludeFromBudget) l10n.txFlagBudgetExcludedTag,
+        if (balanceText != null) balanceText!
       ],
       onTap: onTap ?? () {},
       onCategoryTap: onCategoryTap ?? onTap ?? () {},

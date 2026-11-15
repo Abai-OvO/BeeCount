@@ -2268,6 +2268,9 @@ class LocalRepository extends BaseRepository {
           query: query,
           ascending: ascending,
           orderByAmount: orderByAmount);
+  @override
+  Future<Map<int, double>> getAccountRunningBalances(int accountId) =>
+      _accountRepo.getAccountRunningBalances(accountId);
 
   @override
   Future<({int count, double income, double expense, DateTime? firstDate})>

@@ -108,6 +108,14 @@ final accountTransactionsPaginatedProvider = StateNotifierProvider.family
   (ref, params) =>
       AccountTransactionsPaginationNotifier(ref, params.accountId, params.flow),
 );
+/// 每笔交易落账后的运行余额(账户详情交易列表的「余额」标签)。
+/// 口径与余额趋势图/账户余额一致:初始余额 + Σ(收入−支出−转出+转入)。
+final accountRunningBalancesProvider = FutureProvider.autoDispose
+    .family<Map<int, double>, int>((ref, accountId) async {
+  ref.watch(syncGenerationProvider);
+  ref.watch(statsRefreshProvider);
+  return ref.watch(repositoryProvider).getAccountRunningBalances(accountId);
+});
 
 /// 分类统计 Provider
 final accountCategoryStatsProvider = FutureProvider.family.autoDispose<

@@ -245,6 +245,48 @@ class LocalAccountRepository implements AccountRepository {
       "ledger_id NOT IN (SELECT id FROM ledgers WHERE is_shared = 1 AND my_role != 'owner')";
 
   @override
+  Future<Map<int, double>> getAccountRunningBalances(int accountId) async {
+    final account = await (db.select(db.accounts)
+          ..where((a) => a.id.equals(accountId)))
+        .getSingleOrNull();
+    if (account == null) return const {};
+
+    // 窗口函数按时间序累计:初始余额 + Σ(收入 − 支出 − 转出 + 转入)。
+    // 与 getAccountBalance 同口径(共享账本排除、自转账净 0);
+    // ROWS 帧保证同秒交易按 id 稳定逐笔累计,不并入同秒 peers。
+    final rows = await db.customSelect(
+      '''
+      SELECT id, balance_after FROM (
+        SELECT t.id AS id,
+               ?2 + SUM(CASE
+                 WHEN t.type = 'income' THEN t.amount
+                 WHEN t.type = 'expense' THEN -t.amount
+                 WHEN t.type = 'transfer' THEN
+                   (CASE WHEN t.to_account_id = ?1 THEN t.amount ELSE 0 END)
+                   - (CASE WHEN t.account_id = ?1 THEN t.amount ELSE 0 END)
+                 ELSE 0
+               END) OVER (ORDER BY t.happened_at ASC, t.id ASC
+                          ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+               AS balance_after
+        FROM transactions t
+        WHERE (t.account_id = ?1 OR t.to_account_id = ?1)
+          AND $_kExcludeJoinedSharedLedgerSql
+      )
+      ''',
+      variables: [
+        d.Variable.withInt(accountId),
+        d.Variable(account.initialBalance),
+      ],
+      readsFrom: {db.transactions},
+    ).get();
+
+    return {
+      for (final row in rows)
+        row.read<int>('id'): row.read<double>('balance_after'),
+    };
+  }
+
+  @override
   Future<double> getAccountBalance(int accountId) async {
     // 获取账户初始资金
     final account = await (db.select(db.accounts)

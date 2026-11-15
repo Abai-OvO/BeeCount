@@ -25,6 +25,7 @@ class TransactionTileBinding extends ConsumerWidget {
       this.fullDate = false,
       this.allLedgers = false,
       this.ledgerName,
+      this.balanceText,
       this.baseCurrency,
       this.transferDirection,
       this.onDelete,
@@ -41,6 +42,7 @@ class TransactionTileBinding extends ConsumerWidget {
       allLedgers,
       allowCategoryNavigation;
   final String? ledgerName, baseCurrency;
+  final String? balanceText;
   final int? transferDirection;
   final Future<void> Function()? onDelete;
   final VoidCallback? onSelect;
@@ -59,6 +61,7 @@ class TransactionTileBinding extends ConsumerWidget {
 
     return TransactionListItem(
         horizontalInset: 0,
+        balanceText: balanceText,
         icon: getCategoryIconData(category: row.category, categoryName: name),
         category: row.category,
         ledgerName: ledgerName,

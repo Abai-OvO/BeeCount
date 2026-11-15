@@ -194,6 +194,11 @@ abstract class AccountRepository {
       {required DateTime startDate,
       required DateTime endDate});
 
+  /// 每笔交易落账后的运行余额（账户详情交易列表用）。
+  /// 与 getAccountBalance / getAccountDailyBalances 同口径:初始余额 + 收入
+  /// − 支出 − 转出 + 转入,排除已加入的共享账本;返回 交易id → 该笔后余额。
+  Future<Map<int, double>> getAccountRunningBalances(int accountId);
+
   /// 获取账户级分类统计（用于分类饼图）
   Future<List<({int? id, String name, String? icon, double total})>>
       getAccountCategoryStats(int accountId,
