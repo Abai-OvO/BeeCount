@@ -31,6 +31,7 @@ class TransactionTileBinding extends ConsumerWidget {
       this.onDelete,
       this.allowCategoryNavigation = true,
       this.accountsEnabled = true,
+      this.showAccountChip = true,
       required this.onReturned});
   final SearchTransaction row;
   final List<Tag> tags;
@@ -38,6 +39,7 @@ class TransactionTileBinding extends ConsumerWidget {
   final bool batch,
       selected,
       accountsEnabled,
+      showAccountChip,
       fullDate,
       allLedgers,
       allowCategoryNavigation;
@@ -78,7 +80,11 @@ class TransactionTileBinding extends ConsumerWidget {
                 ? [row.account?.name, row.toAccount?.name]
                     .whereType<String>()
                     .join(' → ')
-                : row.account?.name,
+                // 账户详情页等单账户上下文:页面标题已宣告账户,普通行不再
+                // 重复展示账户 chip(Redundant Entry),给余额标签腾出空间。
+                : showAccountChip
+                    ? row.account?.name
+                    : null,
         amount: t.amount,
         currencyCode: t.currencyCode,
         nativeAmount: t.nativeAmount,

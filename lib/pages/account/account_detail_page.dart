@@ -367,6 +367,9 @@ class _AccountDetailPageState extends ConsumerState<AccountDetailPage>
                                                 0,
                                             fullDate: true,
                                             allLedgers: true,
+                                            // 单账户上下文:普通行隐藏账户
+                                            // chip(页面标题即账户),防挤
+                                            showAccountChip: false,
                                             ledgerName: resources
                                                 ?.ledgers[t.ledgerId]?.name,
                                             balanceText: balances.valueOrNull?[t.id] ==
