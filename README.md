@@ -107,7 +107,7 @@
 <summary><b>🎨 体验</b> — 暗黑模式 / 多语言 / 桌面小组件 / 主题装扮</summary>
 
 - **暗黑模式** — 纯黑 + 主题色边框,OLED 友好
-- **多语言** — 官方简中 / 繁中 / English,社区贡献韩语,本地化日期/数字格式
+- **多语言** — 官方简中 / 繁中 / English,社区贡献韩语和俄语,本地化日期/数字格式
 - **桌面小组件** — 8 类内容、14 种规格(收支速览/净资产/快速记账/预算/最近交易/仪表盘/消费节奏/记账连续蜂迹),暗黑/多语言/主题色全跟随,[全家福预览](#桌面小组件)
 - **主题装扮** — 多主题色
 
@@ -421,6 +421,7 @@ BeeCount 和 BeeCount Cloud 由同一作者维护。如果这些项目对你有�
   <table align="left"><tr><td align="center"><a href="https://github.com/542474846"><img src="https://github.com/542474846.png" width="44" height="44" alt="542474846" /></a><br/>¥66</td></tr></table>
   <table align="left"><tr><td align="center"><img src="assets/avatars/wen.svg" width="44" height="44" alt="*文" /><br/>¥50</td></tr></table>
   <table align="left"><tr><td align="center"><a href="https://github.com/JOHN-2025"><img src="https://github.com/JOHN-2025.png" width="44" height="44" alt="JOHN-2025" /></a><br/>¥30</td></tr></table>
+  <table align="left"><tr><td align="center"><a href="https://github.com/idedele"><img src="https://github.com/idedele.png" width="44" height="44" alt="刘源" /></a><br/>¥28.88</td></tr></table>
   <table align="left"><tr><td align="center"><img src="assets/avatars/shao.svg" width="44" height="44" alt="*邵" /><br/>¥15</td></tr></table>
   <table align="left"><tr><td align="center"><img src="assets/avatars/te.svg" width="44" height="44" alt="*特" /><br/>¥15</td></tr></table>
   <table align="left"><tr><td align="center"><img src="assets/avatars/qiao.svg" width="44" height="44" alt="*桥" /><br/>¥12</td></tr></table>

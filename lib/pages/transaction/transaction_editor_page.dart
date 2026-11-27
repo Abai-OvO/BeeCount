@@ -99,6 +99,7 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
   GlobalKey<AmountEditorSheetState> _cardEditorKey =
       GlobalKey<AmountEditorSheetState>();
   final _transferEditorKey = GlobalKey<TransferFormState>();
+  final _moreCategoriesFallback = ValueNotifier<VoidCallback?>(null);
   bool _cardReset = false;
   int? _retryTransactionId;
   bool _cardDirty = false;
@@ -108,6 +109,12 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
   int? _cardInitialAccountId;
   late int _cardLedgerId;
   late DateTime _cardInitialDate;
+
+  @override
+  void dispose() {
+    _moreCategoriesFallback.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -168,6 +175,10 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
         : _selectedType == 2
             ? 'transfer'
             : 'expense';
+    final preferredColumns = kind == 'transfer'
+        ? 4
+        : ref.watch(recordingCategoryColumnsProvider
+            .select((preference) => preference.valueOrNull ?? 4));
     return Theme(
       data: theme.copyWith(
           textButtonTheme: TextButtonThemeData(
@@ -268,8 +279,12 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
                                 categorySection: RecordingCategorySection(
                                     ledgerId: _cardLedgerId,
                                     kind: kind,
+                                    preferredColumns: preferredColumns,
                                     selectedId: _cardCategory?.id,
-                                    onSelected: (category) => _onCardCategorySelected(category, kind)),
+                                    moreInDetails: _moreCategoriesFallback,
+                                    onSelected: (category) =>
+                                        _onCardCategorySelected(category, kind)),
+                                moreCategoriesFallback: _moreCategoriesFallback,
                                 canSubmit: _cardCategory != null,
                                 onLedgerChanged:
                                     widget.editingTransactionId == null &&
@@ -328,6 +343,7 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
     final accountId = await defaultRecordingAccount(ref, kind, ledgerId);
     if (!mounted) return;
     ref.read(currentLedgerIdProvider.notifier).state = ledgerId;
+    _moreCategoriesFallback.value = null;
     setState(() {
       _cardLedgerId = ledgerId;
       _cardInitialAccountId = accountId;
@@ -390,6 +406,7 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
         _cardLedgerId != previousLedger) {
       return;
     }
+    _moreCategoriesFallback.value = null;
     setState(() {
       _selectedType = index;
       _cardCategory = null;
@@ -469,7 +486,7 @@ class _TransactionEditorPageState extends ConsumerState<TransactionEditorPage> {
         onCreated: (id) => _retryTransactionId = id);
     // 更新小组件数据（后台执行，不阻塞UI）
     if (mounted) {
-      updateAppWidget(ref, context);
+      updateAppWidget(ref);
     }
     _retryTransactionId = null;
     if (res.continueAdding && mounted) {

@@ -12,20 +12,20 @@ class LocalRecurringTransactionRepository implements RecurringTransactionReposit
 
   @override
   Future<List<RecurringTransaction>> getAllRecurringTransactions() async {
-    return await (db.select(db.recurringTransactions)).get();
+    return await (db.select(db.recurringTransactions)..where((t) => t.cloudHandoffKey.isNull())).get();
   }
 
   @override
   Future<List<RecurringTransaction>> getRecurringTransactionsByLedger(int ledgerId) async {
     return await (db.select(db.recurringTransactions)
-          ..where((t) => t.ledgerId.equals(ledgerId)))
+          ..where((t) => (t.ledgerId.equals(ledgerId) & t.cloudHandoffKey.isNull())))
         .get();
   }
 
   @override
   Future<List<RecurringTransaction>> getEnabledRecurringTransactions(int ledgerId) async {
     return await (db.select(db.recurringTransactions)
-          ..where((t) => t.ledgerId.equals(ledgerId) & t.enabled.equals(true)))
+          ..where((t) => (t.ledgerId.equals(ledgerId) & t.cloudHandoffKey.isNull()) & t.enabled.equals(true)))
         .get();
   }
 
@@ -62,13 +62,15 @@ class LocalRecurringTransactionRepository implements RecurringTransactionReposit
         dayOfMonth: d.Value(dayOfMonth),
         dayOfWeek: d.Value(dayOfWeek),
         monthOfYear: d.Value(monthOfYear),
-        startDate: startDate,
-        endDate: d.Value(endDate),
+        startDate: _dateOnly(startDate),
+        endDate: d.Value(endDate == null ? null : _dateOnly(endDate)),
         enabled: d.Value(enabled),
         currencyCode: d.Value(_normalizeCurrency(currencyCode)),
       ),
     );
   }
+
+  static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
   /// 币种统一大写存储(与 transactions.currency_code 一致);空串按 null。
   static String? _normalizeCurrency(String? code) {
@@ -96,9 +98,10 @@ class LocalRecurringTransactionRepository implements RecurringTransactionReposit
     DateTime? endDate,
     bool? enabled,
     DateTime? lastGeneratedDate,
+    bool updateLastGeneratedDate = false,
     String? currencyCode,
   }) async {
-    await (db.update(db.recurringTransactions)..where((t) => t.id.equals(id)))
+    await (db.update(db.recurringTransactions)..where((t) => t.id.equals(id) & t.cloudHandoffKey.isNull()))
         .write(
       RecurringTransactionsCompanion(
         ledgerId: d.Value(ledgerId),
@@ -113,10 +116,13 @@ class LocalRecurringTransactionRepository implements RecurringTransactionReposit
         dayOfMonth: d.Value(dayOfMonth),
         dayOfWeek: d.Value(dayOfWeek),
         monthOfYear: d.Value(monthOfYear),
-        startDate: d.Value(startDate),
-        endDate: d.Value(endDate),
+        startDate: d.Value(_dateOnly(startDate)),
+        endDate: d.Value(endDate == null ? null : _dateOnly(endDate)),
         enabled: enabled != null ? d.Value(enabled) : const d.Value.absent(),
-        lastGeneratedDate: d.Value(lastGeneratedDate),
+        lastGeneratedDate: updateLastGeneratedDate
+            ? d.Value(
+                lastGeneratedDate == null ? null : _dateOnly(lastGeneratedDate))
+            : const d.Value.absent(),
         // null 即写 NULL(改回本位币要能清掉旧外币),与本方法其它字段同语义
         currencyCode: d.Value(_normalizeCurrency(currencyCode)),
         updatedAt: d.Value(DateTime.now()),
@@ -126,13 +132,13 @@ class LocalRecurringTransactionRepository implements RecurringTransactionReposit
 
   @override
   Future<void> deleteRecurringTransaction(int id) async {
-    await (db.delete(db.recurringTransactions)..where((t) => t.id.equals(id)))
+    await (db.delete(db.recurringTransactions)..where((t) => t.id.equals(id) & t.cloudHandoffKey.isNull()))
         .go();
   }
 
   @override
   Future<void> toggleRecurringTransaction(int id, bool enabled) async {
-    await (db.update(db.recurringTransactions)..where((t) => t.id.equals(id)))
+    await (db.update(db.recurringTransactions)..where((t) => t.id.equals(id) & t.cloudHandoffKey.isNull()))
         .write(RecurringTransactionsCompanion(
       enabled: d.Value(enabled),
       updatedAt: d.Value(DateTime.now()),
@@ -141,9 +147,9 @@ class LocalRecurringTransactionRepository implements RecurringTransactionReposit
 
   @override
   Future<void> updateLastGeneratedDate(int id, DateTime date) async {
-    await (db.update(db.recurringTransactions)..where((t) => t.id.equals(id)))
+    await (db.update(db.recurringTransactions)..where((t) => t.id.equals(id) & t.cloudHandoffKey.isNull()))
         .write(RecurringTransactionsCompanion(
-      lastGeneratedDate: d.Value(date),
+      lastGeneratedDate: d.Value(_dateOnly(date)),
       updatedAt: d.Value(DateTime.now()),
     ));
   }
@@ -160,13 +166,13 @@ class LocalRecurringTransactionRepository implements RecurringTransactionReposit
 
   @override
   Stream<List<RecurringTransaction>> watchAllRecurringTransactions() {
-    return (db.select(db.recurringTransactions)).watch();
+    return (db.select(db.recurringTransactions)..where((t) => t.cloudHandoffKey.isNull())).watch();
   }
 
   @override
   Stream<List<RecurringTransaction>> watchRecurringTransactionsByLedger(int ledgerId) {
     return (db.select(db.recurringTransactions)
-          ..where((t) => t.ledgerId.equals(ledgerId)))
+          ..where((t) => (t.ledgerId.equals(ledgerId) & t.cloudHandoffKey.isNull())))
         .watch();
   }
 

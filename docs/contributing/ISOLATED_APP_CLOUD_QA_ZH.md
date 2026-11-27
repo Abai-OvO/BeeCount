@@ -36,6 +36,8 @@ python3 scripts/qa/isolated_app_cloud.py prepare --cloud-repo ../BeeCount-Cloud
 
 默认场景为 `transaction-copy`；分类关联修复使用 `prepare --scenario category-parent`。分类场景在真实 App 分类管理页改名父分类，等待浏览器在同一 QA 账本将父分类改为「QA Web伙食」、子分类「QA早餐」改为「QA早饭」，再通过实际同步引擎拉回并核对父子身份。网页操作由浏览器实际执行，不能以直接写 API 替代这两项 Web UI 验收。
 
+分类删除使用 `prepare --scenario category-delete`。真实 App 编辑页删除无账单的父子分类，核对两条删除事件和 53/53 计数。隔离客户端再只发送父分类删除事件，复现 53/54。看到 `QA_STAGE_READY_CLOUD_CATEGORY_CLEANUP` 后，用这轮隔离管理员在数据清理页或真实管理 API 扫描并确认清理「QA旧版孤儿子分类」。App 核对收到子分类删除事件、计数恢复 53/53，以及保留交易和正常入口重启后的数据。
+
 交易小票使用 `prepare --scenario transaction-receipt`。真实首页长按生成小票，核对字段开关及默认隐藏账户/账本；实际保存到相册、打开系统分享并由隔离原生 UI runner 取消，反复进入后检查原交易和 Cloud snapshot 未改变。覆盖美元收入原币金额、日元精度、转账双账户及暗色模式；经真实编辑器修改备注上传，再用真实 Cloud web 写 API 修改金额/备注并拉回，重新生成小票并核对。正常入口重启保留四笔交易和最终同步字段。系统分享取消不代表向外部联系人发送过图片；Android、真机、iPad 与相册权限拒绝需另行验收。
 
 图片场景使用 `prepare --scenario web-transaction-images --cloud-ref <Cloud 功能提交 SHA>`。先通过 App 的实际附件服务保存合成图片并由真实引擎上传，再在同源 QA 网页完成新建、追加、单张移除后再追加、替换、删除全部和重新上传；每个阶段由 App 引擎拉回，核对附件身份、顺序和文件 SHA256，并打开生产预览页确认显示。App 预览页实际删除后，再核对 Web 附件为空。最终通过网页留下两张图片供人工验收，正常入口重启时再次核对元数据和文件内容。
@@ -81,7 +83,7 @@ python3 scripts/qa/notification_badge_check.py --run "$qa_run_dir"
 
 打开 QA Cloud 的浏览器页面，使用本次私有凭证登录和 App 相同的 QA 账号，选中同一账本并展示交易列表。凭证只在内存与授权的 QA 登录表单中使用，不打印到聊天、日志或公开报告。保留登录页面供用户继续操作；自动验收、浏览器页面查看与用户人工验收分开记录。
 
-自动验收或报告打包完成后保持本地服务和模拟器运行。交付时说明 App 入口、Cloud 地址、run 身份及版本，标记等待用户验收。关联 PR 全部确认已合并后，默认视为本轮验收结束，立即停止并完整删除测试环境，无需再次等待关闭确认；用户提前确认验收结束或要求完整清理时也执行，明确要求继续保留环境时除外。
+自动验收或报告打包完成后保持本地服务和模拟器运行。交付时说明 App 入口、Cloud 地址、run 身份及版本，并按 [PR 验收交接](../../.agents/skills/isolated-app-cloud-qa/references/pr-lifecycle.md) 保存本机轮次记录。接续合并时按 PR 查找记录，确认所有关联 PR 已合并后立即清理。用户提前结束验收或要求完整清理时也执行，明确要求继续保留环境时除外。
 
 以下命令只用于临时停止，不属于完整清理：
 
@@ -122,6 +124,6 @@ python3 scripts/qa/isolated_app_cloud.py stop --run "$qa_run_dir"
 
 报告是自动验收时的证据快照，人工验收后的数据可能变化。报告中单列当前环境交接状态；生成 ZIP 不要求先停止服务，也不能将正在运行的环境写成已清理。
 
-PR 只保留简短验收摘要、范围限制、相关仓依赖和报告下载链接。用户授权上传时，使用独立附件保存 ZIP；附件不进入 Git 历史，也不为报告创建应用发版。上传后核对下载文件与本地 ZIP 的 SHA256；上传受限时交付本地包并说明实际限制。
+已经授权交付目标 PR 时，使用 [BeeCount PR 验收证据 skill](../../.agents/skills/beecount-pr-qa-evidence/SKILL.md) 发布完整 Markdown，附原版 HTML 和 ZIP 并回下载核验。跨仓联调共用一份报告，其他关联 PR 写本仓验收摘要、覆盖范围和依赖，并链接到报告所在的 PR。
 
 原始 credential/env 文件、完整日志、App 二进制、数据库和私人备份不得提交。公开报告不含测试密码、token 或私人绝对路径；截图只含本次合成数据。

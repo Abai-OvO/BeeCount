@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../ai/providers/ai_provider_manager.dart';
 import 'database_providers.dart';
 import 'home_summary_providers.dart';
+import 'recording_category_columns_provider.dart';
 import 'theme_providers.dart';
 import 'feature_highlight_providers.dart';
 import 'currency_providers.dart';
@@ -20,6 +21,7 @@ import '../services/system/logger_service.dart';
 import '../ai/providers/ai_constants.dart';
 import '../services/platform/app_link_service.dart';
 import 'security_providers.dart';
+import 'sync_providers.dart';
 import '../models/home_transaction_preview.dart';
 import 'home_startup_preview_provider.dart';
 export '../models/home_transaction_preview.dart' show TransactionDisplayItem;
@@ -204,6 +206,7 @@ final appSplashInitProvider = FutureProvider<void>((ref) async {
       ref.watch(hideAmountsInitProvider.future),
       ref.watch(compactAmountInitProvider.future),
       ref.watch(homeSummaryPreferenceInitProvider.future),
+      ref.read(recordingCategoryColumnsProvider.future),
       ref.watch(skinAnimationInitProvider.future),
       ref.watch(skinCardMaterialInitProvider.future),
       ref.watch(featureHighlightInitProvider.future),
@@ -226,6 +229,16 @@ final appSplashInitProvider = FutureProvider<void>((ref) async {
 
     // Finish startup writes before preparing the snapshot that Home will use.
     // Publishing the earlier rows would omit newly generated recurring bills.
+    // 必先等待 activeCloudConfigProvider 解析完成，否则 BeeCount Cloud 激活状态下
+    // repositoryProvider 可能因配置尚在异步读取而未挂载 ChangeTracker，导致生成的周期
+    // 交易漏写 local_changes、首次云同步被 fast-skip 丢单。
+    try {
+      await ref.watch(activeCloudConfigProvider.future);
+    } catch (e) {
+      logger.warning(tag, '读取云服务配置失败，继续执行本地周期扫描: $e');
+    }
+    if (disposed) return;
+
     try {
       final generatedLedgerIds =
           await RecurringTransactionService.generatePendingTransactionsStatic(

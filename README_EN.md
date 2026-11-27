@@ -107,7 +107,7 @@ A lightweight, open-source, privacy-first **personal finance** and **expense tra
 <summary><b>🎨 Experience</b> — dark mode / multi-language / home widgets / theming</summary>
 
 - **Dark mode** — Pure black + theme accent borders, OLED-friendly
-- **Multi-language** — official Simplified/Traditional Chinese & English, community-contributed Korean, with localized formatting
+- **Multi-language** — official Simplified/Traditional Chinese & English, community-contributed Korean and Russian, with localized formatting
 - **Home widgets** — 8 types and 14 variants (overview / net assets / quick add / budget / recent / dashboard / Spending Rhythm / Record Bee Trail), dark-mode, multi-language & theme-color aware, [see the full lineup](#home-widgets)
 - **Theme customization** — Multiple primary colors
 
@@ -421,6 +421,7 @@ Address: `TKBV69B2AoU67p3vDhnJUbMJtZ1DxuUF5C`
   <table align="left"><tr><td align="center"><a href="https://github.com/542474846"><img src="https://github.com/542474846.png" width="44" height="44" alt="542474846" /></a><br/>¥66</td></tr></table>
   <table align="left"><tr><td align="center"><img src="assets/avatars/wen.svg" width="44" height="44" alt="*Wen" /><br/>¥50</td></tr></table>
   <table align="left"><tr><td align="center"><a href="https://github.com/JOHN-2025"><img src="https://github.com/JOHN-2025.png" width="44" height="44" alt="JOHN-2025" /></a><br/>¥30</td></tr></table>
+  <table align="left"><tr><td align="center"><a href="https://github.com/idedele"><img src="https://github.com/idedele.png" width="44" height="44" alt="LiuYuan" /></a><br/>¥28.88</td></tr></table>
   <table align="left"><tr><td align="center"><img src="assets/avatars/shao.svg" width="44" height="44" alt="*Shao" /><br/>¥15</td></tr></table>
   <table align="left"><tr><td align="center"><img src="assets/avatars/te.svg" width="44" height="44" alt="*Te" /><br/>¥15</td></tr></table>
   <table align="left"><tr><td align="center"><img src="assets/avatars/qiao.svg" width="44" height="44" alt="*Qiao" /><br/>¥12</td></tr></table>

@@ -515,6 +515,7 @@ class LocalTransactionRepository implements TransactionRepository {
     String? toAccountSyncIdOverride,
     bool excludeFromStats = false,
     bool excludeFromBudget = false,
+    int? recurringId,
     String? currencyCode,
     double? nativeAmount,
   }) async {
@@ -529,6 +530,7 @@ class LocalTransactionRepository implements TransactionRepository {
           toAccountId: d.Value(toAccountId),
           happenedAt: d.Value(happenedAt),
           note: d.Value(note),
+          recurringId: d.Value(recurringId),
           syncId: d.Value(syncId ?? _uuid.v4()),
           categorySyncIdOverride: d.Value(categorySyncIdOverride),
           accountSyncIdOverride: d.Value(accountSyncIdOverride),
@@ -1216,16 +1218,6 @@ class LocalTransactionRepository implements TransactionRepository {
           ..limit(1))
         .getSingleOrNull();
     return row?.happenedAt;
-  }
-
-  @override
-  Future<void> updateTransactionLedger({
-    required int id,
-    required int ledgerId,
-  }) async {
-    await (db.update(db.transactions)..where((t) => t.id.equals(id))).write(
-      TransactionsCompanion(ledgerId: d.Value(ledgerId)),
-    );
   }
 
   // ==================== 日历功能相关 ====================

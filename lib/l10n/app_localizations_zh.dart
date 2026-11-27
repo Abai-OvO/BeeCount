@@ -9,6 +9,115 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String agentQueryFlowCount(int count, String flow) {
+    return '$count 笔$flow';
+  }
+
+  @override
+  String agentQueryOpenBills(String countLabel) {
+    return '查看 $countLabel';
+  }
+
+  @override
+  String get agentQueryIncomeAndExpense => '收支';
+
+  @override
+  String agentQueryTotalByDate(String date, String flow) {
+    return '截至$date，本月$flow';
+  }
+
+  @override
+  String get agentQueryBasis => '查账依据';
+
+  @override
+  String agentQueryReading(String scope) {
+    return '正在查$scope';
+  }
+
+  @override
+  String agentQueryThisMonthFlow(String flow) {
+    return '本月$flow';
+  }
+
+  @override
+  String agentQueryReady(String countLabel) {
+    return '已查 $countLabel，整理中';
+  }
+
+  @override
+  String get agentQueryReadyPrivate => '已查到结果，整理中';
+
+  @override
+  String agentQueryBasisRange(String start, String end) {
+    return '$start 至 $end';
+  }
+
+  @override
+  String get agentQueryStatsExcluded => '排除内部转账及不计收支的账单';
+
+  @override
+  String get agentQueryStatsIncluded => '含标为不计收支的账单，排除内部转账';
+
+  @override
+  String get agentQueryRetained => '文字解读已中断，查账结果已保留';
+
+  @override
+  String get agentQueryResume => '继续解读';
+
+  @override
+  String get agentQueryRetry => '重新查账';
+
+  @override
+  String get agentQueryReadFailed => '账本查询未完成';
+
+  @override
+  String get agentEvidenceScope => '查询范围';
+
+  @override
+  String get agentEvidenceNextPage => '下一页';
+
+  @override
+  String get agentEvidenceLedgerChanged => '当前账本已切换';
+
+  @override
+  String get agentEvidenceBills => '查看相关账单';
+
+  @override
+  String agentEvidenceCount(int count) {
+    return '共 $count 笔';
+  }
+
+  @override
+  String get agentEvidenceFirstPage => '回到第一页';
+
+  @override
+  String get agentEvidenceExcluded => '已按本次试算排除';
+
+  @override
+  String get agentDepthAuto => '自动';
+
+  @override
+  String get agentDepthAutoDescription => '随问题调整，综合复盘最多 8 轮';
+
+  @override
+  String get agentReceiptUnavailable => '原回执中有账单已撤销或已移出这个账本。';
+
+  @override
+  String get agentReceiptInterrupted => '账单已保存，后续答复中断了。';
+
+  @override
+  String get agentReceiptPartlySaved => '部分账单未能保存，下面是已记入的账单。';
+
+  @override
+  String get agentQueryPartial => '还有查询未完成，可以接着核对。';
+
+  @override
+  String get agentMonthlyReview => '复盘这个账期';
+
+  @override
+  String get agentMonthlyReviewPrompt => '复盘洞察页选中的账期，对比上一个可比期间的收支和分类，解释最大的变化。';
+
+  @override
   String get agentActivityPreparing => '正在处理你的问题…';
 
   @override
@@ -511,6 +620,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get widgetToday => '今日';
 
   @override
+  String get widgetFrequentCategories => '常用分类';
+
+  @override
+  String get widgetNoFrequentCategories => '暂无常用分类';
+
+  @override
+  String get widgetAccountBalances => '账户余额';
+
+  @override
+  String get widgetSpendingShare => '支出占比';
+
+  @override
+  String get widgetAddExpense => '记一笔';
+
+  @override
   String get widgetQuickAddLabel => '记一笔';
 
   @override
@@ -587,7 +711,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchBatchDeleteConfirmTitle => '确认删除';
 
   @override
-  String searchBatchDeleteConfirmMessage(Object count) {
+  String searchBatchDeleteConfirmMessage(int count) {
     return '确定要删除选中的 $count 笔记账吗?\n此操作无法撤销。';
   }
 
@@ -603,7 +727,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get searchBatchSetNoteHint => '输入备注内容 (留空则清空备注)';
 
   @override
-  String searchBatchDeleteSuccess(Object count) {
+  String searchBatchDeleteSuccess(int count) {
     return '成功删除 $count 笔记账';
   }
 
@@ -633,7 +757,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String searchResultsCount(Object count) {
+  String searchResultsCount(int count) {
     return '共 $count 条结果';
   }
 
@@ -1195,7 +1319,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String importSkippedNonTransactionTypes(Object count) {
+  String importSkippedNonTransactionTypes(int count) {
     return '跳过 $count 条非收支记录（债务等）';
   }
 
@@ -1866,7 +1990,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String mineDownloadResult(Object inserted) {
-    return '导入：$inserted 条';
+    return '新增 $inserted 笔账单';
   }
 
   @override
@@ -1966,6 +2090,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get mineFeedbackSubtitle => '提交问题或建议';
+
+  @override
+  String get feedbackChooseType => '选择反馈类型';
+
+  @override
+  String get feedbackBug => 'Bug 报告';
+
+  @override
+  String get feedbackQuestion => '使用问题';
+
+  @override
+  String get feedbackFeature => '功能请求';
+
+  @override
+  String get feedbackBugHint => '报告崩溃、报错或异常结果';
+
+  @override
+  String get feedbackQuestionHint => '询问现有功能的使用方法';
+
+  @override
+  String get feedbackFeatureHint => '提出新功能或改进建议';
 
   @override
   String get mineHelp => '使用帮助';
@@ -2118,7 +2263,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get categoryCannotDelete => '无法删除';
 
   @override
-  String categoryCannotDeleteMessage(Object count) {
+  String categoryCannotDeleteMessage(int count) {
     return '该分类下还有 $count 笔交易记录，请先处理这些记录。';
   }
 
@@ -2135,7 +2280,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get categoryClearUnusedTitle => '清空未使用分类';
 
   @override
-  String categoryClearUnusedMessage(Object count) {
+  String categoryClearUnusedMessage(int count) {
     return '确定要删除 $count 个未使用的分类吗？此操作无法撤销。';
   }
 
@@ -2146,7 +2291,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get categoryClearUnusedEmpty => '没有未使用的分类';
 
   @override
-  String categoryClearUnusedSuccess(Object count) {
+  String categoryClearUnusedSuccess(int count) {
     return '已删除 $count 个分类';
   }
 
@@ -3659,7 +3804,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recurringTransactionUsageTitle => '使用说明';
 
   @override
-  String get recurringTransactionUsageContent => '周期记账会在每次冷启动进入App时自动扫描并生成账单。设置日期后，系统会在该日期之后的冷启动时创建对应账单。例如：设置11月27日，则会在11月27日之后的首次启动时自动记账。';
+  String get recurringTransactionUsageContent => '打开或切回 App、保存规则时会自动检查并补齐到期账单。点击卡片可编辑规则并查看接下来 3 次记账日期。';
 
   @override
   String get ledgerSelectTitle => '选择账本';
@@ -4348,7 +4493,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get widgetGalleryQuickAddTitle => '快速记账';
 
   @override
-  String get widgetGalleryQuickAddDesc => '常用分类一键速记';
+  String get widgetGalleryQuickAddDesc => '查看常用分类，轻点卡片记一笔支出。';
 
   @override
   String get widgetGalleryBudgetDesc => '预算进度实时掌握';
@@ -4393,7 +4538,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get iosWidgetStep3 => '搜索并选择\"蜜蜂记账\"';
 
   @override
-  String get iosWidgetStep4 => '选择中型小组件，添加到主屏幕';
+  String get iosWidgetStep4 => '选择所需尺寸，将小组件添加到主屏幕';
 
   @override
   String get androidWidgetStep1 => '长按主屏幕空白区域';
@@ -4411,13 +4556,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aboutWidget => '关于小组件';
 
   @override
-  String get widgetDescription => '小组件会自动同步显示今日和本月的收支数据，每30分钟自动刷新一次。打开应用后会立即更新数据。';
+  String get widgetDescription => '小组件显示最近一次更新的账本数据。语言和外观设为跟随系统时，可以在桌面直接切换。';
 
   @override
   String get widgetQuickEntryTitle => '快捷记账';
 
   @override
-  String get widgetQuickEntryDesc => '点击小组件左侧区域可快速新建支出，点击右侧区域可快速新建收入。也可通过快捷指令使用 beecount://new?type=transfer 快速发起转账。';
+  String get widgetQuickEntryDesc => '轻点中号「收支速览」左侧记支出，右侧记收入。「快速记账」整张卡都可以点按。转账可通过快捷指令打开 beecount://new?type=transfer。';
 
   @override
   String get appName => '蜜蜂记账';
@@ -4959,7 +5104,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appearanceSettings => '个性化设置';
 
   @override
-  String get appearanceSettingsDesc => '主题、字体、语言、应用锁等';
+  String get appearanceSettingsDesc => '主题、字号、语言、应用锁等';
 
   @override
   String get appearanceSettingsPageTitle => '个性化设置';
@@ -5120,6 +5265,69 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get logCenterCopied => '已复制到剪贴板';
+
+  @override
+  String get logCenterErrors => '错误';
+
+  @override
+  String get logCenterNoErrors => '暂无错误日志';
+
+  @override
+  String logCenterOtherLogs(int count) {
+    return '还有 $count 条其他级别的日志';
+  }
+
+  @override
+  String get logCenterNoMatches => '没有符合筛选条件的日志';
+
+  @override
+  String get logCenterViewAll => '查看全部日志';
+
+  @override
+  String logCenterSearchAll(int count) {
+    return '在全部日志中搜索（$count）';
+  }
+
+  @override
+  String get logCenterResetFilters => '清除筛选，查看全部';
+
+  @override
+  String get logShareTitle => '分享日志';
+
+  @override
+  String logShareScope(int count) {
+    return '将分享全部 $count 条日志原文。';
+  }
+
+  @override
+  String get logShareOriginalHint => '原文可能包含邮箱、账单内容或服务地址。';
+
+  @override
+  String get logSharePreview => '文件预览';
+
+  @override
+  String get logShareFullscreen => '全屏';
+
+  @override
+  String get logShareSend => '分享 TXT 文件';
+
+  @override
+  String get logSharePreparing => '正在准备文件…';
+
+  @override
+  String get logShareLoadFailed => '未能生成日志文件。';
+
+  @override
+  String get logShareFailed => '系统分享未打开。可以重试或保存这份文件。';
+
+  @override
+  String get logShareSaveFile => '保存文件';
+
+  @override
+  String get logShareSaveFailed => '保存失败，可以重试。';
+
+  @override
+  String get logShareSubject => 'BeeCount 运行日志';
 
   @override
   String get configImportExportTitle => '配置导入导出';
@@ -5297,7 +5505,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String ledgersConflictDownloadSuccess(int inserted) {
-    return '下载成功，已合并 $inserted 笔账单';
+    return '下载完成，新增 $inserted 笔账单';
   }
 
   @override
@@ -5512,7 +5720,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get aiChatClearHistoryDialogTitle => '清除对话历史';
 
   @override
-  String get aiChatClearHistoryDialogContent => '确定要清除所有对话记录吗?此操作不可恢复。';
+  String get aiChatClearHistoryDialogContent => '清空后将移除这段聊天记录，已记下的账单会保留。';
 
   @override
   String get aiChatInputHint => '例如: 买了杯咖啡35块';
@@ -5619,6 +5827,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get agentRecordIncomplete => '未识别到完整的记账信息，请补充金额和用途后重试。';
+
+  @override
+  String agentRecordChooseSubcategory(String parent, String choices) {
+    return '这次还没记账。请在原记账内容里加上「$parent」下的一个子分类，再发给我。可选分类有 $choices。';
+  }
 
   @override
   String agentRecordCreated(int count) {
@@ -7099,6 +7312,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get budgetSetupAction => '去设置';
 
   @override
+  String cloudSyncPushConflicts(int count) {
+    return '发现 $count 项版本冲突。';
+  }
+
+  @override
+  String cloudSyncPushUnconfirmed(int count) {
+    return '$count 项变更尚未得到确认，已保留待传。';
+  }
+
+  @override
   String get syncHealthTitle => '同步状态';
 
   @override
@@ -7171,6 +7394,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get syncHealthRowUnpushed => '未推送变更';
+
+  @override
+  String syncHealthRecentConflicts(int count) {
+    return '过去 7 天有 $count 项本地更改因版本冲突未被云端接受。';
+  }
 
   @override
   String syncHealthValue(int local, int remote) {
@@ -7705,7 +7933,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recalcForeignTxAction => '按当前汇率重算折算';
 
   @override
-  String recalcForeignTxDone(Object count) {
+  String recalcForeignTxDone(int count) {
     return '已重算 $count 笔外币交易的折算值';
   }
 
@@ -7713,7 +7941,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get txCurrencyPickerTitle => '选择币种';
 
   @override
-  String recalcSyncCountHint(Object count) {
+  String recalcSyncCountHint(int count) {
     return '将重算并同步 $count 笔交易';
   }
 
@@ -8708,6 +8936,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get v4RecordingMoreCategories => '更多分类';
 
   @override
+  String get v4RecordingCategoryColumns => '快捷分类每行数量';
+
+  @override
+  String get v4RecordingCategoryColumnsFour => '4 个（默认）';
+
+  @override
+  String get v4RecordingCategoryColumnsFive => '5 个';
+
+  @override
+  String get v4RecordingCategoryColumnsScope => '在本机的收支记账页生效';
+
+  @override
   String get v4RecordingCalculationHint => '支持 + − × ÷ 四则运算';
 
   @override
@@ -9233,10 +9473,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get v4AccountCashflow => '账户收支';
 
   @override
-  String get v4AccountNetFlow => '净流入';
+  String get v4AccountNetIncome => '收支差额';
 
   @override
-  String get v4AccountFlowRules => '含转入与转出 · 按收支计入规则汇总';
+  String get v4AccountStatsExcludeTransfers => '转账不计入收支';
 
   @override
   String get v4AccountBalanceRangeNote => '当前余额不随时间范围改变。';
@@ -9315,6 +9555,32 @@ class AppLocalizationsZh extends AppLocalizations {
   String get v4HomeUseStandardSummary => '切换为完整汇总';
 
   @override
+  String get v4HomeSummaryStyle => '汇总样式';
+
+  @override
+  String get v4HomeSummaryFull => '完整';
+
+  @override
+  String get v4HomeSummaryCompact => '精简';
+
+  @override
+  String get v4HomeSummarySliding => '滑动';
+
+  @override
+  String v4HomeSummaryStyleOption(String style) {
+    return '$style汇总';
+  }
+
+  @override
+  String get v4HomeSummaryFullDescription => '突出支出，显示收入、结余和预算';
+
+  @override
+  String get v4HomeSummaryCompactDescription => '预算环与支出、收入、结余同屏';
+
+  @override
+  String get v4HomeSummarySlidingDescription => '固定预算环，横滑查看收支与结余';
+
+  @override
   String get v4HomeBudgetExceeded => '超支';
 
   @override
@@ -9331,11 +9597,842 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get recordingProgressSlow => '这次处理时间稍长，仍在继续处理。';
+
+  @override
+  String get v4RecurringNotGeneratedYet => '尚未生成';
+
+  @override
+  String v4RecurringNextToday(String date) {
+    return '下次 $date · 今天';
+  }
+
+  @override
+  String v4RecurringNextTomorrow(String date) {
+    return '下次 $date · 明天';
+  }
+
+  @override
+  String v4RecurringNextInDays(String date, int days) {
+    return '下次 $date · $days天后';
+  }
+
+  @override
+  String get v4RecurringStatusPaused => '已暂停';
+
+  @override
+  String get v4RecurringStatusCompleted => '已完结';
+
+  @override
+  String get v4RecurringStatusBlocked => '等待账户恢复';
+
+  @override
+  String v4RecurringAccountHiddenWarning(String account) {
+    return '关联账户「$account」已隐藏，暂停自动记账';
+  }
+
+  @override
+  String v4RecurringToAccountHiddenWarning(String account) {
+    return '转入账户「$account」已隐藏，暂停自动记账';
+  }
+
+  @override
+  String get v4RecurringAccountMissingWarning => '关联账户不存在，请重新选择账户';
+
+  @override
+  String v4RecurringMonthlyOnDay(String freq, int day) {
+    return '$freq $day 日';
+  }
+
+  @override
+  String v4RecurringWithAnchor(String freq, String anchor) {
+    return '$freq · $anchor';
+  }
+
+  @override
+  String get v4RecurringPreviewTitle => '接下来的记账日期';
+
+  @override
+  String v4RecurringPreviewCount(int count) {
+    return '接下来 $count 次';
+  }
+
+  @override
+  String get v4RecurringPreviewEmptyEnded => '已超过结束日期，后续不再产生新的记账排期。';
+
+  @override
+  String get v4RecurringPreviewPausedHint => '当前规则处于已暂停状态，开启后将按周期恢复自动记账。';
+
+  @override
+  String get v4RecurringPreviewDueToday => '今天 · 保存后立即生成';
+
+  @override
+  String get v4RecurringPreviewPendingCatchUp => '待补记 · 保存后立即生成';
+
+  @override
+  String get v4RecurringPreviewTomorrow => '明天';
+
+  @override
+  String v4RecurringPreviewInDays(int days) {
+    return '$days天后';
+  }
+
+  @override
+  String v4RecurringPreviewMonthEndTag(String when) {
+    return '$when · 月末对齐';
+  }
+
+  @override
+  String v4RecurringPreviewPreservedNote(String date) {
+    return '已保留上次进度（$date），修改金额或备注不会重复生成当期账单。';
+  }
+
+  @override
+  String v4RecurringPreviewMonthEndNote(int day) {
+    return '月末对齐：遇到天数不足的月份，自动在该月最后一天记账，次月恢复 $day 日。';
+  }
+
+  @override
+  String get v4RecurringAccountHiddenBadge => '（已隐藏）';
+
+  @override
+  String get v4RecurringAmountExpense => '每次支出';
+
+  @override
+  String get v4RecurringAmountIncome => '每次收入';
+
+  @override
+  String get v4RecurringAmountTransfer => '每次转账';
+
+  @override
+  String get v4RecurringAutomatic => '自动记账';
+
+  @override
+  String v4RecurringNextCaption(String when) {
+    return '下次记账 · $when';
+  }
+
+  @override
+  String get v4RecurringUsageSummary => '打开或回到 App 时，自动补记到期账单。点击卡片可编辑规则。';
+
+  @override
+  String get fullDataExportTitle => '导出全部数据';
+
+  @override
+  String get fullDataExportSubtitle => '所有账本、图片附件和配置 · ZIP';
+
+  @override
+  String get fullDataExportDescription => '将此设备上的所有账本打包成一个 ZIP。解压后可按账本名称浏览账单 CSV 和图片附件。';
+
+  @override
+  String get fullDataExportLedgers => '所有账本与账单';
+
+  @override
+  String get fullDataExportAttachments => '图片附件';
+
+  @override
+  String get fullDataExportConfiguration => '账户、分类、标签与其他配置';
+
+  @override
+  String get fullDataExportPrivacy => 'ZIP 包含个人记账数据，请妥善保管。';
+
+  @override
+  String get fullDataExportGenerate => '生成 ZIP';
+
+  @override
+  String get fullDataExportGenerating => '正在生成 ZIP…';
+
+  @override
+  String fullDataExportReady(int ledgers, int attachments) {
+    return 'ZIP 已生成 · $ledgers 个账本 · $attachments 个图片文件';
+  }
+
+  @override
+  String fullDataExportMissing(int count) {
+    return '$count 项文件未能加入。缺失项见 missing_files.csv。';
+  }
+
+  @override
+  String get fullDataExportShare => '保存或分享 ZIP';
+
+  @override
+  String get fullDataExportAgain => '重新生成';
+
+  @override
+  String get fullDataExportError => '生成 ZIP 失败。请检查可用存储空间后重试。';
+
+  @override
+  String get fullDataExportShareError => '无法打开系统分享，请重试。';
+
+  @override
+  String get transactionMoveAction => '移到账本';
+
+  @override
+  String get transactionMoveChooseLedger => '选择目标账本';
+
+  @override
+  String get transactionMoveNoTarget => '需要另一个本位币相同的个人账本。';
+
+  @override
+  String get transactionMoveConfirmTitle => '确认移动';
+
+  @override
+  String transactionMoveConfirmMessage(int count, String source, String target) {
+    return '将 $count 笔账单从「$source」移动到「$target」。';
+  }
+
+  @override
+  String get transactionMoveCommit => '移动';
+
+  @override
+  String get transactionMoveWorking => '正在移动账单';
+
+  @override
+  String transactionMoveDone(int count) {
+    return '已移动 $count 笔账单';
+  }
+
+  @override
+  String get transactionMoveChanged => '账本或所选账单已变更，请刷新后重新选择。';
+
+  @override
+  String get transactionMoveUnsynced => '请先同步两个账本及附件，再移动账单。';
+
+  @override
+  String get transactionMovePending => '等待云端确认。联网后将继续恢复。';
+
+  @override
+  String get transactionMoveFailed => '移动账单失败，请检查连接后重试。';
+
+  @override
+  String get cloudRecurringOwner => '由 Cloud 按期入账';
+
+  @override
+  String get cloudRecurringPausedService => 'Cloud 自动记账已停用，请检查服务器设置。';
+
+  @override
+  String get cloudRecurringPending => '本机周期账单';
+
+  @override
+  String get cloudRecurringWaiting => '等待同步';
+
+  @override
+  String get cloudRecurringReview => '核对';
+
+  @override
+  String get cloudRecurringSimilar => 'Cloud 有相似账单，请选择关联或分别保留。';
+
+  @override
+  String get cloudRecurringInvalid => '请核对关联的分类、账户和记账日期。';
+
+  @override
+  String get cloudRecurringAdopt => '交给 Cloud';
+
+  @override
+  String get cloudRecurringCreateSeparate => '创建独立的云规则';
+
+  @override
+  String get cloudRecurringLink => '选择同一笔已有规则，或创建独立的云规则。';
+
+  @override
+  String get cloudRecurringConflict => '规则已在其他设备更新或正在入账，请核对最新版本。';
+
+  @override
+  String get cloudRecurringUpgrade => '当前 Cloud 无法读取此账本的周期规则。请确认账本已同步，并将服务器升级到支持周期规则的版本。';
+
+  @override
+  String get cloudRecurringCached => '离线 · 显示上次同步的规则，Cloud 仍按已确认规则执行。';
+
+  @override
+  String get cloudRecurringDraft => '本机草稿，待提交';
+
+  @override
+  String get cloudRecurringSaveDraft => '保存草稿';
+
+  @override
+  String get cloudRecurringName => '规则名称';
+
+  @override
+  String get cloudRecurringZone => '规则时区';
+
+  @override
+  String get cloudRecurringConfirm => '确认这些记账日期后保存到 Cloud。';
+
+  @override
+  String get cloudRecurringDistinct => '确认这是另一笔独立的周期账单';
+
+  @override
+  String get cloudRecurringConflictDraft => '采用最新规则后重新编辑';
+
+  @override
+  String get cloudRecurringManualReview => '这笔本机流水有修改或附件，请先在明细中核对两笔记录，再处理重复项。';
+
+  @override
+  String get cloudRecurringDeletedHistory => '部分期次的云端流水已删除。确认后将移除这些流水的本机副本。';
+
+  @override
+  String get cloudRecurringKeepCloud => '以下期次已有流水。确认后保留已入账的一笔，移除本机尚未上传的重复副本。';
+
+  @override
+  String get cloudRecurringDraftChanges => '草稿中修改的字段';
+
+  @override
+  String get cloudRecurringWeekDay => '每周星期几';
+
+  @override
+  String get cloudRecurringYearMonth => '每年第几月';
+
+  @override
+  String get cloudRecurringSyncFirst => '请先完成账本同步再交接。';
+
+  @override
+  String get aiChatNavigation => '对话操作';
+
+  @override
+  String get aiChatNew => '新对话';
+
+  @override
+  String get aiChatHistory => '历史对话';
+
+  @override
+  String get aiChatNoHistory => '这个账本还没有历史对话。';
+
+  @override
+  String get aiChatPermissionsDepth => '权限与执行深度';
+
+  @override
+  String get aiChatClearCurrent => '清空这段对话';
+
+  @override
+  String get aiChatAnswerActions => '回答操作';
+
+  @override
+  String get aiChatCopyAnswer => '复制回答';
+
+  @override
+  String get aiChatAskAgain => '再问一次';
+
+  @override
+  String get aiChatRepeatQuery => '按相同条件重新查询';
+
+  @override
+  String aiChatCheckedCount(int count) {
+    return '已查账 $count 项';
+  }
+
+  @override
+  String get aiChatQueryProcess => '执行过程';
+
+  @override
+  String get aiChatWriteAccess => '记账授权';
+
+  @override
+  String get aiChatWriteQuestion => '把这笔写入账本？';
+
+  @override
+  String get aiChatConfirmWrite => '确认记账';
+
+  @override
+  String get aiChatWriteCancelled => '已取消，这笔没有记入账本。';
+
+  @override
+  String get aiChatInterrupted => '回答中断';
+
+  @override
+  String get aiChatStopped => '已停止回答';
+
+  @override
+  String get aiChatHiddenMessage => '隐私模式已隐藏消息内容';
+
+  @override
+  String get aiChatReceiptView => '查看这笔账单';
+
+  @override
+  String get aiChatReplyDetails => '展开完整回答';
+
+  @override
+  String get agentAnswerIncomeExpense => '收支结余';
+
+  @override
+  String agentAnswerMonthBalance(String month) {
+    return '$month结余';
+  }
+
+  @override
+  String get agentAnswerAccountBreakdown => '分账户支出';
+
+  @override
+  String get agentAnswerLowerExpense => '比上期少支出';
+
+  @override
+  String get agentAnswerHigherExpense => '比上期多支出';
+
+  @override
+  String get agentAnswerEqualExpense => '与上期支出持平';
+
+  @override
+  String get agentAnswerUnassignedAccount => '未指定账户';
+
+  @override
+  String agentAnswerTransferNote(int count) {
+    return '收支已排除 $count 笔内部转账。';
+  }
+
+  @override
+  String get agentAnswerFrozenBill => '回答时的账单';
+
+  @override
+  String get agentAnswerCurrentBill => '查看当前账单';
+
+  @override
+  String get agentAnswerBillChanged => '这笔账单在回答后有修改。';
+
+  @override
+  String get agentAnswerBillGone => '原账单已不在此账本，这里保留回答时的记录。';
+
+  @override
+  String get agentAnswerCurrentAmount => '当前金额';
+
+  @override
+  String get agentAnswerCurrentAccount => '当前账户';
+
+  @override
+  String get agentAnswerLegacyEvidence => '这条旧回复仅保存了查询条件，可按这些条件查看当前账单。';
+
+  @override
+  String get agentAnswerLookupCurrent => '查询当前账单';
+
+  @override
+  String get agentAnswerCurrentResults => '按原条件查到的当前账单';
+
+  @override
+  String get agentAnswerSnapshotUnavailable => '无法读取回答时保存的明细。';
+
+  @override
+  String get aiChatStartTitle => '想从哪笔账聊起？';
+
+  @override
+  String get aiChatStartExpense => '本期累计支出';
+
+  @override
+  String aiChatStartExpenseCount(int count) {
+    return '$count 笔支出';
+  }
+
+  @override
+  String get aiChatStartTrend => '支出走势';
+
+  @override
+  String get aiChatStartReview => '复盘这段收支';
+
+  @override
+  String aiChatStartReviewPrompt(String start, String end) {
+    return '请复盘这个账本从 $start 到 $end 的收支（含首尾两天）。';
+  }
+
+  @override
+  String get aiChatStartTopics => '也可以这样问';
+
+  @override
+  String get aiChatStartFood => '餐饮主要花在哪些账户？';
+
+  @override
+  String aiChatStartFoodPrompt(String start, String end) {
+    return '从 $start 到 $end（含首尾两天），餐饮主要花在哪些账户？分别花了多少？';
+  }
+
+  @override
+  String get aiChatStartCompare => '比上期同期多花了多少？';
+
+  @override
+  String aiChatStartComparePrompt(String start, String end) {
+    return '请比较这个账本从 $start 到 $end（含首尾两天）和上个账期同期的支出。';
+  }
+
+  @override
+  String get aiChatStartShopping => '这段时间购物花了多少？';
+
+  @override
+  String aiChatStartShoppingPrompt(String start, String end) {
+    return '从 $start 到 $end（含首尾两天），购物一共花了多少？';
+  }
+
+  @override
+  String get aiChatStartRecord => '记一笔午餐';
+
+  @override
+  String get aiChatStartRecordDraft => '记一笔午餐，金额是';
+
+  @override
+  String get aiChatStartNoBills => '从第一笔开始';
+
+  @override
+  String get aiChatStartNoBillsDetail => '这个账本还没有流水。告诉我金额和用途，确认后就能记下第一笔。';
+
+  @override
+  String get aiChatStartNoModel => '先选一个文本模型';
+
+  @override
+  String get aiChatStartNoModelDetail => '连接文本服务后，AI 助手就能理解你的问题并调用账本工具。';
+
+  @override
+  String get aiChatStartModelSettings => '打开 AI 服务设置';
+
+  @override
+  String get aiChatStartLoadError => '账本概览未能加载';
+
+  @override
+  String get aiChatStartLoading => '正在读取账本…';
+
+  @override
+  String get aiChatStartQuickActions => '快捷操作';
+
+  @override
+  String get aiChatComposerHint => '问账本，或记一笔…';
+
+  @override
+  String get aiChatRetryAnswer => '重试';
+
+  @override
+  String get aiChatPreviousPeriod => '上个月呢？';
+
+  @override
+  String get aiChatDiningAccounts => '餐饮按账户看';
+
+  @override
+  String agentAnswerSnapshotLimit(int saved, int total) {
+    return '共匹配 $total 笔，已保存回答时最近 $saved 笔的明细。';
+  }
+
+  @override
+  String get aiChatComposerUnconfigured => '配置文本模型后可提问';
+
+  @override
+  String get aiChatAssistantName => 'AI 助手';
+
+  @override
+  String skinCollectionCount(int count) {
+    return '$count 款合集';
+  }
+
+  @override
+  String skinOwnedCollectionCount(int count) {
+    return '已购 · $count 款';
+  }
+
+  @override
+  String skinUnlockPack(int count, String price) {
+    return '解锁 $count 款 · $price';
+  }
+
+  @override
+  String skinRestoreOwned(String names) {
+    return '已恢复购买，可用合集为「$names」。';
+  }
+
+  @override
+  String skinRestoreMissingPack(String name) {
+    return '未找到「$name」的购买记录。请用购买时的 Apple 账户重新查询。';
+  }
+
+  @override
+  String get skinRedeemDetails => '在 App Store 的系统面板输入赠送码，可解锁该码对应的皮肤合集。';
+
+  @override
+  String get skinPreviewExpand => '全屏试穿';
+
+  @override
+  String get skinPreviewLedger => '示例账本';
+
+  @override
+  String get skinPreviewLight => '浅色';
+
+  @override
+  String get skinPreviewDark => '深色';
+
+  @override
+  String get skinPreviewLunch => '午餐';
+
+  @override
+  String get skinPreviewMetro => '地铁';
+
+  @override
+  String get skinPreviewCoffee => '咖啡';
+
+  @override
+  String get skinPreviewIncome => '兼职收入';
+
+  @override
+  String get cloudVersionRecommendCloudTitle => '建议升级 BeeCount Cloud';
+
+  @override
+  String get cloudVersionRequireCloudTitle => '请先升级 BeeCount Cloud';
+
+  @override
+  String get cloudVersionRecommendAppTitle => '建议更新 BeeCount App';
+
+  @override
+  String get cloudVersionRequireAppTitle => '请先更新 BeeCount App';
+
+  @override
+  String get cloudVersionHomePauseCloudTitle => '云同步已暂停 · 请升级 Cloud';
+
+  @override
+  String get cloudVersionHomePauseAppTitle => '云同步已暂停 · 请更新 App';
+
+  @override
+  String cloudVersionRecommendCloudDesc(String target) {
+    return '当前 Cloud 低于本版 App 推荐版本（v$target+），部分新功能或同步体验可能不可用，建议升级服务端。';
+  }
+
+  @override
+  String cloudVersionRequireCloudDesc(String target) {
+    return '当前 Cloud 低于最低要求（v$target+），为避免同步异常已暂停云同步。本地记账不受影响，升级服务端后点击重新检测即可恢复。';
+  }
+
+  @override
+  String cloudVersionRecommendAppDesc(String target) {
+    return '服务端已升级到较新版本，建议更新 App 至 v$target+ 以获得完整配套体验。';
+  }
+
+  @override
+  String cloudVersionRequireAppDesc(String server, String target) {
+    return '服务端 Cloud v$server 要求 App v$target+，当前已暂停云同步。本地记账不受影响，更新 App 后即可恢复。';
+  }
+
+  @override
+  String cloudVersionHomeRecommendCloudDesc(String server, String target) {
+    return '当前服务端为 v$server，升级至 v$target+ 可匹配新版 App。';
+  }
+
+  @override
+  String cloudVersionHomePauseCloudDesc(String server, String target) {
+    return '当前 Cloud v$server 低于最低要求 v$target。本地记账不受影响，升级后将自动恢复同步。';
+  }
+
+  @override
+  String cloudVersionHomeRecommendAppDesc(String server, String target) {
+    return '服务端已升级至 v$server，建议更新 App 至 v$target+。';
+  }
+
+  @override
+  String cloudVersionHomePauseAppDesc(String server, String target) {
+    return '服务端 Cloud v$server 需要 App v$target+。本地记账不受影响，更新后将自动恢复同步。';
+  }
+
+  @override
+  String cloudVersionChipMinCloud(String version) {
+    return '最低 Cloud v$version+';
+  }
+
+  @override
+  String cloudVersionChipRecCloud(String version) {
+    return '推荐 Cloud v$version+';
+  }
+
+  @override
+  String cloudVersionChipMinApp(String version) {
+    return '最低 App v$version+';
+  }
+
+  @override
+  String cloudVersionChipRecApp(String version) {
+    return '推荐 App v$version+';
+  }
+
+  @override
+  String get cloudVersionRecheckAction => '重新检测';
+
+  @override
+  String get cloudVersionUpgradeGuideAction => '查看升级说明';
+
+  @override
+  String get cloudVersionGoUpdateAction => '前往更新';
+
+  @override
+  String get cloudVersionViewAction => '去查看';
+
+  @override
+  String get cloudVersionDismissAction => '知道了';
+
+  @override
+  String get cloudVersionUseOfflineAction => '先离线记账';
+
+  @override
+  String get cloudVersionBadgeRecommend => '建议升级';
+
+  @override
+  String get cloudVersionBadgeOutdated => '版本过低';
+
+  @override
+  String get cloudVersionBadgeUpdateApp => '建议更新 App';
+
+  @override
+  String get cloudVersionSyncPausedCloud => '同步已暂停 · 请升级 Cloud';
+
+  @override
+  String get cloudVersionSyncPausedApp => '同步已暂停 · 请更新 App';
+
+  @override
+  String get cloudVersionMatchedShort => '版本已匹配';
+
+  @override
+  String cloudVersionRecheckMatched(String version) {
+    return '已检测到 Cloud v$version，版本已匹配';
+  }
+
+  @override
+  String get cloudVersionRecheckStillMismatch => '版本仍不匹配，请完成升级后再试';
+
+  @override
+  String get cloudVersionRecheckFailed => '暂时无法连接服务端，请检查网络后重试';
+
+  @override
+  String cloudTestSuccessVersionMatched(String version) {
+    return '连接成功 · BeeCount Cloud v$version（与当前 App 版本已匹配）';
+  }
+
+  @override
+  String cloudTestVersionRecommendCloud(String version, String target) {
+    return '连接成功（BeeCount Cloud v$version），但低于推荐版本 v$target，建议先升级服务端。仍可保存并继续使用。';
+  }
+
+  @override
+  String cloudTestVersionRequireCloud(String version, String target) {
+    return '已连通 BeeCount Cloud v$version，但低于本版 App 最低要求 v$target。请先升级服务端再开启同步。';
+  }
+
+  @override
+  String cloudTestVersionRecommendApp(String version, String target) {
+    return '连接成功（BeeCount Cloud v$version），服务端推荐搭配 App v$target+，建议稍后更新应用。';
+  }
+
+  @override
+  String cloudTestVersionRequireApp(String version, String target) {
+    return '已连通 BeeCount Cloud v$version，但服务端最低要求 App v$target。请先更新 App 后再同步。';
+  }
+
+  @override
+  String get accountsEmptyTitle => '开始管理你的资产与负债';
+
+  @override
+  String get accountsEmptyDescription => '添加常用账户后，即可自动汇总净资产、追踪余额趋势与多币种分布。';
+
+  @override
+  String get accountsEmptyAction => '添加第一个账户';
 }
 
 /// The translations for Chinese, as used in Taiwan (`zh_TW`).
 class AppLocalizationsZhTw extends AppLocalizationsZh {
   AppLocalizationsZhTw(): super('zh_TW');
+
+  @override
+  String agentQueryFlowCount(int count, String flow) {
+    return '$count 筆$flow';
+  }
+
+  @override
+  String agentQueryOpenBills(String countLabel) {
+    return '查看 $countLabel';
+  }
+
+  @override
+  String get agentQueryIncomeAndExpense => '收支';
+
+  @override
+  String agentQueryTotalByDate(String date, String flow) {
+    return '截至$date，本月$flow';
+  }
+
+  @override
+  String get agentQueryBasis => '查帳依據';
+
+  @override
+  String agentQueryReading(String scope) {
+    return '正在查$scope';
+  }
+
+  @override
+  String agentQueryThisMonthFlow(String flow) {
+    return '本月$flow';
+  }
+
+  @override
+  String agentQueryReady(String countLabel) {
+    return '已查 $countLabel，整理中';
+  }
+
+  @override
+  String get agentQueryReadyPrivate => '已查到結果，整理中';
+
+  @override
+  String agentQueryBasisRange(String start, String end) {
+    return '$start 至 $end';
+  }
+
+  @override
+  String get agentQueryStatsExcluded => '排除內部轉帳及不計收支的帳單';
+
+  @override
+  String get agentQueryStatsIncluded => '含標為不計收支的帳單，排除內部轉帳';
+
+  @override
+  String get agentQueryRetained => '文字解讀已中斷，查帳結果已保留';
+
+  @override
+  String get agentQueryResume => '繼續解讀';
+
+  @override
+  String get agentQueryRetry => '重新查帳';
+
+  @override
+  String get agentQueryReadFailed => '帳本查詢未完成';
+
+  @override
+  String get agentEvidenceScope => '查詢範圍';
+
+  @override
+  String get agentEvidenceNextPage => '下一頁';
+
+  @override
+  String get agentEvidenceLedgerChanged => '目前帳本已切換';
+
+  @override
+  String get agentEvidenceBills => '查看相關帳單';
+
+  @override
+  String agentEvidenceCount(int count) {
+    return '共 $count 筆';
+  }
+
+  @override
+  String get agentEvidenceFirstPage => '回到第一頁';
+
+  @override
+  String get agentEvidenceExcluded => '已依本次試算排除';
+
+  @override
+  String get agentDepthAuto => '自動';
+
+  @override
+  String get agentDepthAutoDescription => '隨問題調整，綜合回顧最多 8 輪';
+
+  @override
+  String get agentReceiptUnavailable => '原收據中有帳單已撤銷或已移出這個帳本。';
+
+  @override
+  String get agentReceiptInterrupted => '帳單已儲存，後續答覆中斷了。';
+
+  @override
+  String get agentReceiptPartlySaved => '部分帳單未能儲存，以下是已記入的帳單。';
+
+  @override
+  String get agentQueryPartial => '仍有查詢尚未完成，可以接著核對。';
+
+  @override
+  String get agentMonthlyReview => '回顧這個帳期';
+
+  @override
+  String get agentMonthlyReviewPrompt => '回顧洞察頁選取的帳期，對比上一個可比期間的收支與分類，解釋最大的變化。';
 
   @override
   String get agentActivityPreparing => '正在處理你的問題…';
@@ -9819,7 +10916,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get widgetBeeTrailStreakSuffix => '天';
 
   @override
-  String get widgetBeeTrailCompletion => '本月完成率';
+  String get widgetBeeTrailCompletion => '近 28 天完成率';
 
   @override
   String get widgetBeeTrailEmpty => '今天記一筆，點亮第一格';
@@ -9838,6 +10935,21 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get widgetToday => '今日';
+
+  @override
+  String get widgetFrequentCategories => '常用分類';
+
+  @override
+  String get widgetNoFrequentCategories => '暫無常用分類';
+
+  @override
+  String get widgetAccountBalances => '帳戶餘額';
+
+  @override
+  String get widgetSpendingShare => '支出占比';
+
+  @override
+  String get widgetAddExpense => '記一筆';
 
   @override
   String get widgetQuickAddLabel => '記一筆';
@@ -9916,7 +11028,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get searchBatchDeleteConfirmTitle => '確認刪除';
 
   @override
-  String searchBatchDeleteConfirmMessage(Object count) {
+  String searchBatchDeleteConfirmMessage(int count) {
     return '確定要刪除選中的 $count 筆記帳嗎?\n此操作無法復原。';
   }
 
@@ -9932,7 +11044,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get searchBatchSetNoteHint => '輸入備註內容 (留空則清空備註)';
 
   @override
-  String searchBatchDeleteSuccess(Object count) {
+  String searchBatchDeleteSuccess(int count) {
     return '成功刪除 $count 筆記帳';
   }
 
@@ -9962,7 +11074,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String searchResultsCount(Object count) {
+  String searchResultsCount(int count) {
     return '共 $count 條結果';
   }
 
@@ -10062,6 +11174,27 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get splashSecurityFeature3 => '• 可選雲端同步，多裝置資料一致';
 
   @override
+  String get splashPreparingRecords => '正在準備你的記錄';
+
+  @override
+  String get splashSecuritySummary => '本機儲存 · 開源透明';
+
+  @override
+  String get splashSecurityCaption => '雲端同步由你選擇，資料始終由你掌握';
+
+  @override
+  String get splashSecurityLocalTitle => '資料本機儲存';
+
+  @override
+  String get splashSecurityOpenTitle => '開源程式碼透明';
+
+  @override
+  String get splashSecuritySyncTitle => '可選雲端同步';
+
+  @override
+  String get splashSecurityFootnote => '無需帳號也能開始記錄，雲端同步由你選擇。';
+
+  @override
   String get splashInitializing => '正在初始化資料...';
 
   @override
@@ -10075,7 +11208,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String ledgersClearMessage(Object name) {
-    return '將刪除該帳本下所有交易記錄，且不可復原。';
+    return '確定要清空帳本「$name」的所有帳單嗎？此操作不可復原。\n帳本本身會保留，僅刪除帳單資料。';
   }
 
   @override
@@ -10503,7 +11636,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   }
 
   @override
-  String importSkippedNonTransactionTypes(Object count) {
+  String importSkippedNonTransactionTypes(int count) {
     return '跳過 $count 條非收支記錄（債務等）';
   }
 
@@ -11174,7 +12307,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String mineDownloadResult(Object inserted) {
-    return '匯入：$inserted 條';
+    return '新增 $inserted 筆帳單';
   }
 
   @override
@@ -11274,6 +12407,27 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get mineFeedbackSubtitle => '提交問題或建議';
+
+  @override
+  String get feedbackChooseType => '選擇回饋類型';
+
+  @override
+  String get feedbackBug => 'Bug 回報';
+
+  @override
+  String get feedbackQuestion => '使用問題';
+
+  @override
+  String get feedbackFeature => '功能建議';
+
+  @override
+  String get feedbackBugHint => '回報閃退、錯誤或異常結果';
+
+  @override
+  String get feedbackQuestionHint => '詢問現有功能的使用方式';
+
+  @override
+  String get feedbackFeatureHint => '提出新功能或改善建議';
 
   @override
   String get mineHelp => '使用說明';
@@ -11426,7 +12580,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get categoryCannotDelete => '無法刪除';
 
   @override
-  String categoryCannotDeleteMessage(Object count) {
+  String categoryCannotDeleteMessage(int count) {
     return '該分類下還有 $count 筆交易記錄，請先處理這些記錄。';
   }
 
@@ -11443,7 +12597,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get categoryClearUnusedTitle => '清空未使用分類';
 
   @override
-  String categoryClearUnusedMessage(Object count) {
+  String categoryClearUnusedMessage(int count) {
     return '確定要刪除 $count 個未使用的分類嗎？此操作無法撤銷。';
   }
 
@@ -11454,7 +12608,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get categoryClearUnusedEmpty => '沒有未使用的分類';
 
   @override
-  String categoryClearUnusedSuccess(Object count) {
+  String categoryClearUnusedSuccess(int count) {
     return '已刪除 $count 個分類';
   }
 
@@ -11528,6 +12682,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String categoryDeleted(Object name) {
     return '分類\"$name\"已刪除';
   }
+
+  @override
+  String get categoryManageChildren => '管理';
 
   @override
   String get categorySubCategoryTitle => '二級分類';
@@ -13653,7 +14810,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get widgetGalleryQuickAddTitle => '快速記帳';
 
   @override
-  String get widgetGalleryQuickAddDesc => '常用分類一鍵速記';
+  String get widgetGalleryQuickAddDesc => '查看常用分類，輕點卡片記一筆支出。';
 
   @override
   String get widgetGalleryBudgetDesc => '預算進度即時掌握';
@@ -13698,7 +14855,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get iosWidgetStep3 => '搜索並選擇\"蜜蜂記帳\"';
 
   @override
-  String get iosWidgetStep4 => '選擇中型小組件，添加到主屏幕';
+  String get iosWidgetStep4 => '選擇所需尺寸，將小工具加入主畫面';
 
   @override
   String get androidWidgetStep1 => '長按主屏幕空白區域';
@@ -13716,13 +14873,13 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get aboutWidget => '關于小組件';
 
   @override
-  String get widgetDescription => '小組件會自動同步顯示今日和本月的收支數據，每30分鐘自動刷新一次。打開應用後會立即更新數據。';
+  String get widgetDescription => '小工具顯示最近一次更新的帳本資料。語言和外觀設為跟隨系統時，可以在主畫面直接切換。';
 
   @override
   String get widgetQuickEntryTitle => '快捷記帳';
 
   @override
-  String get widgetQuickEntryDesc => '點擊小組件左側區域可快速新建支出，點擊右側區域可快速新建收入。也可透過捷徑使用 beecount://new?type=transfer 快速發起轉帳。';
+  String get widgetQuickEntryDesc => '輕點中型「收支速覽」左側記支出，右側記收入。「快速記帳」整張卡片都可以點按。轉帳可透過捷徑開啟 beecount://new?type=transfer。';
 
   @override
   String get appName => '蜜蜂記帳';
@@ -14264,7 +15421,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get appearanceSettings => '個性化設定';
 
   @override
-  String get appearanceSettingsDesc => '主題、字體、語言、應用鎖等';
+  String get appearanceSettingsDesc => '主題、字號、語言、應用鎖等';
 
   @override
   String get appearanceSettingsPageTitle => '個性化設定';
@@ -14425,6 +15582,69 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get logCenterCopied => '已複製到剪貼簿';
+
+  @override
+  String get logCenterErrors => '錯誤';
+
+  @override
+  String get logCenterNoErrors => '目前沒有錯誤日誌';
+
+  @override
+  String logCenterOtherLogs(int count) {
+    return '還有 $count 筆其他層級的日誌';
+  }
+
+  @override
+  String get logCenterNoMatches => '沒有符合篩選條件的日誌';
+
+  @override
+  String get logCenterViewAll => '查看全部日誌';
+
+  @override
+  String logCenterSearchAll(int count) {
+    return '在全部日誌中搜尋（$count）';
+  }
+
+  @override
+  String get logCenterResetFilters => '清除篩選，查看全部';
+
+  @override
+  String get logShareTitle => '分享日誌';
+
+  @override
+  String logShareScope(int count) {
+    return '將分享全部 $count 筆日誌原文。';
+  }
+
+  @override
+  String get logShareOriginalHint => '原文可能包含電子郵件、帳務內容或服務位址。';
+
+  @override
+  String get logSharePreview => '檔案預覽';
+
+  @override
+  String get logShareFullscreen => '全螢幕';
+
+  @override
+  String get logShareSend => '分享 TXT 檔案';
+
+  @override
+  String get logSharePreparing => '正在準備檔案…';
+
+  @override
+  String get logShareLoadFailed => '無法產生日誌檔案。';
+
+  @override
+  String get logShareFailed => '無法開啟系統分享。可以重試或儲存這份檔案。';
+
+  @override
+  String get logShareSaveFile => '儲存檔案';
+
+  @override
+  String get logShareSaveFailed => '儲存失敗，可以重試。';
+
+  @override
+  String get logShareSubject => 'BeeCount 執行日誌';
 
   @override
   String get configImportExportTitle => '配置匯入匯出';
@@ -14602,7 +15822,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String ledgersConflictDownloadSuccess(int inserted) {
-    return '下載成功，已合併 $inserted 筆帳單';
+    return '下載完成，新增 $inserted 筆帳單';
   }
 
   @override
@@ -14817,7 +16037,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get aiChatClearHistoryDialogTitle => '清除對話歷史';
 
   @override
-  String get aiChatClearHistoryDialogContent => '確定要清除所有對話記錄嗎？此操作不可恢復。';
+  String get aiChatClearHistoryDialogContent => '清空後將移除這段聊天記錄，已記下的帳單會保留。';
 
   @override
   String get aiChatInputHint => '例如：買了杯咖啡35元';
@@ -14924,6 +16144,11 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get agentRecordIncomplete => '未識別到完整的記帳資訊，請補充金額和用途後重試。';
+
+  @override
+  String agentRecordChooseSubcategory(String parent, String choices) {
+    return '這次還沒記帳。請在原記帳內容裡加上「$parent」下的一個子分類，再傳給我。可選分類有 $choices。';
+  }
 
   @override
   String agentRecordCreated(int count) {
@@ -16404,6 +17629,16 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get budgetSetupAction => '去設置';
 
   @override
+  String cloudSyncPushConflicts(int count) {
+    return '發現 $count 項版本衝突。';
+  }
+
+  @override
+  String cloudSyncPushUnconfirmed(int count) {
+    return '$count 項變更尚未得到確認，已保留待傳。';
+  }
+
+  @override
   String get syncHealthTitle => '同步狀態';
 
   @override
@@ -16476,6 +17711,11 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get syncHealthRowUnpushed => '未推送變更';
+
+  @override
+  String syncHealthRecentConflicts(int count) {
+    return '過去 7 天有 $count 項本機變更因版本衝突未獲雲端接受。';
+  }
 
   @override
   String syncHealthValue(int local, int remote) {
@@ -17010,7 +18250,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get recalcForeignTxAction => '按當前匯率重算折算';
 
   @override
-  String recalcForeignTxDone(Object count) {
+  String recalcForeignTxDone(int count) {
     return '已重算 $count 筆外幣交易的折算值';
   }
 
@@ -17018,7 +18258,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get txCurrencyPickerTitle => '選擇幣種';
 
   @override
-  String recalcSyncCountHint(Object count) {
+  String recalcSyncCountHint(int count) {
     return '將重算並同步 $count 筆交易';
   }
 
@@ -17053,7 +18293,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get currencyBTN => '不丹努爾特魯姆';
 
   @override
-  String get currencyMVR => '马爾代夫拉菲亞';
+  String get currencyMVR => '馬爾地夫拉菲亞';
 
   @override
   String get currencyAFN => '阿富汗尼';
@@ -17065,7 +18305,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get currencyTJS => '塔吉克斯坦索莫尼';
 
   @override
-  String get currencyTMT => '土庫曼斯坦马納特';
+  String get currencyTMT => '土庫曼馬納特';
 
   @override
   String get currencyKGS => '吉爾吉斯斯坦索姆';
@@ -17107,10 +18347,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get currencyAMD => '亞美尼亞德拉姆';
 
   @override
-  String get currencyAZN => '阿塞拜疆马納特';
+  String get currencyAZN => '亞塞拜然馬納特';
 
   @override
-  String get currencyRON => '羅马尼亞列伊';
+  String get currencyRON => '羅馬尼亞列伊';
 
   @override
   String get currencyBGN => '保加利亞列弗';
@@ -17119,7 +18359,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get currencyRSD => '塞爾維亞第納爾';
 
   @override
-  String get currencyISK => '冰岛克朗';
+  String get currencyISK => '冰島克朗';
 
   @override
   String get currencyMDL => '摩爾多瓦列伊';
@@ -17128,16 +18368,16 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get currencyALL => '阿爾巴尼亞列克';
 
   @override
-  String get currencyMKD => '北马其顿第納爾';
+  String get currencyMKD => '北馬其頓第納爾';
 
   @override
-  String get currencyBAM => '波黑可兑換马克';
+  String get currencyBAM => '波赫可兌換馬克';
 
   @override
   String get currencyGIP => '直布羅陀鎊';
 
   @override
-  String get currencyGTQ => '危地马拉格查爾';
+  String get currencyGTQ => '瓜地馬拉格查爾';
 
   @override
   String get currencyHNL => '洪都拉斯伦皮拉';
@@ -17149,7 +18389,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get currencyCRC => '哥斯達黎加科朗';
 
   @override
-  String get currencyPAB => '巴拿马巴波亞';
+  String get currencyPAB => '巴拿馬巴波亞';
 
   @override
   String get currencyDOP => '多米尼加比索';
@@ -17164,7 +18404,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get currencyTTD => '特立尼達和多巴哥元';
 
   @override
-  String get currencyBSD => '巴哈马元';
+  String get currencyBSD => '巴哈馬元';
 
   @override
   String get currencyBBD => '巴巴多斯元';
@@ -17176,10 +18416,10 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get currencyHTG => '海地古德';
 
   @override
-  String get currencyXCD => '东加勒比元';
+  String get currencyXCD => '東加勒比元';
 
   @override
-  String get currencyKYD => '开曼群岛元';
+  String get currencyKYD => '開曼群島元';
 
   @override
   String get currencyAWG => '阿魯巴弗羅林';
@@ -17215,7 +18455,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get currencyPGK => '巴布亞新幾內亞基那';
 
   @override
-  String get currencySBD => '所羅門群岛元';
+  String get currencySBD => '所羅門群島元';
 
   @override
   String get currencyTOP => '湯加潘加';
@@ -17278,7 +18518,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get currencyZMW => '贊比亞克瓦查';
 
   @override
-  String get currencyMWK => '马拉維克瓦查';
+  String get currencyMWK => '馬拉威乖查';
 
   @override
   String get currencyMZN => '莫桑比克梅蒂卡爾';
@@ -17308,7 +18548,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get currencySSP => '南蘇丹鎊';
 
   @override
-  String get currencySOS => '索马里先令';
+  String get currencySOS => '索馬利亞先令';
 
   @override
   String get currencyDJF => '吉布提法郎';
@@ -17338,7 +18578,7 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String get currencySZL => '斯威士蘭里蘭吉尼';
 
   @override
-  String get currencyMGA => '马達加斯加阿里亞里';
+  String get currencyMGA => '馬達加斯加阿里亞里';
 
   @override
   String get currencyMRU => '毛里塔尼亞烏吉亞';
@@ -17942,4 +19182,1290 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
   String logExportCount(int count) {
     return '日誌數量：$count';
   }
+
+  @override
+  String get creditCardOverpayment => '溢繳款';
+
+  @override
+  String get creditCardDebtHint => '填寫目前總欠款，輸入正數；沒有欠款填 0。';
+
+  @override
+  String get creditCardOverpaymentHint => '填寫多還後留在信用卡裡的金額，輸入正數。';
+
+  @override
+  String get creditCardAmountInvalid => '請輸入有效金額；信用卡欠款或溢繳款請填寫非負數。';
+
+  @override
+  String get creditCardReminderDueRequired => '開啟提醒前，請填寫繳款日。';
+
+  @override
+  String get creditCardEstimateHint => '按已記流水估算，實際可用金額以銀行為準。';
+
+  @override
+  String get accountAllFlows => '全部流水';
+
+  @override
+  String get accountOutflows => '支出與轉出';
+
+  @override
+  String get accountInflows => '收入與轉入';
+
+  @override
+  String get positiveAssetBalance => '正餘額資產';
+
+  @override
+  String get negativeAssetBalanceHint => '帳戶負餘額已從總資產扣減。';
+
+  @override
+  String get importAccountCurrencyPreview => '確認帳戶幣種';
+
+  @override
+  String get importAccountCurrencyPreviewHint => '根據帳單幣種建立或複用帳戶；同名多幣種及已有帳戶衝突會按幣種拆分，不修改舊帳戶。缺失幣種繼承已有帳戶，否則使用可確定的帳戶幣種或帳本幣種。';
+
+  @override
+  String get importCurrencyInvalid => '幣種無效，請修正對應行：';
+
+  @override
+  String get transactionReceiptAction => '產生小票';
+
+  @override
+  String get transactionReceiptTitle => '記帳小票';
+
+  @override
+  String get transactionReceiptFields => '選擇小票中展示的資訊';
+
+  @override
+  String get transactionReceiptLedger => '帳本';
+
+  @override
+  String get transactionReceiptTags => '標籤';
+
+  @override
+  String get transactionReceiptFooter => '認真記錄，好好生活';
+
+  @override
+  String get transactionReceiptUnavailable => '無法產生小票，請檢查這筆交易是否仍然存在。';
+
+  @override
+  String get transactionReceiptShareFailed => '分享失敗，請重試。';
+
+  @override
+  String get v4RecordingMoreCategories => '更多分類';
+
+  @override
+  String get v4RecordingCategoryColumns => '快捷分類每行數量';
+
+  @override
+  String get v4RecordingCategoryColumnsFour => '4 個（預設）';
+
+  @override
+  String get v4RecordingCategoryColumnsFive => '5 個';
+
+  @override
+  String get v4RecordingCategoryColumnsScope => '在此裝置的收支記帳頁生效';
+
+  @override
+  String get v4RecordingCalculationHint => '支援 + − × ÷ 四則運算';
+
+  @override
+  String get v4RecordingSaveNext => '再記一筆';
+
+  @override
+  String get v4RecordingClearAmount => '清空金額';
+
+  @override
+  String get v4RecordingSelectCategory => '請選擇分類';
+
+  @override
+  String get v4RecordingSaveFailed => '儲存失敗，請重試';
+
+  @override
+  String get v4RecordingCategoriesFailed => '分類載入失敗';
+
+  @override
+  String get v4RecordingRetry => '重試';
+
+  @override
+  String get v4RecordingDiscardTitle => '放棄本次記帳？';
+
+  @override
+  String get v4RecordingDiscardMessage => '尚未儲存的金額、備註和選擇將被清除。';
+
+  @override
+  String get v4RateInvalid => '請輸入大於 0 的有效匯率';
+
+  @override
+  String v4RecordingConvertedLabel(String currency) {
+    return '折合 $currency';
+  }
+
+  @override
+  String get v4CategoryToolsTitle => '分類工具';
+
+  @override
+  String get v4CategoryToolsHint => '排序、匯入、分享與預設分類';
+
+  @override
+  String get v4AttachmentPending => '待儲存';
+
+  @override
+  String get v4ClearSelection => '清空選擇';
+
+  @override
+  String get v4HomeAllTransactions => '全部明細';
+
+  @override
+  String get v4HomeBatch => '批次';
+
+  @override
+  String get v4HomeMonthShare => '月帳單分享';
+
+  @override
+  String get v4HomeBrandShow => '顯示蜜蜂記帳品牌';
+
+  @override
+  String get v4HomeBrandHide => '隱藏蜜蜂記帳品牌';
+
+  @override
+  String get v4HomeMonthExpense => '本月支出';
+
+  @override
+  String get v4HomeMonthIncome => '本月收入';
+
+  @override
+  String get v4HomeMonthBalance => '本月結餘';
+
+  @override
+  String get v4AmountsShow => '顯示金額';
+
+  @override
+  String get v4AmountsHide => '隱藏金額';
+
+  @override
+  String get v4SearchTitle => '帳單搜尋';
+
+  @override
+  String get v4SearchRecent => '最近搜尋';
+
+  @override
+  String get v4SearchClearHistory => '清除搜尋紀錄';
+
+  @override
+  String get v4SearchInvert => '反選';
+
+  @override
+  String get v4SearchScope => '調整範圍';
+
+  @override
+  String get v4SearchOriginalAmount => '原幣金額';
+
+  @override
+  String get v4SearchLedgerAmount => '折算金額';
+
+  @override
+  String get v4SearchInvalidRange => '請填寫有效的非負金額，並確認起止範圍正確';
+
+  @override
+  String get v4SearchSetTags => '設定標籤';
+
+  @override
+  String get v4SearchTagsSaved => '所選帳單的標籤已更新';
+
+  @override
+  String get v4SearchAll => '全部';
+
+  @override
+  String get v4SearchHint => '搜尋備註、分類、金額、標籤';
+
+  @override
+  String get v4SearchFilterActive => '已套用篩選';
+
+  @override
+  String v4SearchSelected(int count) {
+    return '已選擇 $count 筆';
+  }
+
+  @override
+  String get v4DetailMonth => '本月';
+
+  @override
+  String get v4DetailYear => '本年';
+
+  @override
+  String get v4DetailCumulative => '累計';
+
+  @override
+  String get v4DetailCustom => '指定週期';
+
+  @override
+  String get v4DetailTrend => '累計金額趨勢';
+
+  @override
+  String get v4DetailShare => '佔比';
+
+  @override
+  String get v4DetailMissingCategory => '分類已不存在';
+
+  @override
+  String get v4DetailRecent => '近期帳單';
+
+  @override
+  String get v4DetailCollapse => '收起明細';
+
+  @override
+  String v4DetailCategoryChildren(int count) {
+    return '一級分類 · $count 個二級分類';
+  }
+
+  @override
+  String v4DetailAmountLabel(String period, String kind) {
+    return '$period$kind';
+  }
+
+  @override
+  String v4DetailAllTransactions(int count) {
+    return '檢視全部 $count 筆';
+  }
+
+  @override
+  String v4DetailRecord(String name) {
+    return '記一筆 · $name';
+  }
+
+  @override
+  String get v4MineCloudGroup => '雲端服務與同步';
+
+  @override
+  String get v4MineFeaturesGroup => '功能管理';
+
+  @override
+  String get v4MineHelpGroup => '幫助與資訊';
+
+  @override
+  String get v4MineSupportGroup => '支持我們';
+
+  @override
+  String get v4ConfigImportWarning => '匯入將覆蓋現有設定，建議先備份目前設定。';
+
+  @override
+  String get v4CategoryPresetIcons => '預設圖示';
+
+  @override
+  String get v4CategoryCommonIcons => '常用';
+
+  @override
+  String get v4CategoryImageHint => '保留圖片原色與透明背景，選擇後裁切為正方形。';
+
+  @override
+  String get welcomePreferencesLater => '這些偏好之後都可以修改。';
+
+  @override
+  String get welcomeRestoreTitle => '歡迎回來。';
+
+  @override
+  String get welcomeRestoreDescription => '恢復熟悉的帳本，接著記錄你的日常。';
+
+  @override
+  String get welcomeReadyDescription => '放心記下日常，資料始終由你掌控。';
+
+  @override
+  String get welcomeCloudLater => '無需現在設定。進入後可在「我的 · 雲端服務」中開啟。';
+
+  @override
+  String get welcomeSelectBackup => '選擇備份檔案';
+
+  @override
+  String get welcomeRestoreContinue => '匯入設定並繼續';
+
+  @override
+  String get welcomeRestoreLedgersAccounts => '帳本與帳戶';
+
+  @override
+  String get welcomeRestoreCategoriesTags => '分類與標籤';
+
+  @override
+  String get welcomeRestoreSettings => '應用設定與偏好';
+
+  @override
+  String get welcomeAttachmentRestoreTitle => '把回憶也帶回來。';
+
+  @override
+  String get welcomeAttachmentRestoreDescription => '恢復票據與帳單的關聯，也可以稍後再匯入。';
+
+  @override
+  String get welcomeAttachmentBackupDescription => 'TAR.GZ · 票據、截圖等附件';
+
+  @override
+  String get welcomeImportAttachmentsContinue => '匯入附件並完成';
+
+  @override
+  String get v4QuickAddSlideHint => '長按後滑向目標，放開進入';
+
+  @override
+  String get v4AccountDetailTitle => '帳戶詳情';
+
+  @override
+  String get v4AmountInvalid => '請輸入有效金額';
+
+  @override
+  String get v4TagCategories => '關聯分類';
+
+  @override
+  String get v4TagRecord => '使用此標籤記一筆';
+
+  @override
+  String get v4TagDistribution => '分類分佈';
+
+  @override
+  String get v4TagOriginalLedgerTotals => '按原帳本金額彙總';
+
+  @override
+  String get v4TagToolsTitle => '標籤工具';
+
+  @override
+  String get v4TagToolsHint => '新增、匯入、預設產生與清理';
+
+  @override
+  String get v4TrendClosing => '期末金額';
+
+  @override
+  String get v4TrendOpening => '期初金額';
+
+  @override
+  String get v4TrendChange => '期間變化';
+
+  @override
+  String get v4TrendChangeRate => '變化比例';
+
+  @override
+  String get v4DataBills => '帳單資料';
+
+  @override
+  String get v4DataCategories => '分類與標籤';
+
+  @override
+  String get v4DataConfiguration => '應用設定與空間';
+
+  @override
+  String get v4DataAttachments => '帳單附件';
+
+  @override
+  String get v4CustomIcons => '自訂圖示';
+
+  @override
+  String get v4AnalyticsTrend => '收支趨勢';
+
+  @override
+  String get v4AnalyticsShowRanking => '顯示分類排行';
+
+  @override
+  String get v4AnalyticsShowPie => '顯示分類環圖';
+
+  @override
+  String get v4AnalyticsView => '統計視角';
+
+  @override
+  String get v4AnalyticsRecalculate => '補折算';
+
+  @override
+  String get aiProviderShowKey => '顯示密鑰';
+
+  @override
+  String get aiProviderHideKey => '隱藏密鑰';
+
+  @override
+  String get aiPromptShare => '分享提示詞';
+
+  @override
+  String get aiPromptPaste => '貼上提示詞';
+
+  @override
+  String get v4AIChatSend => '傳送訊息';
+
+  @override
+  String get v4RecurringLastGeneratedLabel => '最近產生';
+
+  @override
+  String get v4TransactionDetailTitle => '帳單詳情';
+
+  @override
+  String get v4TransactionDetailSnapshot => '歷史折算';
+
+  @override
+  String get v4TransactionDetailSnapshotRate => '記帳時匯率';
+
+  @override
+  String v4DetailConvertedScope(String currency) {
+    return '已按目前帳本幣種 $currency 彙總';
+  }
+
+  @override
+  String v4DetailMissingConversion(int count, String currencies) {
+    return '$count 筆未折算 · $currencies，暫不顯示彙總金額';
+  }
+
+  @override
+  String v4DetailRateDate(String date) {
+    return '匯率日期 $date';
+  }
+
+  @override
+  String v4DetailRatesStale(String date) {
+    return '匯率已超過 7 天 · $date';
+  }
+
+  @override
+  String get v4ShareCardTitle => '分享卡片';
+
+  @override
+  String get v4ShareCardProfile => '我的檔案';
+
+  @override
+  String get v4InsightsCategoryShare => '分類佔比';
+
+  @override
+  String get v4InsightsShareHint => '點選分類，檢視它在總額中的佔比';
+
+  @override
+  String get v4InsightsTapBar => '點柱形，檢視對應收支';
+
+  @override
+  String get v4InsightsAverageTitle => '平均值怎麼算';
+
+  @override
+  String get v4InsightsAverageDays => '按本週期截至今天已發生的天數計算，沒有記帳的日期也計入；不包含未來日期。';
+
+  @override
+  String get v4InsightsAverageMonths => '按本年度截至今天已發生的月份計算，沒有記帳的月份也計入；不包含未來月份。';
+
+  @override
+  String get v4InsightsAverageYears => '按帳本記錄跨越的年份計算，沒有記帳的年份也計入；不包含未來年份。';
+
+  @override
+  String get v4InsightsDaysUnit => '天';
+
+  @override
+  String get v4InsightsMonthsUnit => '個月';
+
+  @override
+  String get v4InsightsYearsUnit => '年';
+
+  @override
+  String get v4InsightsBalanceComposition => '收支構成';
+
+  @override
+  String get v4InsightsBalanceEquation => '結餘 = 收入 − 支出';
+
+  @override
+  String get v4InsightsPreviousPeriod => '上一期';
+
+  @override
+  String get v4InsightsNextPeriod => '下一期';
+
+  @override
+  String get v4InsightsOtherCategories => '其他分類';
+
+  @override
+  String get v4InsightsSortedByAmount => '按金額排序';
+
+  @override
+  String get v4InsightsNoData => '換個統計週期，或點上方 Tab 切換收支視角。';
+
+  @override
+  String v4InsightsTrendTitle(String type) {
+    return '$type趨勢';
+  }
+
+  @override
+  String v4InsightsAmountUnit(String currency) {
+    return '單位：$currency';
+  }
+
+  @override
+  String get v4InsightsCollapseCategories => '收起分類';
+
+  @override
+  String v4InsightsAllCategories(int count) {
+    return '全部 $count 個分類';
+  }
+
+  @override
+  String get v4AssetsAllAccounts => '全部帳戶';
+
+  @override
+  String get v4AssetsByCurrency => '按幣種檢視';
+
+  @override
+  String get v4AssetsUnifiedConversion => '統一折算';
+
+  @override
+  String get v4AssetsCurrencyView => '金額顯示方式';
+
+  @override
+  String get v4AssetsHiddenIncluded => '隱藏帳戶仍計入淨資產';
+
+  @override
+  String v4AssetsIncludesHidden(int count) {
+    return '含 $count 個隱藏帳戶';
+  }
+
+  @override
+  String get v4AssetsOrder => '帳戶排序';
+
+  @override
+  String get v4AssetsOrderHint => '在同一帳戶類型內調整順序，不改變餘額。';
+
+  @override
+  String get v4AssetsSeparateCurrencyHint => '分別檢視各幣種，不混合相加。';
+
+  @override
+  String get v4AssetsOriginal => '原幣';
+
+  @override
+  String get v4AssetsDefaultExpense => '預設支出';
+
+  @override
+  String get v4AssetsDefaultIncome => '預設收入';
+
+  @override
+  String get v4AssetsTrend => '趨勢';
+
+  @override
+  String get v4AssetsComposition => '構成';
+
+  @override
+  String get v4TransactionRowFieldsTitle => '完整帳單欄位';
+
+  @override
+  String v4TransactionRowMoreFields(int count) {
+    return '更多$count項';
+  }
+
+  @override
+  String get v4TransactionRowReadOnly => '唯讀';
+
+  @override
+  String get v4TransactionRowAccess => '存取狀態';
+
+  @override
+  String get v4SharePosterProfileEyebrow => '這是我的記帳日常';
+
+  @override
+  String get v4SharePosterDayCaption => '天，把生活認真記下。';
+
+  @override
+  String get v4SharePosterProfileJourney => '把記錄，變成一個小習慣。';
+
+  @override
+  String get v4SharePosterPromoInvite => '一起，把日子記下來。';
+
+  @override
+  String get v4SharePosterOpenSourceBody => '資料由你掌握，程式碼向你開放。\n和社群一起，讓記帳保持簡單。';
+
+  @override
+  String get v4SharePosterOpenSourceAction => '了解開源';
+
+  @override
+  String get v4SharePosterRecommend => '推薦給朋友';
+
+  @override
+  String get v4SharePosterTopIncome => 'TOP 3 收入';
+
+  @override
+  String get v4SharePosterAverageRecords => '日均記帳';
+
+  @override
+  String get v4ResourceParent => '上級';
+
+  @override
+  String get v4AccountNetWorthLabel => '計入淨資產';
+
+  @override
+  String get v4AccountIncluded => '已計入';
+
+  @override
+  String get v4AccountLinkedBooks => '關聯帳本';
+
+  @override
+  String get v4AccountCashflow => '帳戶收支';
+
+  @override
+  String get v4AccountNetIncome => '收支差額';
+
+  @override
+  String get v4AccountStatsExcludeTransfers => '轉帳不計入收支';
+
+  @override
+  String get v4AccountBalanceRangeNote => '目前餘額不隨時間範圍改變。';
+
+  @override
+  String get v4AccountNoTrend => '目前範圍暫無歷史記錄';
+
+  @override
+  String get v4AccountNoPeer => '請先新增另一個同幣種帳戶，再進行轉帳。';
+
+  @override
+  String get v4AccountActions => '帳戶操作';
+
+  @override
+  String get v4DetailAllTime => '全部時間';
+
+  @override
+  String v4AccountLedgerCount(int count) {
+    return '$count 個帳本';
+  }
+
+  @override
+  String get appearanceCardMaterial => '面板卡片材質';
+
+  @override
+  String get appearanceCardMaterialDescription => '調整面板上卡片的透明度和磨砂。列表行共用外層卡片，底部導覽保持清晰。';
+
+  @override
+  String get appearanceCardTransparency => '卡片透明度';
+
+  @override
+  String get appearanceCardOpaque => '不透明';
+
+  @override
+  String get appearanceCardTransparent => '更透明';
+
+  @override
+  String get appearanceCardBlur => '磨砂強度';
+
+  @override
+  String get appearanceCardBlurOff => '關閉';
+
+  @override
+  String get appearanceCardBlurStrong => '更強';
+
+  @override
+  String get appearanceCardMaterialReset => '恢復預設材質';
+
+  @override
+  String get appearanceCardMaterialPreview => '即時預覽';
+
+  @override
+  String get appearanceCardMaterialPreviewBody => '卡片文字與圖示保持清晰';
+
+  @override
+  String appearanceCardMaterialSummary(int transparency, int blur) {
+    return '透明度 $transparency% · 磨砂 $blur';
+  }
+
+  @override
+  String get aboutBrandStatement => '記下生活，也把資料留給自己。';
+
+  @override
+  String get aboutHelpSupport => '幫助與支援';
+
+  @override
+  String get aboutProductDetails => '了解這款產品';
+
+  @override
+  String get v4HomeBudgetAvailable => '預算可用';
+
+  @override
+  String get v4HomeUseCompactSummary => '切換為精簡彙總';
+
+  @override
+  String get v4HomeUseStandardSummary => '切換為完整彙總';
+
+  @override
+  String get v4HomeBudgetExceeded => '超支';
+
+  @override
+  String get recordingProgressSaving => '正在記帳';
+
+  @override
+  String get recordingProgressRecognizing => '正在辨識帳單';
+
+  @override
+  String get recordingProgressRecognizingDetail => '整理金額、分類與備註';
+
+  @override
+  String get recordingProgressSavingDetail => '正在儲存本次辨識的記錄';
+
+  @override
+  String get recordingProgressSlow => '這次處理時間稍長，仍在繼續處理。';
+
+  @override
+  String get v4RecurringPreviewTitle => '接下來的記帳日期';
+
+  @override
+  String get v4RecurringAmountExpense => '每次支出';
+
+  @override
+  String get v4RecurringAmountIncome => '每次收入';
+
+  @override
+  String get v4RecurringAmountTransfer => '每次轉帳';
+
+  @override
+  String get v4RecurringAutomatic => '自動記帳';
+
+  @override
+  String v4RecurringNextCaption(String when) {
+    return '下次記帳 · $when';
+  }
+
+  @override
+  String get v4RecurringUsageSummary => '開啟或回到 App 時，自動補記到期帳單。點擊卡片可編輯規則。';
+
+  @override
+  String get transactionMoveAction => '移至帳本';
+
+  @override
+  String get transactionMoveChooseLedger => '選擇目標帳本';
+
+  @override
+  String get transactionMoveNoTarget => '需要另一本本位幣相同的個人帳本。';
+
+  @override
+  String get transactionMoveConfirmTitle => '確認移動';
+
+  @override
+  String transactionMoveConfirmMessage(int count, String source, String target) {
+    return '將 $count 筆帳單從「$source」移至「$target」。';
+  }
+
+  @override
+  String get transactionMoveCommit => '移動';
+
+  @override
+  String get transactionMoveWorking => '正在移動帳單';
+
+  @override
+  String transactionMoveDone(int count) {
+    return '已移動 $count 筆帳單';
+  }
+
+  @override
+  String get transactionMoveChanged => '帳本或所選帳單已變更，請重新整理後再選擇。';
+
+  @override
+  String get transactionMoveUnsynced => '請先同步兩本帳本及附件，再移動帳單。';
+
+  @override
+  String get transactionMovePending => '等待雲端確認。重新連線後會繼續恢復。';
+
+  @override
+  String get transactionMoveFailed => '無法移動帳單，請確認連線後再試一次。';
+
+  @override
+  String get cloudRecurringOwner => '由 Cloud 按期入帳';
+
+  @override
+  String get cloudRecurringPausedService => 'Cloud 自動記帳已停用，請檢查伺服器設定。';
+
+  @override
+  String get cloudRecurringPending => '本機週期帳單';
+
+  @override
+  String get cloudRecurringWaiting => '等待同步';
+
+  @override
+  String get cloudRecurringReview => '核對';
+
+  @override
+  String get cloudRecurringSimilar => 'Cloud 有相似帳單，請選擇關聯或分別保留。';
+
+  @override
+  String get cloudRecurringInvalid => '請核對關聯的分類、帳戶和記帳日期。';
+
+  @override
+  String get cloudRecurringAdopt => '交給 Cloud';
+
+  @override
+  String get cloudRecurringCreateSeparate => '建立獨立的雲端規則';
+
+  @override
+  String get cloudRecurringLink => '選擇同一筆既有規則，或建立獨立的雲端規則。';
+
+  @override
+  String get cloudRecurringConflict => '規則已在其他裝置更新或正在入帳，請核對最新版本。';
+
+  @override
+  String get cloudRecurringUpgrade => '目前 Cloud 無法讀取此帳本的週期規則。請確認帳本已同步，並將伺服器升級至支援週期規則的版本。';
+
+  @override
+  String get cloudRecurringCached => '離線 · 顯示上次同步的規則，Cloud 仍依已確認規則執行。';
+
+  @override
+  String get cloudRecurringDraft => '本機草稿，待提交';
+
+  @override
+  String get cloudRecurringSaveDraft => '儲存草稿';
+
+  @override
+  String get cloudRecurringName => '規則名稱';
+
+  @override
+  String get cloudRecurringZone => '規則時區';
+
+  @override
+  String get cloudRecurringConfirm => '確認這些記帳日期後儲存至 Cloud。';
+
+  @override
+  String get cloudRecurringDistinct => '確認這是另一筆獨立的週期帳單';
+
+  @override
+  String get cloudRecurringConflictDraft => '採用最新規則後重新編輯';
+
+  @override
+  String get cloudRecurringManualReview => '這筆本機流水有修改或附件，請先在明細中核對兩筆記錄，再處理重複項目。';
+
+  @override
+  String get cloudRecurringDeletedHistory => '部分期次的雲端流水已刪除。確認後將移除這些流水的本機副本。';
+
+  @override
+  String get cloudRecurringKeepCloud => '以下期次已有流水。確認後保留已入帳的一筆，移除本機尚未上傳的重複副本。';
+
+  @override
+  String get cloudRecurringDraftChanges => '草稿中修改的欄位';
+
+  @override
+  String get cloudRecurringWeekDay => '每週星期幾';
+
+  @override
+  String get cloudRecurringYearMonth => '每年第幾月';
+
+  @override
+  String get cloudRecurringSyncFirst => '請先完成帳本同步再交接。';
+
+  @override
+  String get aiChatNavigation => '對話操作';
+
+  @override
+  String get aiChatNew => '新對話';
+
+  @override
+  String get aiChatHistory => '歷史對話';
+
+  @override
+  String get aiChatNoHistory => '這個帳本還沒有歷史對話。';
+
+  @override
+  String get aiChatPermissionsDepth => '權限與執行深度';
+
+  @override
+  String get aiChatClearCurrent => '清空這段對話';
+
+  @override
+  String get aiChatAnswerActions => '回答操作';
+
+  @override
+  String get aiChatCopyAnswer => '複製回答';
+
+  @override
+  String get aiChatAskAgain => '再問一次';
+
+  @override
+  String get aiChatRepeatQuery => '按相同條件重新查詢';
+
+  @override
+  String aiChatCheckedCount(int count) {
+    return '已查帳 $count 項';
+  }
+
+  @override
+  String get aiChatQueryProcess => '執行過程';
+
+  @override
+  String get aiChatWriteAccess => '記帳授權';
+
+  @override
+  String get aiChatWriteQuestion => '將這筆寫入帳本？';
+
+  @override
+  String get aiChatConfirmWrite => '確認記帳';
+
+  @override
+  String get aiChatWriteCancelled => '已取消，這筆沒有記入帳本。';
+
+  @override
+  String get aiChatInterrupted => '回答中斷';
+
+  @override
+  String get aiChatStopped => '已停止回答';
+
+  @override
+  String get aiChatHiddenMessage => '隱私模式已隱藏訊息內容';
+
+  @override
+  String get aiChatReceiptView => '查看這筆帳單';
+
+  @override
+  String get aiChatReplyDetails => '展開完整回答';
+
+  @override
+  String get agentAnswerIncomeExpense => '收支結餘';
+
+  @override
+  String agentAnswerMonthBalance(String month) {
+    return '$month結餘';
+  }
+
+  @override
+  String get agentAnswerAccountBreakdown => '分帳戶支出';
+
+  @override
+  String get agentAnswerLowerExpense => '比上期少支出';
+
+  @override
+  String get agentAnswerHigherExpense => '比上期多支出';
+
+  @override
+  String get agentAnswerEqualExpense => '與上期支出持平';
+
+  @override
+  String get agentAnswerUnassignedAccount => '未指定帳戶';
+
+  @override
+  String agentAnswerTransferNote(int count) {
+    return '收支已排除 $count 筆內部轉帳。';
+  }
+
+  @override
+  String get agentAnswerFrozenBill => '回答時的帳單';
+
+  @override
+  String get agentAnswerCurrentBill => '查看當前帳單';
+
+  @override
+  String get agentAnswerBillChanged => '這筆帳單在回答後有修改。';
+
+  @override
+  String get agentAnswerBillGone => '原帳單已不在此帳本，這裡保留回答時的記錄。';
+
+  @override
+  String get agentAnswerCurrentAmount => '當前金額';
+
+  @override
+  String get agentAnswerCurrentAccount => '當前帳戶';
+
+  @override
+  String get agentAnswerLegacyEvidence => '這條舊回覆僅保存了查詢條件，可按這些條件查看當前帳單。';
+
+  @override
+  String get agentAnswerLookupCurrent => '查詢當前帳單';
+
+  @override
+  String get agentAnswerCurrentResults => '按原條件查到的當前帳單';
+
+  @override
+  String get agentAnswerSnapshotUnavailable => '無法讀取回答時保存的明細。';
+
+  @override
+  String get aiChatStartTitle => '想從哪筆帳聊起？';
+
+  @override
+  String get aiChatStartExpense => '本期累計支出';
+
+  @override
+  String aiChatStartExpenseCount(int count) {
+    return '$count 筆支出';
+  }
+
+  @override
+  String get aiChatStartTrend => '支出走勢';
+
+  @override
+  String get aiChatStartReview => '回顧這段收支';
+
+  @override
+  String aiChatStartReviewPrompt(String start, String end) {
+    return '請回顧這個帳本從 $start 到 $end 的收支（含首尾兩天）。';
+  }
+
+  @override
+  String get aiChatStartTopics => '也可以這樣問';
+
+  @override
+  String get aiChatStartFood => '餐飲主要花在哪些帳戶？';
+
+  @override
+  String aiChatStartFoodPrompt(String start, String end) {
+    return '從 $start 到 $end（含首尾兩天），餐飲主要花在哪些帳戶？分別花了多少？';
+  }
+
+  @override
+  String get aiChatStartCompare => '比上期同期多花了多少？';
+
+  @override
+  String aiChatStartComparePrompt(String start, String end) {
+    return '請比較這個帳本從 $start 到 $end（含首尾兩天）和上個帳期同期的支出。';
+  }
+
+  @override
+  String get aiChatStartShopping => '這段時間購物花了多少？';
+
+  @override
+  String aiChatStartShoppingPrompt(String start, String end) {
+    return '從 $start 到 $end（含首尾兩天），購物一共花了多少？';
+  }
+
+  @override
+  String get aiChatStartRecord => '記一筆午餐';
+
+  @override
+  String get aiChatStartRecordDraft => '記一筆午餐，金額是';
+
+  @override
+  String get aiChatStartNoBills => '從第一筆開始';
+
+  @override
+  String get aiChatStartNoBillsDetail => '這個帳本還沒有流水。告訴我金額和用途，確認後就能記下第一筆。';
+
+  @override
+  String get aiChatStartNoModel => '先選一個文字模型';
+
+  @override
+  String get aiChatStartNoModelDetail => '連接文字服務後，AI 助手就能理解你的問題並使用帳本工具。';
+
+  @override
+  String get aiChatStartModelSettings => '開啟 AI 服務設定';
+
+  @override
+  String get aiChatStartLoadError => '帳本概覽未能載入';
+
+  @override
+  String get aiChatStartLoading => '正在讀取帳本…';
+
+  @override
+  String get aiChatStartQuickActions => '快捷操作';
+
+  @override
+  String get aiChatComposerHint => '問帳本，或記一筆…';
+
+  @override
+  String get aiChatRetryAnswer => '重試';
+
+  @override
+  String get aiChatPreviousPeriod => '上個月呢？';
+
+  @override
+  String get aiChatDiningAccounts => '餐飲按帳戶看';
+
+  @override
+  String agentAnswerSnapshotLimit(int saved, int total) {
+    return '共符合 $total 筆，已保存回答時最近 $saved 筆的明細。';
+  }
+
+  @override
+  String get aiChatComposerUnconfigured => '設定文字模型後即可提問';
+
+  @override
+  String get aiChatAssistantName => 'AI 助手';
+
+  @override
+  String skinCollectionCount(int count) {
+    return '$count 款合輯';
+  }
+
+  @override
+  String skinOwnedCollectionCount(int count) {
+    return '已購 · $count 款';
+  }
+
+  @override
+  String skinUnlockPack(int count, String price) {
+    return '解鎖 $count 款 · $price';
+  }
+
+  @override
+  String skinRestoreOwned(String names) {
+    return '已恢復購買，可用合輯為「$names」。';
+  }
+
+  @override
+  String skinRestoreMissingPack(String name) {
+    return '找不到「$name」的購買記錄。請使用購買時的 Apple 帳號重新查詢。';
+  }
+
+  @override
+  String get skinRedeemDetails => '在 App Store 的系統面板輸入贈送碼，即可解鎖該代碼對應的皮膚合輯。';
+
+  @override
+  String get skinPreviewExpand => '全螢幕試用';
+
+  @override
+  String get skinPreviewLedger => '範例帳本';
+
+  @override
+  String get skinPreviewLight => '淺色';
+
+  @override
+  String get skinPreviewDark => '深色';
+
+  @override
+  String get skinPreviewLunch => '午餐';
+
+  @override
+  String get skinPreviewMetro => '捷運';
+
+  @override
+  String get skinPreviewCoffee => '咖啡';
+
+  @override
+  String get skinPreviewIncome => '兼職收入';
+
+  @override
+  String get cloudVersionRecommendCloudTitle => '建議升級 BeeCount Cloud';
+
+  @override
+  String get cloudVersionRequireCloudTitle => '請先升級 BeeCount Cloud';
+
+  @override
+  String get cloudVersionRecommendAppTitle => '建議更新 BeeCount App';
+
+  @override
+  String get cloudVersionRequireAppTitle => '請先更新 BeeCount App';
+
+  @override
+  String get cloudVersionHomePauseCloudTitle => '雲同步已暫停 · 請升級 Cloud';
+
+  @override
+  String get cloudVersionHomePauseAppTitle => '雲同步已暫停 · 請更新 App';
+
+  @override
+  String cloudVersionRecommendCloudDesc(String target) {
+    return '目前 Cloud 低於本版 App 推薦版本（v$target+），部分新功能或同步體驗可能無法使用，建議升級伺服器端。';
+  }
+
+  @override
+  String cloudVersionRequireCloudDesc(String target) {
+    return '目前 Cloud 低於最低要求（v$target+），為避免同步異常已暫停雲同步。本機記帳不受影響，升級伺服器端後點擊重新偵測即可恢復。';
+  }
+
+  @override
+  String cloudVersionRecommendAppDesc(String target) {
+    return '伺服器端已升級至較新版本，建議更新 App 至 v$target+ 以獲得完整配套體驗。';
+  }
+
+  @override
+  String cloudVersionRequireAppDesc(String server, String target) {
+    return '伺服器端 Cloud v$server 要求 App v$target+，目前已暫停雲同步。本機記帳不受影響，更新 App 後即可恢復。';
+  }
+
+  @override
+  String cloudVersionHomeRecommendCloudDesc(String server, String target) {
+    return '目前伺服器端為 v$server，升級至 v$target+ 可搭配新版 App。';
+  }
+
+  @override
+  String cloudVersionHomePauseCloudDesc(String server, String target) {
+    return '目前 Cloud v$server 低於最低要求 v$target。本機記帳不受影響，升級後將自動恢復同步。';
+  }
+
+  @override
+  String cloudVersionHomeRecommendAppDesc(String server, String target) {
+    return '伺服器端已升級至 v$server，建議更新 App 至 v$target+。';
+  }
+
+  @override
+  String cloudVersionHomePauseAppDesc(String server, String target) {
+    return '伺服器端 Cloud v$server 需要 App v$target+。本機記帳不受影響，更新後將自動恢復同步。';
+  }
+
+  @override
+  String cloudVersionChipMinCloud(String version) {
+    return '最低 Cloud v$version+';
+  }
+
+  @override
+  String cloudVersionChipRecCloud(String version) {
+    return '推薦 Cloud v$version+';
+  }
+
+  @override
+  String cloudVersionChipMinApp(String version) {
+    return '最低 App v$version+';
+  }
+
+  @override
+  String cloudVersionChipRecApp(String version) {
+    return '推薦 App v$version+';
+  }
+
+  @override
+  String get cloudVersionRecheckAction => '重新偵測';
+
+  @override
+  String get cloudVersionUpgradeGuideAction => '查看升級說明';
+
+  @override
+  String get cloudVersionGoUpdateAction => '前往更新';
+
+  @override
+  String get cloudVersionViewAction => '前往查看';
+
+  @override
+  String get cloudVersionDismissAction => '知道了';
+
+  @override
+  String get cloudVersionUseOfflineAction => '先離線記帳';
+
+  @override
+  String get cloudVersionBadgeRecommend => '建議升級';
+
+  @override
+  String get cloudVersionBadgeOutdated => '版本過低';
+
+  @override
+  String get cloudVersionBadgeUpdateApp => '建議更新 App';
+
+  @override
+  String get cloudVersionSyncPausedCloud => '同步已暫停 · 請升級 Cloud';
+
+  @override
+  String get cloudVersionSyncPausedApp => '同步已暫停 · 請更新 App';
+
+  @override
+  String get cloudVersionMatchedShort => '版本已匹配';
+
+  @override
+  String cloudVersionRecheckMatched(String version) {
+    return '已偵測到 Cloud v$version，版本已匹配';
+  }
+
+  @override
+  String get cloudVersionRecheckStillMismatch => '版本仍不匹配，請完成升級後再試';
+
+  @override
+  String get cloudVersionRecheckFailed => '暫時無法連線伺服器端，請檢查網路後重試';
+
+  @override
+  String cloudTestSuccessVersionMatched(String version) {
+    return '連線成功 · BeeCount Cloud v$version（與目前 App 版本已匹配）';
+  }
+
+  @override
+  String cloudTestVersionRecommendCloud(String version, String target) {
+    return '連線成功（BeeCount Cloud v$version），但低於推薦版本 v$target，建議先升級伺服器端。仍可儲存並繼續使用。';
+  }
+
+  @override
+  String cloudTestVersionRequireCloud(String version, String target) {
+    return '已連通 BeeCount Cloud v$version，但低於本版 App 最低要求 v$target。請先升級伺服器端再開啟同步。';
+  }
+
+  @override
+  String cloudTestVersionRecommendApp(String version, String target) {
+    return '連線成功（BeeCount Cloud v$version），伺服器端推薦搭配 App v$target+，建議稍後更新應用程式。';
+  }
+
+  @override
+  String cloudTestVersionRequireApp(String version, String target) {
+    return '已連通 BeeCount Cloud v$version，但伺服器端最低要求 App v$target。請先更新 App 後再同步。';
+  }
+
+  @override
+  String get accountsEmptyTitle => '開始管理你的資產與負債';
+
+  @override
+  String get accountsEmptyDescription => '新增常用帳戶後，即可自動彙總淨資產、追蹤餘額趨勢與多幣別分布。';
+
+  @override
+  String get accountsEmptyAction => '新增第一個帳戶';
 }

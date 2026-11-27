@@ -56,8 +56,16 @@ void main() {
       await tester.pumpAndSettle();
       final row = find.byKey(ValueKey('account-transaction-$txId'));
       expect(row, findsOneWidget);
-      expect(find.descendant(of: row, matching: find.text('农业银行 → 招商银行')),
+      // 账户详情(单账户上下文):转账 chip 只显示对方账户,本账户名由页面
+      // 标题表达,方向由金额符号(−/+)携带。
+      final counterparty = incoming ? '农业银行' : '招商银行';
+      expect(find.descendant(of: row, matching: find.text(counterparty)),
           findsOneWidget);
+      expect(
+          find.descendant(
+              of: row,
+              matching: find.text(incoming ? '招商银行' : '农业银行')),
+          findsNothing);
       expect(
           find.descendant(
               of: row, matching: find.text('信用卡还款', findRichText: true)),

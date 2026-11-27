@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:intl/intl.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:beecount_ui/beecount_ui.dart';
 import 'package:beecount_business_ui/beecount_business_ui.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +11,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter_cloud_sync/flutter_cloud_sync.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:beecount/pages/shared/pickers/wheel_date_picker.dart';
+import 'recording_category_section.dart';
 import '../../../../data/db.dart';
 import '../../../../providers/shared_ledger_providers.dart';
 import '../../../../styles/tokens.dart';
@@ -175,6 +177,74 @@ RecordingAuthor _author(
       image: absolute == null ? null : NetworkImage(absolute));
 }
 
+class _RecordingCategoryColumnsControl extends ConsumerStatefulWidget {
+  const _RecordingCategoryColumnsControl({required this.headingStyle});
+
+  final TextStyle headingStyle;
+
+  @override
+  ConsumerState<_RecordingCategoryColumnsControl> createState() =>
+      _RecordingCategoryColumnsControlState();
+}
+
+class _RecordingCategoryColumnsControlState
+    extends ConsumerState<_RecordingCategoryColumnsControl> {
+  bool _saving = false;
+  bool _saveFailed = false;
+
+  Future<void> _select(int columns) async {
+    if (_saving ||
+        ref.read(recordingCategoryColumnsProvider).valueOrNull == columns) {
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _saveFailed = false;
+    });
+    var failed = false;
+    try {
+      await ref
+          .read(recordingCategoryColumnsProvider.notifier)
+          .setColumns(columns);
+    } catch (_) {
+      failed = true;
+    }
+    if (!mounted) return;
+    setState(() {
+      _saving = false;
+      _saveFailed = failed;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final preference = ref.watch(recordingCategoryColumnsProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(l10n.v4RecordingCategoryColumns, style: widget.headingStyle),
+        const SizedBox(height: 8),
+        BeeSegmented<int>(
+          items: [
+            BeeSegment(4, l10n.v4RecordingCategoryColumnsFour),
+            BeeSegment(5, l10n.v4RecordingCategoryColumnsFive),
+          ],
+          value: preference.valueOrNull ?? 4,
+          onChanged: _saving || preference.isLoading ? null : _select,
+        ),
+        const SizedBox(height: 6),
+        Text(l10n.v4RecordingCategoryColumnsScope),
+        if (_saveFailed) ...[
+          const SizedBox(height: 8),
+          BeeStatus(label: l10n.v4RecordingSaveFailed, tone: BeeTone.error),
+        ],
+      ],
+    );
+  }
+}
+
 typedef AmountEditorResult = ({
   double amount,
   bool continueAdding,
@@ -208,6 +278,7 @@ class AmountEditorSheet extends ConsumerStatefulWidget {
   // The page reads this above Scaffold, which removes handled keyboard insets.
   final bool systemKeyboardVisible;
   final Widget? categorySection;
+  final ValueListenable<VoidCallback?>? moreCategoriesFallback;
   final bool canSubmit;
   final bool externalDraftChanged;
   final Future<void> Function(int ledgerId)? onLedgerChanged;
@@ -242,6 +313,7 @@ class AmountEditorSheet extends ConsumerStatefulWidget {
     this.cardLayout = false,
     this.systemKeyboardVisible = false,
     this.categorySection,
+    this.moreCategoriesFallback,
     this.canSubmit = true,
     this.externalDraftChanged = false,
     this.onLedgerChanged,
@@ -1096,7 +1168,8 @@ class AmountEditorSheetState extends ConsumerState<AmountEditorSheet> {
         _op = null;
       });
 
-  Future<void> showRecordingOptions() => _showFlagsDialog();
+  Future<void> showRecordingOptions() =>
+      _showFlagsDialog(showCategoryColumns: true);
 
   Future<void> _pickCardAccount() async {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -1267,68 +1340,78 @@ class AmountEditorSheetState extends ConsumerState<AmountEditorSheet> {
     final narrow = MediaQuery.sizeOf(context).width <= 340;
     final dateLabel =
         '${narrow ? '${_date.month}.${_date.day.toString().padLeft(2, '0')}' : DateFormat.MMMd(l10n.localeName).format(_date)}${ref.watch(showTransactionTimeProvider) ? ' ${_date.hour.toString().padLeft(2, '0')}:${_date.minute.toString().padLeft(2, '0')}' : ''}';
-    final metadata = RecordingDetailsCard(
-      noteExpanded: noteExpanded,
-      noteToggle: compact
-          ? RecordingNoteToggle(
-              key: const ValueKey('recording-note-compact'),
-              label: l10n.commonNoteHint,
-              expanded: noteExpanded,
-              onTap: () {
-                if (noteExpanded) _noteFocusNode.unfocus();
-                setState(() => _cardNoteExpanded = !noteExpanded);
-                if (!noteExpanded) {
-                  WidgetsBinding.instance.addPostFrameCallback((_) {
-                    if (mounted) _noteFocusNode.requestFocus();
-                  });
-                }
-              })
-          : null,
-      note: RecordingNoteField(
-          fieldKey: const ValueKey('recording-note'),
-          focusNode: _noteFocusNode,
-          controller: _noteCtrl,
-          hint: l10n.commonNoteHint,
-          onChanged: (_) => setState(() {}),
-          historyLabel: l10n.appearanceNoteHistory,
-          historyKey: const ValueKey('recording-note-history'),
-          onHistory: _pickCardHistory),
-      attachment: RecordingAttachmentControl(
-          key: const ValueKey('recording-attachments'),
-          label:
-              '${l10n.attachmentAdd}${attachmentCount == 0 ? '' : ' · $attachmentCount'}',
-          count: attachmentCount,
-          onTap: () => _handleAttachmentTap(savedAttachments)),
-      account: accountsEnabled
-          ? RecordingAccountControl(
-              key: const ValueKey('recording-account'),
-              label: account?.name ?? l10n.accountNone,
-              onTap: _pickCardAccount,
-              fontSize: narrow ? 11 : 12,
-              icon: account == null
-                  ? null
-                  : AccountTypeIcon(type: account.type, size: 18))
-          : null,
-      date: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: narrow ? 83 : 115),
-          child: meta('recording-date', narrow ? '' : 'CalendarDays', dateLabel,
-              _pickDate)),
-      tags: Align(
-          alignment: Alignment.centerRight,
-          widthFactor: noteExpanded ? null : 1,
-          child: meta(
-              'recording-tags',
-              tags.isEmpty ? 'Tag' : '',
-              compact && !noteExpanded ? '' : l10n.tagSelectTitle,
-              _pickCardTags,
-              child: tags.isEmpty
-                  ? null
-                  : RecordingTagSummary(
-                      count: tags.length,
-                      first: BeeTag(
-                          tag: _tagPresentation(tags.first), compact: true)))),
-    );
+    Widget metadata(Widget? categoryAction) => RecordingDetailsCard(
+          categoryAction: categoryAction,
+          noteExpanded: noteExpanded,
+          noteToggle: compact
+              ? RecordingNoteToggle(
+                  key: const ValueKey('recording-note-compact'),
+                  label: l10n.commonNoteHint,
+                  expanded: noteExpanded,
+                  onTap: () {
+                    if (noteExpanded) _noteFocusNode.unfocus();
+                    setState(() => _cardNoteExpanded = !noteExpanded);
+                    if (!noteExpanded) {
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        if (mounted) _noteFocusNode.requestFocus();
+                      });
+                    }
+                  })
+              : null,
+          note: RecordingNoteField(
+              fieldKey: const ValueKey('recording-note'),
+              focusNode: _noteFocusNode,
+              controller: _noteCtrl,
+              hint: l10n.commonNoteHint,
+              onChanged: (_) => setState(() {}),
+              historyLabel: l10n.appearanceNoteHistory,
+              historyKey: const ValueKey('recording-note-history'),
+              onHistory: _pickCardHistory),
+          attachment: RecordingAttachmentControl(
+              key: const ValueKey('recording-attachments'),
+              label:
+                  '${l10n.attachmentAdd}${attachmentCount == 0 ? '' : ' · $attachmentCount'}',
+              count: attachmentCount,
+              onTap: () => _handleAttachmentTap(savedAttachments)),
+          account: accountsEnabled
+              ? RecordingAccountControl(
+                  key: const ValueKey('recording-account'),
+                  label: account?.name ?? l10n.accountNone,
+                  onTap: _pickCardAccount,
+                  fontSize: narrow ? 11 : 12,
+                  icon: account == null
+                      ? null
+                      : AccountTypeIcon(type: account.type, size: 18))
+              : null,
+          date: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: narrow ? 83 : 115),
+              child: meta('recording-date', narrow ? '' : 'CalendarDays',
+                  dateLabel, _pickDate)),
+          tags: Align(
+              alignment: Alignment.centerRight,
+              widthFactor: noteExpanded ? null : 1,
+              child: meta(
+                  'recording-tags',
+                  tags.isEmpty ? 'Tag' : '',
+                  compact && !noteExpanded ? '' : l10n.tagSelectTitle,
+                  _pickCardTags,
+                  child: tags.isEmpty
+                      ? null
+                      : RecordingTagSummary(
+                          count: tags.length,
+                          first: BeeTag(
+                              tag: _tagPresentation(tags.first),
+                              compact: true)))),
+        );
 
+    final fallback = widget.moreCategoriesFallback;
+    final details = fallback == null
+        ? metadata(null)
+        : ValueListenableBuilder<VoidCallback?>(
+            valueListenable: fallback,
+            builder: (context, action, child) => metadata(action == null
+                ? null
+                : RecordingMoreCategoriesButton(onPressed: action)));
     return PopScope(
       canPop: !_isSubmitting && (_discardConfirmed || !_hasCardDraft),
       onPopInvokedWithResult: (didPop, result) {
@@ -1338,8 +1421,9 @@ class AmountEditorSheetState extends ConsumerState<AmountEditorSheet> {
         absorbing: _isSubmitting,
         child: RecordingFrame(
             amount: amountCard,
-            details: metadata,
+            details: details,
             category: widget.categorySection ?? const SizedBox.shrink(),
+            fitCategory: fallback != null,
             authors: widget.editingTransactionId == null
                 ? null
                 : _TxAuthorAvatars(
@@ -1395,18 +1479,12 @@ class AmountEditorSheetState extends ConsumerState<AmountEditorSheet> {
     return _buildRowContent(selectedTags, _pendingAttachments.length, []);
   }
 
-  /// 交易标记弹窗：两个标记开关。
-  /// 可见性(01 §三):不计入收支 对 income/expense 显示;不计入预算 仅 expense。
-  /// 转账两个开关都不显示 → 旗标图标本身不渲染,不会触发此弹窗。
-  Future<void> _showFlagsDialog() async {
+  Future<void> _showFlagsDialog({bool showCategoryColumns = false}) async {
     if (widget.transactionKind == 'transfer') return;
     final l10n = AppLocalizations.of(context);
-    final primary = ref.watch(primaryColorProvider);
-    final kind = widget.transactionKind;
-    final showStats = kind != 'transfer';
-    final showBudget = kind == 'expense';
+    final primary = ref.read(displaySkinPrimaryColorProvider);
+    final showBudget = widget.transactionKind == 'expense';
 
-    // 弹窗内用临时变量 + StatefulBuilder 实现实时切换,关闭时写回 sheet 状态。
     bool stats = _excludeFromStats;
     bool budget = _excludeFromBudget;
 
@@ -1415,44 +1493,64 @@ class AmountEditorSheetState extends ConsumerState<AmountEditorSheet> {
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (dialogContext, setDialogState) {
+            final titleSize = 15.0.scaled(context, ref);
+            final headingStyle = TextStyle(
+              color: BeeTokens.textPrimary(context),
+              fontSize: titleSize,
+              fontWeight: FontWeight.w600,
+            );
+            final flags = RecordingFlagsForm(
+              titleSize: titleSize,
+              hintSize: 12.0.scaled(context, ref),
+              options: [
+                RecordingFlagOption(
+                  title: l10n.txFlagExcludeFromStats,
+                  hint: l10n.txFlagExcludeFromStatsHint,
+                  value: stats,
+                  onChanged: (value) {
+                    setDialogState(() => stats = value);
+                    setState(() => _excludeFromStats = value);
+                  },
+                ),
+                if (showBudget)
+                  RecordingFlagOption(
+                    title: l10n.txFlagExcludeFromBudget,
+                    hint: l10n.txFlagExcludeFromBudgetHint,
+                    value: budget,
+                    onChanged: (value) {
+                      setDialogState(() => budget = value);
+                      setState(() => _excludeFromBudget = value);
+                    },
+                  ),
+              ],
+            );
             return _editorDialog(
               backgroundColor: BeeTokens.surface(context),
               title: Text(
-                l10n.txFlagDialogTitle,
-                style: TextStyle(
-                  color: BeeTokens.textPrimary(context),
-                  fontSize: 17.0.scaled(context, ref),
-                  fontWeight: FontWeight.w600,
-                ),
+                showCategoryColumns
+                    ? l10n.txFlagMoreOptions
+                    : l10n.txFlagDialogTitle,
+                style:
+                    headingStyle.copyWith(fontSize: 17.0.scaled(context, ref)),
               ),
-              content: RecordingFlagsForm(
-                  titleSize: 15.0.scaled(context, ref),
-                  hintSize: 12.0.scaled(context, ref),
-                  options: [
-                    if (showStats)
-                      RecordingFlagOption(
-                          title: l10n.txFlagExcludeFromStats,
-                          hint: l10n.txFlagExcludeFromStatsHint,
-                          value: stats,
-                          onChanged: (v) {
-                            setDialogState(() => stats = v);
-                            setState(() => _excludeFromStats = v);
-                          }),
-                    if (showBudget)
-                      RecordingFlagOption(
-                          title: l10n.txFlagExcludeFromBudget,
-                          hint: l10n.txFlagExcludeFromBudgetHint,
-                          value: budget,
-                          onChanged: (v) {
-                            setDialogState(() => budget = v);
-                            setState(() => _excludeFromBudget = v);
-                          })
-                  ]),
+              content: showCategoryColumns
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _RecordingCategoryColumnsControl(
+                            headingStyle: headingStyle),
+                        const Divider(height: 24),
+                        Text(l10n.txFlagDialogTitle, style: headingStyle),
+                        flags,
+                      ],
+                    )
+                  : flags,
               actions: [
                 TextButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
                   child: Text(
-                    AppLocalizations.of(context).commonConfirm,
+                    l10n.commonConfirm,
                     style: TextStyle(color: primary),
                   ),
                 ),

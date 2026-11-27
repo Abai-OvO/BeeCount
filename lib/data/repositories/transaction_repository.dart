@@ -223,6 +223,7 @@ abstract class TransactionRepository {
     String? toAccountSyncIdOverride,
     bool excludeFromStats = false,
     bool excludeFromBudget = false,
+    int? recurringId,
     // v30 交易级多币种:未传时聚合层兜底(currencyCode=账户币种/本位币;
     // nativeAmount 外币先按有效汇率折算,取不到才 =amount,详设计 02 §六)。
     String? currencyCode,
@@ -350,12 +351,6 @@ abstract class TransactionRepository {
 
   /// 全局最早一笔交易的发生时间（不限账本，用于净值趋势「全部」范围的起点）。无交易返回 null。
   Future<DateTime?> getEarliestTransactionDate();
-
-  /// 更新交易的账本
-  Future<void> updateTransactionLedger({
-    required int id,
-    required int ledgerId,
-  });
 
   // ==================== 日历功能相关 ====================
 

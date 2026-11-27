@@ -156,6 +156,11 @@ class Transactions extends Table {
 }
 
 class RecurringTransactions extends Table {
+  /// A persisted handoff freezes this local template before the first network request.
+  TextColumn get cloudHandoffKey => text().nullable()();
+  TextColumn get cloudHandoffScope => text().nullable()();
+  TextColumn get cloudHandoffIssue => text().nullable()();
+  TextColumn get cloudRuleId => text().nullable()();
   IntColumn get id => integer().autoIncrement()();
   IntColumn get ledgerId => integer()();
   TextColumn get type => text()(); // expense / income / transfer
@@ -194,7 +199,7 @@ class RecurringTransactions extends Table {
 // AI 对话表
 class Conversations extends Table {
   IntColumn get id => integer().autoIncrement()();
-  @Deprecated('对话已改为全局，不再与账本关联')
+  /// Older global conversations are adopted on first access.
   IntColumn get ledgerId => integer().nullable()();
   TextColumn get title => text().withDefault(const Constant('AI对话'))();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
@@ -283,7 +288,13 @@ class LocalChanges extends Table {
   TextColumn get entitySyncId => text()(); // 实体的 syncId (UUID)
   IntColumn get ledgerId => integer()(); // 关联账本ID
   TextColumn get action => text()(); // create/update/delete
-  TextColumn get payloadJson => text().nullable()(); // 变更后的完整 JSON
+  TextColumn get payloadJson => text().nullable()(); // 本地保存时记录的字段补丁
+  TextColumn get operationId => text().nullable()();
+  IntColumn get writeMicros => integer().nullable()();
+  TextColumn get wireJson => text().nullable()(); // 已发送内容，重试和冲突核对共用
+  TextColumn get deferredJson => text().nullable()(); // 待传期间收到的最新远端事件
+  IntColumn get confirmedChangeId => integer().nullable()();
+  TextColumn get receiptScope => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
   DateTimeColumn get pushedAt => dateTime().nullable()(); // 非null表示已推送
 }
@@ -324,6 +335,15 @@ class TransactionTagOverrides extends Table {
 // v26: sync pull 时 server 端下发的 change 在本地 apply 抛错的持久化记录。
 // 健康用户这张表是空的;只在出错时写入,供 UI 暴露 + 用户重试/跳过 + 开发者
 // 远程诊断。详见 .docs/full-pull-refactor/04-data-model.md。
+class PendingTransactionMoves extends Table {
+  TextColumn get operationId => text()();
+  TextColumn get scope => text()();
+  TextColumn get payload => text()();
+
+  @override
+  Set<Column> get primaryKey => {operationId};
+}
+
 class SyncPullErrors extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get changeId => integer().unique()(); // server change_id,唯一
@@ -499,6 +519,7 @@ class SharedLedgerTags extends Table {
   SharedLedgerTags,
   TransactionTagOverrides,
   SyncPullErrors,
+  PendingTransactionMoves,
   ExchangeRates,
   ExchangeRateOverrides,
 ])
@@ -511,7 +532,7 @@ class BeeDatabase extends _$BeeDatabase {
   BeeDatabase.forTesting(QueryExecutor executor) : super(executor);
 
   @override
-  int get schemaVersion => 34; // v34: transactions 按分类聚合索引
+  int get schemaVersion => 37; // v34 表迁移 + v35-37 上游;索引经 beforeOpen 兜底
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1259,12 +1280,40 @@ class BeeDatabase extends _$BeeDatabase {
             logger.info('DBMigration', 'v33 迁移完成');
           }
           if (from < 34) {
+            // 上游 v34:周期账单接管用的暂存表
+            await _createTableIfMissing(
+                migrator, 'pending_transaction_moves', pendingTransactionMoves);
+            // 原 v34(本仓库):两条按分类聚合索引 —— 与上游 v34 同号不同
+            // 内容,合并后统一在 34 一步内补齐(IF NOT EXISTS 幂等)
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_transactions_ledger_category '
                 'ON transactions (ledger_id, category_id);');
             await customStatement(
                 'CREATE INDEX IF NOT EXISTS idx_transactions_ledger_category_sync '
                 'ON transactions (ledger_id, category_sync_id_override);');
+          }
+          if (from < 35) {
+            for (final name in [
+              'cloud_handoff_key',
+              'cloud_handoff_scope',
+              'cloud_rule_id'
+            ]) {
+              await _addColumnIfMissing('recurring_transactions', name,
+                  'ALTER TABLE recurring_transactions ADD COLUMN $name TEXT;');
+            }
+          }
+          if (from < 36) {
+            await _addColumnIfMissing('recurring_transactions', 'cloud_handoff_issue',
+                'ALTER TABLE recurring_transactions ADD COLUMN cloud_handoff_issue TEXT;');
+          }
+          if (from < 37) {
+            for (final column in const {
+              'operation_id': 'TEXT', 'write_micros': 'INTEGER', 'wire_json': 'TEXT',
+              'deferred_json': 'TEXT', 'confirmed_change_id': 'INTEGER', 'receipt_scope': 'TEXT',
+            }.entries) {
+              await _addColumnIfMissing('local_changes', column.key,
+                  'ALTER TABLE local_changes ADD COLUMN ${column.key} ${column.value}');
+            }
           }
         },
         onCreate: (m) async {
@@ -1288,6 +1337,8 @@ class BeeDatabase extends _$BeeDatabase {
   /// without changing their rows, constraints or schema version.
   Future<void> _ensureQueryIndexes() async {
     for (final ddl in const [
+      'CREATE INDEX IF NOT EXISTS idx_local_changes_entity '
+          'ON local_changes(entity_type, entity_sync_id, id)',
       'CREATE INDEX IF NOT EXISTS idx_transaction_tags_transaction '
           'ON transaction_tags(transaction_id)',
       'CREATE INDEX IF NOT EXISTS idx_transaction_tags_tag '
@@ -1307,6 +1358,10 @@ class BeeDatabase extends _$BeeDatabase {
           'ON budgets(ledger_id, type)',
       'CREATE INDEX IF NOT EXISTS idx_transactions_ledger_happened_at '
           'ON transactions(ledger_id, happened_at DESC)',
+      'CREATE INDEX IF NOT EXISTS idx_transactions_ledger_category '
+          'ON transactions (ledger_id, category_id)',
+      'CREATE INDEX IF NOT EXISTS idx_transactions_ledger_category_sync '
+          'ON transactions (ledger_id, category_sync_id_override)',
     ]) {
       await customStatement(ddl);
     }

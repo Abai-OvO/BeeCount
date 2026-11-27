@@ -1,5 +1,6 @@
 import 'ledger_repository.dart';
 import 'transaction_repository.dart';
+import '../db.dart' show Transaction;
 import 'category_repository.dart';
 import 'account_repository.dart'
     show AccountBalanceUpdateResult, AccountRepository;
@@ -62,6 +63,14 @@ abstract class BaseRepository
   /// 把重算成果冲回)。返回实际改动条数。
   Future<int> recalcNativeAmountsForLedger(int ledgerId, String newBase);
 
+  /// 保存用户确认的本位币及按该币种重算的交易，一起提交同步队列。
+  Future<int> updateLedgerAndRecalculateAmounts({
+    required int id,
+    required String currency,
+    String? name,
+    int? monthStartDay,
+  });
+
   /// 存量补折算(L11):只重算「currencyCode≠本位币 且 nativeAmount==amount」
   /// 的外币交易(迁移回填后从没折算过的)。缺汇率的跳过留待用户。逐笔记 change。
   /// 返回实际改动条数。
@@ -81,4 +90,12 @@ abstract class BaseRepository
 
   /// 按 picker 账户 id 解析币种:正数=主表账户;负数=共享账本 synthetic id。
   Future<String?> getAccountCurrencyByAnyId(int accountId);
+
+  /// 原子生成单期周期账单：在同一数据库事务中重读规则校验未过期消费、
+  /// 创建携带 `recurringId` 的交易（并登记 ChangeTracker 变更）以及更新
+  /// `lastGeneratedDate`。若规则已禁用、已推进、关联账户隐藏或缺失则返回 null。
+  Future<Transaction?> generateRecurringOccurrence({
+    required int recurringId,
+    required DateTime scheduledDate,
+  });
 }
