@@ -12,6 +12,7 @@ Account _acc(int id, String name) => Account(
       initialBalance: 0,
       sortOrder: 0,
       hidden: false,
+      excludeFromTotal: false,
     );
 
 void main() {

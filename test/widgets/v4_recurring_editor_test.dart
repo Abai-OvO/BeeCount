@@ -38,7 +38,8 @@ class _Repository extends LocalRepository {
       required DateTime startDate,
       DateTime? endDate,
       bool enabled = true,
-      String? currencyCode}) async {
+      String? currencyCode,
+      List<int>? tagIds}) async {
     if (addGate != null) await addGate!.future;
     return super.addRecurringTransaction(
         ledgerId: ledgerId,
@@ -56,7 +57,8 @@ class _Repository extends LocalRepository {
         startDate: startDate,
         endDate: endDate,
         enabled: enabled,
-        currencyCode: currencyCode);
+        currencyCode: currencyCode,
+        tagIds: tagIds);
   }
 }
 
@@ -136,7 +138,7 @@ void main() {
             repositoryProvider.overrideWithValue(repo),
             currentLedgerCurrencyProvider.overrideWithValue('CNY'),
             currencyPickerRatesProvider
-                .overrideWith((ref, base) async => <String, double>{}),
+                .overrideWith((ref, base) => Stream.value(<String, double>{})),
           ],
           child: MaterialApp(
               navigatorKey: navigator,
@@ -218,6 +220,34 @@ void main() {
         l.recurringTransactionEveryNMonths(12));
     expect(recurringEditorIntervalLabel(l, RecurringFrequency.yearly, 12),
         l.recurringTransactionEveryNYears(12));
+  });
+
+  scenario('周期账单可以多选、回显并清空标签', (t) async {
+    await repo.createTag(name: 'QA membership', syncId: 'membership');
+    await repo.createTag(name: 'QA fixed costs', syncId: 'fixed');
+    final initial = await seed();
+    await open(t, initial);
+    await pick(t, BeeRecurringEditorField.tags);
+    await t.tap(find.text('QA membership'));
+    await t.tap(find.text('QA fixed costs'));
+    await t.tap(find.text(l.commonConfirm));
+    await t.pumpAndSettle();
+    expect(form(t).values[BeeRecurringEditorField.tags]!.value,
+        contains('QA membership'));
+    await save(t);
+    final saved = (await repo.getAllRecurringTransactions()).single;
+    expect(saved.tagSyncIds, unorderedEquals(['membership', 'fixed']));
+
+    await open(t, saved);
+    expect(form(t).values[BeeRecurringEditorField.tags]!.value,
+        contains('QA fixed costs'));
+    await pick(t, BeeRecurringEditorField.tags);
+    await t.tap(find.text(l.v4ClearSelection));
+    await t.tap(find.text(l.commonConfirm));
+    await t.pumpAndSettle();
+    await save(t);
+    expect(
+        (await repo.getAllRecurringTransactions()).single.tagSyncIds, isEmpty);
   });
 
   scenario('编辑加载完整字段；保存修改金额时保留原lastGeneratedDate执行游标', (t) async {
@@ -365,7 +395,7 @@ void main() {
     expect(after.toAccountId, 3);
   });
 
-  scenario('账户按有效币种过滤并排除hidden，保留原非tradable范围和取消清空', (t) async {
+  scenario('账户按有效币种过滤并排除hidden，关闭弹窗保留原账户，显式选择不选账户才清空', (t) async {
     final rule = await seed();
     await open(t, rule);
     await pick(t, BeeRecurringEditorField.account);
@@ -374,6 +404,10 @@ void main() {
     expect(find.text('QA hidden USD'), findsNothing);
     expect(find.text('QA CNY cash'), findsNothing);
     await t.tap(find.byType(CloseButton).last);
+    await t.pumpAndSettle();
+    expect(form(t).values[BeeRecurringEditorField.account]!.value, 'QA USD cash');
+    await pick(t, BeeRecurringEditorField.account);
+    await t.tap(find.text(l.accountNone).last);
     await t.pumpAndSettle();
     expect(
         form(t).values[BeeRecurringEditorField.account]!.value, l.accountNone);
@@ -672,7 +706,8 @@ void main() {
                             amountLabel: 'Amount',
                             noteLabel: 'Note',
                             clearLabel: 'Clear',
-                            schedulePreview: const BeeRecurringSchedulePreviewData(
+                            schedulePreview:
+                                const BeeRecurringSchedulePreviewData(
                               title: 'Upcoming schedule',
                               subtitle: 'Next 3',
                               items: [
@@ -681,7 +716,8 @@ void main() {
                                   dateText: '2026/11/30',
                                   weekdayText: 'Mon',
                                   badgeText: 'in 12d · Month-end',
-                                  badgeTone: BeeRecurringPreviewBadgeTone.warning,
+                                  badgeTone:
+                                      BeeRecurringPreviewBadgeTone.warning,
                                 ),
                               ],
                               footnote:

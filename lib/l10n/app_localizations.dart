@@ -6,6 +6,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
+import 'app_localizations_it.dart';
 import 'app_localizations_ko.dart';
 import 'app_localizations_ru.dart';
 import 'app_localizations_zh.dart';
@@ -94,11 +95,90 @@ abstract class AppLocalizations {
   /// A list of this localizations delegate's supported locales.
   static const List<Locale> supportedLocales = <Locale>[
     Locale('en'),
+    Locale('it'),
     Locale('ko'),
     Locale('ru'),
     Locale('zh'),
     Locale('zh', 'TW')
   ];
+
+  /// No description provided for @galleryBatchTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Multi-image billing'**
+  String get galleryBatchTitle;
+
+  /// No description provided for @gallerySelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected {total} images'**
+  String gallerySelected(int total);
+
+  /// No description provided for @galleryComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills saved'**
+  String get galleryComplete;
+
+  /// No description provided for @galleryResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Batch results'**
+  String get galleryResult;
+
+  /// No description provided for @galleryRetryOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry image {index}'**
+  String galleryRetryOne(int index);
+
+  /// No description provided for @galleryRetrying.
+  ///
+  /// In en, this message translates to:
+  /// **'Retrying recognition'**
+  String get galleryRetrying;
+
+  /// No description provided for @galleryRetryDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Image {index} · Saved bills will not be duplicated'**
+  String galleryRetryDetail(int index);
+
+  /// No description provided for @galleryProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Processed {done} of {total} images'**
+  String galleryProgress(int done, int total);
+
+  /// No description provided for @gallerySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded bills from {success} of {total} images. Saved {bills} bills.'**
+  String gallerySummary(int success, int total, int bills);
+
+  /// No description provided for @galleryImageIssue.
+  ///
+  /// In en, this message translates to:
+  /// **'Image {index}: {issue}'**
+  String galleryImageIssue(int index, String issue);
+
+  /// No description provided for @galleryRecognitionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognition failed.'**
+  String get galleryRecognitionFailed;
+
+  /// No description provided for @galleryAttachmentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill saved, but the attachment could not be saved.'**
+  String get galleryAttachmentFailed;
+
+  /// No description provided for @galleryRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry failed recognition'**
+  String get galleryRetry;
 
   /// No description provided for @agentQueryFlowCount.
   ///
@@ -541,19 +621,19 @@ abstract class AppLocalizations {
   /// No description provided for @aiConsentTitle.
   ///
   /// In en, this message translates to:
-  /// **'Before enabling AI features'**
+  /// **'Before using cloud AI'**
   String get aiConsentTitle;
 
   /// No description provided for @aiConsentBody.
   ///
   /// In en, this message translates to:
-  /// **'AI features need to send related data to the third-party AI provider you configure:\n\n• Who it goes to: by default Zhipu GLM (open.bigmodel.cn, operated by Zhipu); if you configure another third-party AI service, it goes to the provider you entered.\n• What is sent: the content you actively use for recognition/chat — receipt images, voice recordings, text you type, plus the category names, account names and relevant transaction records needed to complete recognition/analysis.\n• Purpose: only for bill recognition, bookkeeping and chats you initiate; BeeCount itself does not collect or store this data.\n\nThe data is processed by that third-party provider under its own privacy policy. Enabling means you consent to the data sharing above.'**
+  /// **'Cloud AI features need to send related data to the third-party AI provider you configure:\n\n• Who it goes to: by default Zhipu GLM (open.bigmodel.cn, operated by Zhipu); if you configure another third-party AI service, it goes to the provider you entered.\n• What is sent: the content you actively use for recognition/chat — receipt images, voice recordings, text you type, plus the category names, account names and relevant transaction records needed to complete recognition/analysis.\n• Purpose: only for bill recognition, bookkeeping and chats you initiate; BeeCount itself does not collect or store this data.\n\nThe data is processed by that third-party provider under its own privacy policy. By agreeing, you consent to the data sharing above.'**
   String get aiConsentBody;
 
   /// No description provided for @aiConsentAgree.
   ///
   /// In en, this message translates to:
-  /// **'Agree & enable'**
+  /// **'Agree'**
   String get aiConsentAgree;
 
   /// No description provided for @aboutPrivacyPolicy.
@@ -5941,8 +6021,80 @@ abstract class AppLocalizations {
   /// No description provided for @exportDescription.
   ///
   /// In en, this message translates to:
-  /// **'Supported export types:\n• Transactions (Income/Expense/Transfer)\n• Categories\n• Accounts\n\nClick the button below to select save location and export current ledger to CSV file.'**
+  /// **'Export transactions from the selected ledger to CSV.'**
   String get exportDescription;
+
+  /// No description provided for @exportDateRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Time range'**
+  String get exportDateRange;
+
+  /// No description provided for @exportAllDates.
+  ///
+  /// In en, this message translates to:
+  /// **'All time'**
+  String get exportAllDates;
+
+  /// No description provided for @exportThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get exportThisMonth;
+
+  /// No description provided for @exportLastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get exportLastMonth;
+
+  /// No description provided for @exportCustomDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get exportCustomDates;
+
+  /// No description provided for @exportCustomDateRangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom time range'**
+  String get exportCustomDateRangeTitle;
+
+  /// No description provided for @exportCountingTransactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Counting transactions…'**
+  String get exportCountingTransactions;
+
+  /// No description provided for @exportRetryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get exportRetryCount;
+
+  /// No description provided for @exportCountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t count the transactions.'**
+  String get exportCountFailed;
+
+  /// No description provided for @exportEmptyRange.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no transactions in this period. The CSV will contain the header row.'**
+  String get exportEmptyRange;
+
+  /// No description provided for @exportCountedButton.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Export 1 transaction} other{Export {count} transactions}}'**
+  String exportCountedButton(int count);
+
+  /// No description provided for @exportCountedShareButton.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Export & share 1 transaction} other{Export & share {count} transactions}}'**
+  String exportCountedShareButton(int count);
 
   /// No description provided for @exportButtonIOS.
   ///
@@ -8947,7 +9099,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiSettingsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Configure AI models and recognition strategy'**
+  /// **'Manage AI providers and capability bindings'**
   String get aiSettingsSubtitle;
 
   /// No description provided for @aiEnableTitle.
@@ -9841,7 +9993,7 @@ abstract class AppLocalizations {
   /// No description provided for @aboutBeeAssetsIntro.
   ///
   /// In en, this message translates to:
-  /// **'BeeCount focuses on daily cash flow; BeeAssets is its sibling product, focused on asset portfolio visualization: net worth trends across accounts, property / investment / crypto classification, returns, holding period, and allocation breakdown.'**
+  /// **'BeeCount focuses on daily cash flow; BeeAssets is its open-source sibling product, focused on asset portfolio visualization: net worth trends across accounts, property / investment / crypto classification, returns, holding period, and allocation breakdown. Free and open source, encrypted on your device, with no personal data uploaded.'**
   String get aboutBeeAssetsIntro;
 
   /// No description provided for @aboutBeeDNS.
@@ -9861,6 +10013,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Got domains across Cloudflare and Aliyun? BeeDNS unifies them in one place: batch edit records, A/AAAA toggles, resolution migration, subdomain bulk management — no more switching between provider consoles.'**
   String get aboutBeeDNSIntro;
+
+  /// No description provided for @aboutSunkept.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunkept'**
+  String get aboutSunkept;
+
+  /// No description provided for @aboutSunkeptSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Countdowns and anniversaries'**
+  String get aboutSunkeptSubtitle;
+
+  /// No description provided for @aboutSunkeptIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Add widgets to your Home Screen. On iPhone, you can also use Live Activities.'**
+  String get aboutSunkeptIntro;
+
+  /// No description provided for @aboutSunkeptAndroidBetaGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Tap Send Email, add your Google Play email address, and send.\n2. Once approved, open the test page with that account and select Become a tester.\n3. Install Sunkept from Google Play.'**
+  String get aboutSunkeptAndroidBetaGuide;
+
+  /// No description provided for @aboutSunkeptJoinAndroidBeta.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Google Play test page'**
+  String get aboutSunkeptJoinAndroidBeta;
 
   /// No description provided for @productPromoAndroidTitle.
   ///
@@ -11080,12 +11262,6 @@ abstract class AppLocalizations {
   /// **'The transaction details are incomplete. Please include an amount and purpose, then try again.'**
   String get agentRecordIncomplete;
 
-  /// No description provided for @agentRecordChooseSubcategory.
-  ///
-  /// In en, this message translates to:
-  /// **'No entries were saved. Please add one of these {parent} categories to your original request and send it again: {choices}.'**
-  String agentRecordChooseSubcategory(String parent, String choices);
-
   /// No description provided for @agentRecordCreated.
   ///
   /// In en, this message translates to:
@@ -11707,7 +11883,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiAdvancedSettingsDesc.
   ///
   /// In en, this message translates to:
-  /// **'Model selection, strategy, local model, prompt'**
+  /// **'Customize the bill recognition prompt'**
   String get aiAdvancedSettingsDesc;
 
   /// No description provided for @aiPromptEditEntry.
@@ -12411,6 +12587,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remaining'**
   String get budgetRemaining;
+
+  /// No description provided for @budgetReserveToggle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserve recurring expenses for this period'**
+  String get budgetReserveToggle;
+
+  /// No description provided for @budgetReserved.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved for recurring expenses'**
+  String get budgetReserved;
+
+  /// No description provided for @budgetDisposable.
+  ///
+  /// In en, this message translates to:
+  /// **'Available to spend'**
+  String get budgetDisposable;
+
+  /// No description provided for @budgetReserveUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring expenses cannot be estimated right now'**
+  String get budgetReserveUnavailable;
+
+  /// No description provided for @budgetReserveDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get budgetReserveDetails;
+
+  /// No description provided for @budgetReserveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reserved expenses'**
+  String get budgetReserveTitle;
+
+  /// No description provided for @budgetReservePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Not yet posted'**
+  String get budgetReservePending;
+
+  /// No description provided for @budgetReserveCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} scheduled · Total'**
+  String budgetReserveCount(int count);
+
+  /// No description provided for @budgetReserveTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get budgetReserveTotal;
+
+  /// No description provided for @budgetReserveEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No pending recurring expenses this period'**
+  String get budgetReserveEmpty;
+
+  /// No description provided for @budgetReserveNoItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the reserved total is available from this server.'**
+  String get budgetReserveNoItems;
+
+  /// No description provided for @budgetReserveDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days left, including today'**
+  String budgetReserveDays(int days);
 
   /// No description provided for @budgetDaysRemaining.
   ///
@@ -16810,11 +17058,47 @@ abstract class AppLocalizations {
   /// **'Applies to income and expense entry on this device'**
   String get v4RecordingCategoryColumnsScope;
 
+  /// No description provided for @v4RecordingCategorySort.
+  ///
+  /// In en, this message translates to:
+  /// **'Category order'**
+  String get v4RecordingCategorySort;
+
+  /// No description provided for @v4RecordingCategorySortCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get v4RecordingCategorySortCustom;
+
+  /// No description provided for @v4RecordingCategorySortCount.
+  ///
+  /// In en, this message translates to:
+  /// **'By count'**
+  String get v4RecordingCategorySortCount;
+
+  /// No description provided for @v4RecordingCategorySortRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get v4RecordingCategorySortRecent;
+
+  /// No description provided for @v4RecordingCategorySortHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent uses transaction dates in the current ledger'**
+  String get v4RecordingCategorySortHint;
+
   /// No description provided for @v4RecordingCalculationHint.
   ///
   /// In en, this message translates to:
   /// **'Calculate with + − × ÷'**
   String get v4RecordingCalculationHint;
+
+  /// No description provided for @v4RecordingActualAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded amount: {amount}'**
+  String v4RecordingActualAmount(String amount);
 
   /// No description provided for @v4RecordingSaveNext.
   ///
@@ -17239,7 +17523,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcomeAttachmentRestoreDescription.
   ///
   /// In en, this message translates to:
-  /// **'Restore receipts and their transaction links, or import them later.'**
+  /// **'Restore the attachment files. Import your ledger CSV or sync from the cloud to link them to their transactions.'**
   String get welcomeAttachmentRestoreDescription;
 
   /// No description provided for @welcomeAttachmentBackupDescription.
@@ -19287,6 +19571,2850 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add your first account'**
   String get accountsEmptyAction;
+
+  /// No description provided for @headerSkinGroupCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Community Collection'**
+  String get headerSkinGroupCommunity;
+
+  /// No description provided for @headerSkinCommunityWoodblockLamp.
+  ///
+  /// In en, this message translates to:
+  /// **'Celadon Lamp'**
+  String get headerSkinCommunityWoodblockLamp;
+
+  /// No description provided for @headerSkinCommunityHoneyJar.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunlit Honey'**
+  String get headerSkinCommunityHoneyJar;
+
+  /// No description provided for @headerSkinCommunityStarlitHive.
+  ///
+  /// In en, this message translates to:
+  /// **'Starlit Pavilion'**
+  String get headerSkinCommunityStarlitHive;
+
+  /// No description provided for @githubCommunityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub Community'**
+  String get githubCommunityTitle;
+
+  /// No description provided for @githubRateLimitUpdateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anonymous GitHub API requests hit the 60/hr rate limit. Add a read-only GitHub token to raise it to 5,000/hr.'**
+  String get githubRateLimitUpdateHint;
+
+  /// No description provided for @githubConfigureTokenAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Token'**
+  String get githubConfigureTokenAction;
+
+  /// No description provided for @githubAboutEntrySubtitleWithUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a read-only token to lift update rate limits and unlock honors'**
+  String get githubAboutEntrySubtitleWithUpdate;
+
+  /// No description provided for @githubAboutEntrySubtitleCommunityOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Link a read-only token to view ecosystem contributions & honors'**
+  String get githubAboutEntrySubtitleCommunityOnly;
+
+  /// No description provided for @githubAboutEntryExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Token expired — tap to update'**
+  String get githubAboutEntryExpired;
+
+  /// No description provided for @githubUpdateBoostedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub Token active (5,000 req/hr)'**
+  String get githubUpdateBoostedSubtitle;
+
+  /// No description provided for @githubTokenSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal Access Token (PAT)'**
+  String get githubTokenSetupTitle;
+
+  /// No description provided for @githubTokenExpiredTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Token Expired'**
+  String get githubTokenExpiredTitle;
+
+  /// No description provided for @githubTokenExpiredTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs update'**
+  String get githubTokenExpiredTag;
+
+  /// No description provided for @githubQuotaAnonTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Anon 60/h'**
+  String get githubQuotaAnonTag;
+
+  /// No description provided for @githubTokenSetupDescWithUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a zero-scope (public read-only) GitHub token to avoid 403 update rate limits and verify your contributions & donations across all BeeCount repos.'**
+  String get githubTokenSetupDescWithUpdate;
+
+  /// No description provided for @githubTokenSetupDescCommunityOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a zero-scope (public read-only) GitHub token to verify your contributions across BeeCount repositories and unlock community honors.'**
+  String get githubTokenSetupDescCommunityOnly;
+
+  /// No description provided for @githubTokenExpiredDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The saved token {token} has expired or been revoked. Replace or clear it below.'**
+  String githubTokenExpiredDesc(String token);
+
+  /// No description provided for @githubTokenInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub Personal Access Token'**
+  String get githubTokenInputLabel;
+
+  /// No description provided for @githubTokenVerifyAndSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify & Save'**
+  String get githubTokenVerifyAndSave;
+
+  /// No description provided for @githubTokenVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying...'**
+  String get githubTokenVerifying;
+
+  /// No description provided for @githubTokenVerifySuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub account verified'**
+  String get githubTokenVerifySuccess;
+
+  /// No description provided for @githubTokenCreateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get githubTokenCreateAction;
+
+  /// No description provided for @githubTokenSecurityNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored locally on this device only. No write scopes required. Never synced to cloud, exported, or logged.'**
+  String get githubTokenSecurityNote;
+
+  /// No description provided for @githubTokenInvalidError.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid or expired token (HTTP 401/403). Please check and try again.'**
+  String get githubTokenInvalidError;
+
+  /// No description provided for @githubRateLimitedError.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub API rate limit reached. Please try again later.'**
+  String get githubRateLimitedError;
+
+  /// No description provided for @githubNetworkError.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to reach GitHub. Please check your network and try again.'**
+  String get githubNetworkError;
+
+  /// No description provided for @githubRefreshAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get githubRefreshAction;
+
+  /// No description provided for @githubRefreshSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Community stats & quota refreshed'**
+  String get githubRefreshSuccess;
+
+  /// No description provided for @githubBenefitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What You Unlock'**
+  String get githubBenefitsTitle;
+
+  /// No description provided for @githubBenefitQuotaTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update check API quota'**
+  String get githubBenefitQuotaTitle;
+
+  /// No description provided for @githubBenefitReposTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ecosystem contributions'**
+  String get githubBenefitReposTitle;
+
+  /// No description provided for @githubBenefitReposValue.
+  ///
+  /// In en, this message translates to:
+  /// **'6 linked repos'**
+  String get githubBenefitReposValue;
+
+  /// No description provided for @githubBenefitDonationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Donation recognition'**
+  String get githubBenefitDonationTitle;
+
+  /// No description provided for @githubBenefitDonationValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Matched via supporters list'**
+  String get githubBenefitDonationValue;
+
+  /// No description provided for @githubBenefitRewardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Community honors & skins'**
+  String get githubBenefitRewardsTitle;
+
+  /// No description provided for @githubBenefitRewardsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Halo · Skins · Poster seal'**
+  String get githubBenefitRewardsValue;
+
+  /// No description provided for @githubStarredMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Starred BeeCount'**
+  String get githubStarredMain;
+
+  /// No description provided for @githubNotStarredMain.
+  ///
+  /// In en, this message translates to:
+  /// **'Not starred yet'**
+  String get githubNotStarredMain;
+
+  /// No description provided for @githubApiQuotaLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'API Rate Limit (resets hourly)'**
+  String get githubApiQuotaLabel;
+
+  /// No description provided for @githubContributionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ecosystem Contributions'**
+  String get githubContributionsTitle;
+
+  /// No description provided for @githubReposCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'{active} / {total} repos'**
+  String githubReposCoverage(int active, int total);
+
+  /// No description provided for @githubStatCommits.
+  ///
+  /// In en, this message translates to:
+  /// **'Commits'**
+  String get githubStatCommits;
+
+  /// No description provided for @githubStatMergedPrs.
+  ///
+  /// In en, this message translates to:
+  /// **'Merged PRs'**
+  String get githubStatMergedPrs;
+
+  /// No description provided for @githubStatIssues.
+  ///
+  /// In en, this message translates to:
+  /// **'Issues'**
+  String get githubStatIssues;
+
+  /// No description provided for @githubContributionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No commits, PRs, or issues found yet across BeeCount repositories.'**
+  String get githubContributionsEmpty;
+
+  /// No description provided for @githubDonationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Project Support'**
+  String get githubDonationTitle;
+
+  /// No description provided for @githubDonationVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get githubDonationVerified;
+
+  /// No description provided for @githubDonationThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for supporting BeeCount — every contribution helps the project grow steadily.'**
+  String get githubDonationThanks;
+
+  /// No description provided for @githubMaintainerHonorNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Project maintainer privilege: full Hive Co-Creator honors and all community skins unlocked.'**
+  String get githubMaintainerHonorNote;
+
+  /// No description provided for @githubDonationNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'@{login} was not found in the supporters list yet.'**
+  String githubDonationNotFound(String login);
+
+  /// No description provided for @githubDonationRegisterAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Donated? Register on GitHub'**
+  String get githubDonationRegisterAction;
+
+  /// No description provided for @githubRewardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Community Rewards'**
+  String get githubRewardsTitle;
+
+  /// No description provided for @githubRewardsOpenSkins.
+  ///
+  /// In en, this message translates to:
+  /// **'View skins ({count})'**
+  String githubRewardsOpenSkins(int count);
+
+  /// No description provided for @githubRewardHaloTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile Avatar Halo & Badge'**
+  String get githubRewardHaloTitle;
+
+  /// No description provided for @githubRewardHaloDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Display your honor ring and pill badge on the Mine screen'**
+  String get githubRewardHaloDesc;
+
+  /// No description provided for @githubRewardGreetingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Community Greeting Subtitle'**
+  String get githubRewardGreetingTitle;
+
+  /// No description provided for @githubRewardGreetingDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the default Mine slogan with a personal thank-you line'**
+  String get githubRewardGreetingDesc;
+
+  /// No description provided for @githubRewardPosterChopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Poster Ink Seal'**
+  String get githubRewardPosterChopTitle;
+
+  /// No description provided for @githubRewardPosterChopDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Stamp your minimalist woodblock seal onto exported share cards & annual reports'**
+  String get githubRewardPosterChopDesc;
+
+  /// No description provided for @githubRewardPosterChopPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview on exported posters'**
+  String get githubRewardPosterChopPreview;
+
+  /// No description provided for @githubCurrentTokenLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved Token (Local Only)'**
+  String get githubCurrentTokenLabel;
+
+  /// No description provided for @githubUnbindAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get githubUnbindAction;
+
+  /// No description provided for @githubUnbindTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink GitHub Token'**
+  String get githubUnbindTitle;
+
+  /// No description provided for @githubUnbindMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'This removes the locally saved token and resets any active community skins or honor decorations.'**
+  String get githubUnbindMessage;
+
+  /// No description provided for @githubUnbindConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlink'**
+  String get githubUnbindConfirm;
+
+  /// No description provided for @githubUnboundToast.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub token cleared'**
+  String get githubUnboundToast;
+
+  /// No description provided for @githubSkinLockedHintIOS.
+  ///
+  /// In en, this message translates to:
+  /// **'Community Honor Exclusive'**
+  String get githubSkinLockedHintIOS;
+
+  /// No description provided for @githubSkinUnlockAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock in Community'**
+  String get githubSkinUnlockAction;
+
+  /// No description provided for @githubTierCoCreator.
+  ///
+  /// In en, this message translates to:
+  /// **'Hive Co-Creator'**
+  String get githubTierCoCreator;
+
+  /// No description provided for @githubTierCoreContributor.
+  ///
+  /// In en, this message translates to:
+  /// **'Core Bee'**
+  String get githubTierCoreContributor;
+
+  /// No description provided for @githubTierBuilder.
+  ///
+  /// In en, this message translates to:
+  /// **'Hive Builder'**
+  String get githubTierBuilder;
+
+  /// No description provided for @githubTierHiveGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Hive Guardian'**
+  String get githubTierHiveGuardian;
+
+  /// No description provided for @githubTierGoldPatron.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold Patron'**
+  String get githubTierGoldPatron;
+
+  /// No description provided for @githubTierSupporter.
+  ///
+  /// In en, this message translates to:
+  /// **'Supporter'**
+  String get githubTierSupporter;
+
+  /// No description provided for @githubTierStargazer.
+  ///
+  /// In en, this message translates to:
+  /// **'Stargazer'**
+  String get githubTierStargazer;
+
+  /// No description provided for @githubGreetingMaintainer.
+  ///
+  /// In en, this message translates to:
+  /// **'Creator of BeeCount · @{login}'**
+  String githubGreetingMaintainer(String login);
+
+  /// No description provided for @githubGreetingCoCreator.
+  ///
+  /// In en, this message translates to:
+  /// **'Co-creating BeeCount · {commits} commits · ¥{amount} supported'**
+  String githubGreetingCoCreator(int commits, String amount);
+
+  /// No description provided for @githubGreetingContributor.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for contributing · {commits} commits · {prs} PRs'**
+  String githubGreetingContributor(int commits, int prs);
+
+  /// No description provided for @githubGreetingSupporter.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you for your warm support · {tier}'**
+  String githubGreetingSupporter(String tier);
+
+  /// No description provided for @githubGreetingStargazer.
+  ///
+  /// In en, this message translates to:
+  /// **'Thanks for starring BeeCount'**
+  String get githubGreetingStargazer;
+
+  /// No description provided for @mineProfileBindGitHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Link GitHub'**
+  String get mineProfileBindGitHub;
+
+  /// No description provided for @mineProfileBindGitHubSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock open-source badges, halos & skins'**
+  String get mineProfileBindGitHubSubtitle;
+
+  /// No description provided for @githubHonorTiersAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Honor Tiers'**
+  String get githubHonorTiersAction;
+
+  /// No description provided for @githubHonorTiersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Community Honor Tiers'**
+  String get githubHonorTiersTitle;
+
+  /// No description provided for @githubHonorTiersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earned through code contributions and project support; unlocks matching halos, badges, poster chops, and skins.'**
+  String get githubHonorTiersSubtitle;
+
+  /// No description provided for @githubHonorTierCurrentHighest.
+  ///
+  /// In en, this message translates to:
+  /// **'Current · Highest Tier'**
+  String get githubHonorTierCurrentHighest;
+
+  /// No description provided for @githubHonorTierCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'Current Tier'**
+  String get githubHonorTierCurrent;
+
+  /// No description provided for @githubHonorTierUnlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlocked'**
+  String get githubHonorTierUnlocked;
+
+  /// No description provided for @githubHonorRuleStargazer.
+  ///
+  /// In en, this message translates to:
+  /// **'Star the main repo TNT-Likely/BeeCount'**
+  String get githubHonorRuleStargazer;
+
+  /// No description provided for @githubHonorRuleBuilder.
+  ///
+  /// In en, this message translates to:
+  /// **'≥1 commit or ≥1 merged PR across the 6 ecosystem repos (Issues excluded)'**
+  String get githubHonorRuleBuilder;
+
+  /// No description provided for @githubHonorRuleCoreContributor.
+  ///
+  /// In en, this message translates to:
+  /// **'≥5 merged PRs, ≥20 commits, or code across ≥2 repos'**
+  String get githubHonorRuleCoreContributor;
+
+  /// No description provided for @githubHonorRuleSupporter.
+  ///
+  /// In en, this message translates to:
+  /// **'Total support > ¥0 (matched in supporters registry)'**
+  String get githubHonorRuleSupporter;
+
+  /// No description provided for @githubHonorRuleGoldPatron.
+  ///
+  /// In en, this message translates to:
+  /// **'Total support ≥ ¥50'**
+  String get githubHonorRuleGoldPatron;
+
+  /// No description provided for @githubHonorRuleHiveGuardian.
+  ///
+  /// In en, this message translates to:
+  /// **'Total support ≥ ¥150'**
+  String get githubHonorRuleHiveGuardian;
+
+  /// No description provided for @githubHonorRuleCoCreator.
+  ///
+  /// In en, this message translates to:
+  /// **'Both code contribution & support, or project maintainer (highest tier)'**
+  String get githubHonorRuleCoCreator;
+
+  /// No description provided for @githubHonorRewardStargazer.
+  ///
+  /// In en, this message translates to:
+  /// **'Dotted star ring · Stargazer badge'**
+  String get githubHonorRewardStargazer;
+
+  /// No description provided for @githubHonorRewardCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Celadon/Indigo halo · Woodblock Lamp skin · Contributor chop'**
+  String get githubHonorRewardCode;
+
+  /// No description provided for @githubHonorRewardDonation.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber gold halo · Honey Jar skin · Supporter chop'**
+  String get githubHonorRewardDonation;
+
+  /// No description provided for @githubHonorRewardCoCreator.
+  ///
+  /// In en, this message translates to:
+  /// **'Double crown halo · All 3 collector skins · Vermilion Co-Creator chop'**
+  String get githubHonorRewardCoCreator;
+
+  /// No description provided for @v4InsightsCustomRangeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom range'**
+  String get v4InsightsCustomRangeTitle;
+
+  /// No description provided for @v4InsightsCustomPresets.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick presets'**
+  String get v4InsightsCustomPresets;
+
+  /// No description provided for @v4InsightsCustomDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Start & end date'**
+  String get v4InsightsCustomDates;
+
+  /// No description provided for @v4InsightsCustomStartDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date'**
+  String get v4InsightsCustomStartDate;
+
+  /// No description provided for @v4InsightsCustomEndDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date'**
+  String get v4InsightsCustomEndDate;
+
+  /// No description provided for @v4InsightsCustomApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get v4InsightsCustomApply;
+
+  /// No description provided for @v4InsightsPresetLast7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7d'**
+  String get v4InsightsPresetLast7Days;
+
+  /// No description provided for @v4InsightsPresetLast30Days.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 30d'**
+  String get v4InsightsPresetLast30Days;
+
+  /// No description provided for @v4InsightsPresetThisQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'This quarter'**
+  String get v4InsightsPresetThisQuarter;
+
+  /// No description provided for @v4InsightsPresetLastQuarter.
+  ///
+  /// In en, this message translates to:
+  /// **'Last quarter'**
+  String get v4InsightsPresetLastQuarter;
+
+  /// No description provided for @v4InsightsPresetLast6Months.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 6m'**
+  String get v4InsightsPresetLast6Months;
+
+  /// No description provided for @v4InsightsPresetLastYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 1y'**
+  String get v4InsightsPresetLastYear;
+
+  /// No description provided for @v4InsightsCustomSpanDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days'**
+  String v4InsightsCustomSpanDays(int count);
+
+  /// No description provided for @v4InsightsCustomHintDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days · Daily trend'**
+  String v4InsightsCustomHintDay(int count);
+
+  /// No description provided for @v4InsightsCustomHintMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days · Monthly trend'**
+  String v4InsightsCustomHintMonth(int count);
+
+  /// No description provided for @v4InsightsCustomHintYear.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} days · Yearly trend'**
+  String v4InsightsCustomHintYear(int count);
+
+  /// No description provided for @v4InsightsCustomInvalidOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Start date cannot be after end date'**
+  String get v4InsightsCustomInvalidOrder;
+
+  /// No description provided for @v4InsightsCustomFutureDate.
+  ///
+  /// In en, this message translates to:
+  /// **'End date cannot be after today'**
+  String get v4InsightsCustomFutureDate;
+
+  /// No description provided for @v4InsightsBucketDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get v4InsightsBucketDay;
+
+  /// No description provided for @v4InsightsBucketMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get v4InsightsBucketMonth;
+
+  /// No description provided for @v4InsightsBucketYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get v4InsightsBucketYear;
+
+  /// No description provided for @v4InsightsAverageCustomDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses elapsed days in the custom range up to today, including days without entries. Future dates are excluded.'**
+  String get v4InsightsAverageCustomDays;
+
+  /// No description provided for @v4InsightsCustomPosterSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom range summary'**
+  String get v4InsightsCustomPosterSubtitle;
+
+  /// No description provided for @pollEntryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Product Polls'**
+  String get pollEntryTitle;
+
+  /// No description provided for @pollEntryPendingMulti.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} active surveys · Share your thoughts'**
+  String pollEntryPendingMulti(int count);
+
+  /// No description provided for @pollEntryAllCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'All surveys completed · View anytime'**
+  String get pollEntryAllCompleted;
+
+  /// No description provided for @pollBadgeOngoing.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get pollBadgeOngoing;
+
+  /// No description provided for @pollBadgePendingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to vote'**
+  String pollBadgePendingCount(int count);
+
+  /// No description provided for @pollBadgePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get pollBadgePending;
+
+  /// No description provided for @pollBadgeVoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Voted'**
+  String get pollBadgeVoted;
+
+  /// No description provided for @pollBannerAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Vote'**
+  String get pollBannerAction;
+
+  /// No description provided for @pollBannerMetaMulti.
+  ///
+  /// In en, this message translates to:
+  /// **'Official poll · {count} active'**
+  String pollBannerMetaMulti(int count);
+
+  /// No description provided for @pollBannerMetaLongTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Official poll · Always open'**
+  String get pollBannerMetaLongTerm;
+
+  /// No description provided for @pollBannerMetaDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Official poll · Closes {date}'**
+  String pollBannerMetaDeadline(String date);
+
+  /// No description provided for @pollSheetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Active polls ({count})'**
+  String pollSheetTitle(int count);
+
+  /// No description provided for @pollMetaLongTerm.
+  ///
+  /// In en, this message translates to:
+  /// **'Always open'**
+  String get pollMetaLongTerm;
+
+  /// No description provided for @pollMetaDeadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Closes {date}'**
+  String pollMetaDeadline(String date);
+
+  /// No description provided for @pollLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to load the poll. Check your network or open it in your browser.'**
+  String get pollLoadFailed;
+
+  /// No description provided for @creditStatementDueTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement due'**
+  String get creditStatementDueTitle;
+
+  /// No description provided for @creditStatementBilledRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{range} · Billed'**
+  String creditStatementBilledRange(String range);
+
+  /// No description provided for @creditStatementDatesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill {billingDate} · Due {dueDate}'**
+  String creditStatementDatesShort(String billingDate, String dueDate);
+
+  /// No description provided for @creditStatementBillDateOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill {billingDate}'**
+  String creditStatementBillDateOnly(String billingDate);
+
+  /// No description provided for @creditStatementDatesMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement day {billingDay} · Due day {dueDay}'**
+  String creditStatementDatesMonthly(int billingDay, int dueDay);
+
+  /// No description provided for @creditStatementBillingDayOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement day {billingDay}'**
+  String creditStatementBillingDayOnly(int billingDay);
+
+  /// No description provided for @creditStatementDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d left'**
+  String creditStatementDaysLeft(int days);
+
+  /// No description provided for @creditStatementDueTodayShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get creditStatementDueTodayShort;
+
+  /// No description provided for @creditStatementPaidOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid off'**
+  String get creditStatementPaidOff;
+
+  /// No description provided for @creditStatementDetailsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get creditStatementDetailsShort;
+
+  /// No description provided for @creditStatementUnbilledHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Unbilled spending {amount} (next cycle)'**
+  String creditStatementUnbilledHint(String amount);
+
+  /// No description provided for @creditStatementNoUnbilledHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No new unbilled spending since statement date'**
+  String get creditStatementNoUnbilledHint;
+
+  /// No description provided for @creditStatementRuleButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule'**
+  String get creditStatementRuleButton;
+
+  /// No description provided for @creditStatementExpandBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Show statement breakdown'**
+  String get creditStatementExpandBreakdown;
+
+  /// No description provided for @creditStatementCollapseBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide statement breakdown'**
+  String get creditStatementCollapseBreakdown;
+
+  /// No description provided for @creditStatementCarryover.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous carryover'**
+  String get creditStatementCarryover;
+
+  /// No description provided for @creditStatementOpeningOverpayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening credit'**
+  String get creditStatementOpeningOverpayment;
+
+  /// No description provided for @creditStatementCycleExpense.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle spending'**
+  String get creditStatementCycleExpense;
+
+  /// No description provided for @creditStatementCashOutSublabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes cash advance / transfer out'**
+  String get creditStatementCashOutSublabel;
+
+  /// No description provided for @creditStatementCashOutBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Noted'**
+  String get creditStatementCashOutBadge;
+
+  /// No description provided for @creditStatementCycleRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle refunds'**
+  String get creditStatementCycleRefund;
+
+  /// No description provided for @creditStatementCycleRepayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycle repayments'**
+  String get creditStatementCycleRepayment;
+
+  /// No description provided for @creditStatementTotalDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total statement due'**
+  String get creditStatementTotalDue;
+
+  /// No description provided for @creditStatementRuleSummaryPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule: '**
+  String get creditStatementRuleSummaryPrefix;
+
+  /// No description provided for @creditStatementRuleModify.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get creditStatementRuleModify;
+
+  /// No description provided for @creditStatementDisclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated from recorded transactions and statement day. Post-statement spending and repayments roll into the next cycle; refer to your bank statement.'**
+  String get creditStatementDisclaimer;
+
+  /// No description provided for @creditStatementLoadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load statement'**
+  String get creditStatementLoadFailed;
+
+  /// No description provided for @creditStatementLoadFailedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Total debt is unaffected. Retry to recalculate the local billing cycle.'**
+  String get creditStatementLoadFailedDetail;
+
+  /// No description provided for @creditBillingDayRuleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement-day transactions'**
+  String get creditBillingDayRuleTitle;
+
+  /// No description provided for @creditBillingDayRuleNextCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Next cycle (default)'**
+  String get creditBillingDayRuleNextCycle;
+
+  /// No description provided for @creditBillingDayRuleCurrentCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Current cycle'**
+  String get creditBillingDayRuleCurrentCycle;
+
+  /// No description provided for @creditBillingDayRuleNextCycleShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement day counts toward next cycle'**
+  String get creditBillingDayRuleNextCycleShort;
+
+  /// No description provided for @creditBillingDayRuleCurrentCycleShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Statement day counts toward current cycle'**
+  String get creditBillingDayRuleCurrentCycleShort;
+
+  /// No description provided for @creditBillingDayRuleNeedDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a statement day first to configure same-day attribution.'**
+  String get creditBillingDayRuleNeedDay;
+
+  /// No description provided for @creditBillingDayRuleNextCycleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions on day {day} are counted in the next billing cycle (standard for most banks).'**
+  String creditBillingDayRuleNextCycleDesc(int day);
+
+  /// No description provided for @creditBillingDayRuleCurrentCycleDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Transactions on day {day} are counted in the current billing cycle.'**
+  String creditBillingDayRuleCurrentCycleDesc(int day);
+
+  /// No description provided for @creditDetailLimitAndAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit & Account'**
+  String get creditDetailLimitAndAccount;
+
+  /// No description provided for @creditDetailAccountInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Info'**
+  String get creditDetailAccountInfo;
+
+  /// No description provided for @creditDetailUsedPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} used'**
+  String creditDetailUsedPercent(String percent);
+
+  /// No description provided for @creditDetailTotalDebtNetWorth.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Debt (in Net Worth)'**
+  String get creditDetailTotalDebtNetWorth;
+
+  /// No description provided for @creditDetailOverpaymentNetWorth.
+  ///
+  /// In en, this message translates to:
+  /// **'Overpayment (in Net Worth)'**
+  String get creditDetailOverpaymentNetWorth;
+
+  /// No description provided for @creditDetailUnbilledNextCycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Unbilled (Next Cycle)'**
+  String get creditDetailUnbilledNextCycle;
+
+  /// No description provided for @creditDetailUnbilledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Unbilled'**
+  String get creditDetailUnbilledLabel;
+
+  /// No description provided for @creditDetailUnbilledNone.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get creditDetailUnbilledNone;
+
+  /// No description provided for @creditDetailTotalDebtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Debt'**
+  String get creditDetailTotalDebtLabel;
+
+  /// No description provided for @creditDetailCardNoteLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get creditDetailCardNoteLabel;
+
+  /// No description provided for @creditDetailPaymentDueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment Due'**
+  String get creditDetailPaymentDueLabel;
+
+  /// No description provided for @creditDetailSetBillingDayPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a billing day to calculate statement due'**
+  String get creditDetailSetBillingDayPrompt;
+
+  /// No description provided for @creditDetailSetBillingDayAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up'**
+  String get creditDetailSetBillingDayAction;
+
+  /// No description provided for @creditDetailEstimateFootnote.
+  ///
+  /// In en, this message translates to:
+  /// **'Available credit and statement due are estimated from recorded transactions; refer to your bank statement.'**
+  String get creditDetailEstimateFootnote;
+
+  /// No description provided for @creditDetailStatementFootnote.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated from recorded transactions; refer to your bank statement.'**
+  String get creditDetailStatementFootnote;
+
+  /// No description provided for @creditDetailStatementFallbackError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load statement; showing total debt instead'**
+  String get creditDetailStatementFallbackError;
+
+  /// No description provided for @creditDetailDatesCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills day {billingDay} · Due day {dueDay}'**
+  String creditDetailDatesCompact(int billingDay, int dueDay);
+
+  /// No description provided for @creditDetailBillingDayCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills day {billingDay}'**
+  String creditDetailBillingDayCompact(int billingDay);
+
+  /// No description provided for @creditDetailRuleCurrentPill.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing day in current'**
+  String get creditDetailRuleCurrentPill;
+
+  /// No description provided for @creditDetailPaymentDayCountdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} · {countdown}'**
+  String creditDetailPaymentDayCountdown(int day, String countdown);
+
+  /// No description provided for @creditCardBillingDayRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a billing day'**
+  String get creditCardBillingDayRequired;
+
+  /// No description provided for @creditCardPaymentDueDayRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a payment due day'**
+  String get creditCardPaymentDueDayRequired;
+
+  /// No description provided for @creditCardDaysSoftHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add billing and payment due days to enable current statement and payment reminders'**
+  String get creditCardDaysSoftHint;
+
+  /// No description provided for @creditDetailBillingDayMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing day not set · Statement disabled'**
+  String get creditDetailBillingDayMissingTitle;
+
+  /// No description provided for @creditDetailBillingDayMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Only total debt is shown. Add billing and payment due days to calculate statement due and enable reminders.'**
+  String get creditDetailBillingDayMissingBody;
+
+  /// No description provided for @creditDetailPaymentDueMissingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment due day not set · Reminders disabled'**
+  String get creditDetailPaymentDueMissingTitle;
+
+  /// No description provided for @creditDetailPaymentDueMissingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a payment due day to show due countdown and enable payment reminders.'**
+  String get creditDetailPaymentDueMissingBody;
+
+  /// No description provided for @creditListBillingDayMissingTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Set billing day ›'**
+  String get creditListBillingDayMissingTag;
+
+  /// No description provided for @creditListPaymentDueMissingTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Set due day ›'**
+  String get creditListPaymentDueMissingTag;
+
+  /// No description provided for @categoryPickerUseParent.
+  ///
+  /// In en, this message translates to:
+  /// **'Use \"{name}\"'**
+  String categoryPickerUseParent(String name);
+
+  /// No description provided for @analyticsCategoryUnspecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Unspecified'**
+  String get analyticsCategoryUnspecified;
+
+  /// No description provided for @categoryDetailBackToFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get categoryDetailBackToFamily;
+
+  /// No description provided for @categoryDetailDirectOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct transactions only'**
+  String get categoryDetailDirectOnlyHint;
+
+  /// No description provided for @updateBannerAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateBannerAction;
+
+  /// No description provided for @updateAvailablePill.
+  ///
+  /// In en, this message translates to:
+  /// **'New {version}'**
+  String updateAvailablePill(String version);
+
+  /// No description provided for @agentRecordNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'This transaction was not saved. Please try again.'**
+  String get agentRecordNotSaved;
+
+  /// No description provided for @aiCloudConsentRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a cloud provider in AI Settings and consent to data sharing.'**
+  String get aiCloudConsentRequired;
+
+  /// No description provided for @aiOnDeviceProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device'**
+  String get aiOnDeviceProvider;
+
+  /// No description provided for @aiOnDeviceModelSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Text model · about {size}'**
+  String aiOnDeviceModelSize(String size);
+
+  /// No description provided for @aiOnDeviceBaseSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Base model · about {size}'**
+  String aiOnDeviceBaseSize(String size);
+
+  /// No description provided for @aiOnDeviceBaseRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing the base model pauses on-device text and image understanding. Download it again to resume.'**
+  String get aiOnDeviceBaseRemoveConfirm;
+
+  /// No description provided for @aiOnDeviceVisionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Vision extension'**
+  String get aiOnDeviceVisionTitle;
+
+  /// No description provided for @aiOnDeviceVisionSize.
+  ///
+  /// In en, this message translates to:
+  /// **'About {size} · requires the base model'**
+  String aiOnDeviceVisionSize(String size);
+
+  /// No description provided for @aiOnDeviceVisionNeedsBase.
+  ///
+  /// In en, this message translates to:
+  /// **'Download the base model first.'**
+  String get aiOnDeviceVisionNeedsBase;
+
+  /// No description provided for @aiOnDeviceVisionDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download vision extension'**
+  String get aiOnDeviceVisionDownload;
+
+  /// No description provided for @aiOnDeviceVisionTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test image understanding'**
+  String get aiOnDeviceVisionTest;
+
+  /// No description provided for @aiOnDeviceVisionTestPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Test passed. The on-device model recognized the sample image.'**
+  String get aiOnDeviceVisionTestPassed;
+
+  /// No description provided for @aiOnDeviceVisionRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove vision extension'**
+  String get aiOnDeviceVisionRemove;
+
+  /// No description provided for @aiOnDeviceVisionRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing the vision extension pauses on-device image understanding. Download it again to resume.'**
+  String get aiOnDeviceVisionRemoveConfirm;
+
+  /// No description provided for @aiOnDeviceVisionChooseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose On device under Image understanding to recognize bills offline.'**
+  String get aiOnDeviceVisionChooseHint;
+
+  /// No description provided for @aiOnDeviceVisionRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device image understanding is unavailable. Check the base model and vision extension in AI Settings, or choose another image provider.'**
+  String get aiOnDeviceVisionRecovery;
+
+  /// No description provided for @aiOnDeviceInvalidImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read this image. Choose another image and try again.'**
+  String get aiOnDeviceInvalidImage;
+
+  /// No description provided for @aiOnDeviceSpeechSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech model · about {size}'**
+  String aiOnDeviceSpeechSize(String size);
+
+  /// No description provided for @aiOnDeviceSpeechDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download speech model'**
+  String get aiOnDeviceSpeechDownload;
+
+  /// No description provided for @aiOnDeviceSpeechTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test speech to text'**
+  String get aiOnDeviceSpeechTest;
+
+  /// No description provided for @aiOnDeviceSpeechTestPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample transcript: {transcript}'**
+  String aiOnDeviceSpeechTestPassed(String transcript);
+
+  /// No description provided for @aiOnDeviceSpeechRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove speech model'**
+  String get aiOnDeviceSpeechRemove;
+
+  /// No description provided for @aiOnDeviceSpeechRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing the speech model pauses on-device transcription. Download it again to resume.'**
+  String get aiOnDeviceSpeechRemoveConfirm;
+
+  /// No description provided for @aiOnDeviceSpeechChooseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select On-device under Capability Binding → Speech to Text. Select On-device for Text Chat as well to record expenses entirely offline.'**
+  String get aiOnDeviceSpeechChooseHint;
+
+  /// No description provided for @aiOnDeviceSpeechRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device transcription is unavailable. Check the speech model in AI Settings or select another speech provider.'**
+  String get aiOnDeviceSpeechRecovery;
+
+  /// No description provided for @aiOnDeviceInvalidAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the recording. Please record a new clip.'**
+  String get aiOnDeviceInvalidAudio;
+
+  /// No description provided for @aiOnDevicePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Download required'**
+  String get aiOnDevicePending;
+
+  /// No description provided for @aiOnDeviceDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading model'**
+  String get aiOnDeviceDownloading;
+
+  /// No description provided for @aiOnDevicePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Download paused'**
+  String get aiOnDevicePaused;
+
+  /// No description provided for @aiOnDeviceVerifying.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying model file'**
+  String get aiOnDeviceVerifying;
+
+  /// No description provided for @aiOnDeviceReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get aiOnDeviceReady;
+
+  /// No description provided for @aiOnDeviceDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Download interrupted. Check your connection and try again.'**
+  String get aiOnDeviceDownloadFailed;
+
+  /// No description provided for @aiOnDeviceIntegrityFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Model verification failed. Download the model again.'**
+  String get aiOnDeviceIntegrityFailed;
+
+  /// No description provided for @aiOnDeviceStorageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t access the model. Check available storage and try again.'**
+  String get aiOnDeviceStorageFailed;
+
+  /// No description provided for @aiOnDeviceDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download model'**
+  String get aiOnDeviceDownload;
+
+  /// No description provided for @aiOnDeviceResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume download'**
+  String get aiOnDeviceResume;
+
+  /// No description provided for @aiOnDevicePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get aiOnDevicePause;
+
+  /// No description provided for @aiOnDeviceRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove model'**
+  String get aiOnDeviceRemove;
+
+  /// No description provided for @aiOnDeviceRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing the model frees storage. If you selected on-device, download it again to continue or choose another provider.'**
+  String get aiOnDeviceRemoveConfirm;
+
+  /// No description provided for @aiOnDeviceTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Test model'**
+  String get aiOnDeviceTest;
+
+  /// No description provided for @aiOnDeviceTestPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Test passed. The on-device model completed the sample tool call.'**
+  String get aiOnDeviceTestPassed;
+
+  /// No description provided for @aiOnDeviceDownloadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Once installed, the model can run text chat offline.'**
+  String get aiOnDeviceDownloadHint;
+
+  /// No description provided for @aiOnDeviceChooseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select On-device under Capability Binding → Text Chat to use this model in the AI assistant.'**
+  String get aiOnDeviceChooseHint;
+
+  /// No description provided for @aiOnDeviceUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device models are unavailable on this device or app build.'**
+  String get aiOnDeviceUnsupported;
+
+  /// No description provided for @aiOnDeviceRecovery.
+  ///
+  /// In en, this message translates to:
+  /// **'The on-device model is unavailable. Check the model in AI Settings or select another text provider.'**
+  String get aiOnDeviceRecovery;
+
+  /// No description provided for @aiOnDeviceContextTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This conversation is too long for the on-device model. Shorten your request or start a new chat.'**
+  String get aiOnDeviceContextTooLong;
+
+  /// No description provided for @aiOnDeviceTimedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'The on-device model timed out. Try again.'**
+  String get aiOnDeviceTimedOut;
+
+  /// No description provided for @aiOnDeviceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The on-device model couldn\'t complete the request. Try again.'**
+  String get aiOnDeviceFailed;
+
+  /// No description provided for @aiOnDeviceSourceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Download Source'**
+  String get aiOnDeviceSourceTitle;
+
+  /// No description provided for @aiOnDeviceSourceRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} · switches to the next site if one is unreachable'**
+  String aiOnDeviceSourceRow(String source);
+
+  /// No description provided for @aiOnDeviceSourceAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get aiOnDeviceSourceAutomatic;
+
+  /// No description provided for @aiOnDeviceSourceAutomaticHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses the site that worked last time'**
+  String get aiOnDeviceSourceAutomaticHint;
+
+  /// No description provided for @aiOnDeviceSourceModelScope.
+  ///
+  /// In en, this message translates to:
+  /// **'ModelScope'**
+  String get aiOnDeviceSourceModelScope;
+
+  /// No description provided for @aiOnDeviceSourceModelScopeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reachable from mainland China without a proxy'**
+  String get aiOnDeviceSourceModelScopeHint;
+
+  /// No description provided for @aiOnDeviceSourceHuggingFace.
+  ///
+  /// In en, this message translates to:
+  /// **'Hugging Face'**
+  String get aiOnDeviceSourceHuggingFace;
+
+  /// No description provided for @aiOnDeviceSourceHuggingFaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the model authors publish the files'**
+  String get aiOnDeviceSourceHuggingFaceHint;
+
+  /// No description provided for @aiOnDeviceConnectingSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting to {source}…'**
+  String aiOnDeviceConnectingSource(String source);
+
+  /// No description provided for @aiOnDeviceDownloadSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: {source}'**
+  String aiOnDeviceDownloadSource(String source);
+
+  /// No description provided for @smartBillingGroupAiAndTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'AI & Tasks'**
+  String get smartBillingGroupAiAndTasks;
+
+  /// No description provided for @smartBillingGroupExecution.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognition & Saving'**
+  String get smartBillingGroupExecution;
+
+  /// No description provided for @smartBillingGroupAutomation.
+  ///
+  /// In en, this message translates to:
+  /// **'System Automation'**
+  String get smartBillingGroupAutomation;
+
+  /// No description provided for @smartBillingGroupPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookkeeping Preferences'**
+  String get smartBillingGroupPreferences;
+
+  /// No description provided for @smartBillingGroupGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Usage Guide'**
+  String get smartBillingGroupGuide;
+
+  /// No description provided for @smartBillingGuideAccordionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to Trigger'**
+  String get smartBillingGuideAccordionTitle;
+
+  /// No description provided for @smartBillingGuideAccordionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press the bottom \"Add\" button for camera, gallery, or voice'**
+  String get smartBillingGuideAccordionSubtitle;
+
+  /// No description provided for @smartBillingBackgroundModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Run silently in background'**
+  String get smartBillingBackgroundModeTitle;
+
+  /// No description provided for @smartBillingBackgroundModeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Return immediately after picking media or speaking; get notified when done'**
+  String get smartBillingBackgroundModeDesc;
+
+  /// No description provided for @smartBillingReviewModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review before saving'**
+  String get smartBillingReviewModeTitle;
+
+  /// No description provided for @smartBillingReviewModeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-save is on by default; enable to hold AI results in the Task Center for review'**
+  String get smartBillingReviewModeDesc;
+
+  /// No description provided for @smartBillingModeSummaryDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Active: Foreground · Auto-save (default)\nWaits in a dialog and saves automatically; tap \"Background\" if it takes long.'**
+  String get smartBillingModeSummaryDefault;
+
+  /// No description provided for @smartBillingModeSummaryBgAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Active: Background · Auto-save\nReturns immediately and saves in the background with a notification; errors stay retryable in Task Center.'**
+  String get smartBillingModeSummaryBgAuto;
+
+  /// No description provided for @smartBillingModeSummaryFgReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Active: Foreground · Review before saving\nHolds recognized entries in the AI Task Center for review before writing to the ledger.'**
+  String get smartBillingModeSummaryFgReview;
+
+  /// No description provided for @smartBillingModeSummaryBgReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Active: Background · Review before saving\nNever blocks the UI; notifies you when ready to review receipts/transcripts and confirm in Task Center.'**
+  String get smartBillingModeSummaryBgReview;
+
+  /// No description provided for @smartBillingAiStatusEnabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Enabled'**
+  String get smartBillingAiStatusEnabled;
+
+  /// No description provided for @smartBillingAiStatusDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Disabled'**
+  String get smartBillingAiStatusDisabled;
+
+  /// No description provided for @smartBillingAutoStatusOn.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get smartBillingAutoStatusOn;
+
+  /// No description provided for @smartBillingAutoStatusOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get smartBillingAutoStatusOff;
+
+  /// No description provided for @aiTaskCenterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Task Center'**
+  String get aiTaskCenterTitle;
+
+  /// No description provided for @aiTaskCenterSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Background progress, pending confirmations, and 7-day history'**
+  String get aiTaskCenterSubtitle;
+
+  /// No description provided for @aiTaskBadgePending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} to review'**
+  String aiTaskBadgePending(int count);
+
+  /// No description provided for @aiTaskBadgeRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} running'**
+  String aiTaskBadgeRunning(int count);
+
+  /// No description provided for @aiTaskBadgeFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} failed'**
+  String aiTaskBadgeFailed(int count);
+
+  /// No description provided for @aiTaskBadgeHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'7-day history'**
+  String get aiTaskBadgeHistory;
+
+  /// No description provided for @aiTaskTabPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get aiTaskTabPending;
+
+  /// No description provided for @aiTaskTabRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get aiTaskTabRunning;
+
+  /// No description provided for @aiTaskTabAnomaly.
+  ///
+  /// In en, this message translates to:
+  /// **'Issues'**
+  String get aiTaskTabAnomaly;
+
+  /// No description provided for @aiTaskTabDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get aiTaskTabDone;
+
+  /// No description provided for @aiTaskHomeBannerPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} AI bill(s) to confirm'**
+  String aiTaskHomeBannerPendingTitle(int count);
+
+  /// No description provided for @aiTaskHomeBannerPendingDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to check receipt or transcript and save'**
+  String get aiTaskHomeBannerPendingDetail;
+
+  /// No description provided for @aiTaskHomeBannerPendingWithRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'{runningCount} more running in background'**
+  String aiTaskHomeBannerPendingWithRunning(int runningCount);
+
+  /// No description provided for @aiTaskHomeBannerRunningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'AI recognizing in background ({count})'**
+  String aiTaskHomeBannerRunningTitle(int count);
+
+  /// No description provided for @aiTaskHomeBannerRunningDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} · You can keep using the app'**
+  String aiTaskHomeBannerRunningDetail(String source);
+
+  /// No description provided for @aiTaskHomeBannerFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} AI task(s) need attention'**
+  String aiTaskHomeBannerFailedTitle(int count);
+
+  /// No description provided for @aiTaskHomeBannerFailedDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry or record manually with the original receipt'**
+  String get aiTaskHomeBannerFailedDetail;
+
+  /// No description provided for @aiTaskHomeBannerGoReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get aiTaskHomeBannerGoReview;
+
+  /// No description provided for @aiTaskHomeBannerView.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get aiTaskHomeBannerView;
+
+  /// No description provided for @aiTaskSourceImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get aiTaskSourceImage;
+
+  /// No description provided for @aiTaskSourceCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get aiTaskSourceCamera;
+
+  /// No description provided for @aiTaskSourceVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get aiTaskSourceVoice;
+
+  /// No description provided for @aiTaskSourceScreenshot.
+  ///
+  /// In en, this message translates to:
+  /// **'Screenshot'**
+  String get aiTaskSourceScreenshot;
+
+  /// No description provided for @aiTaskSourceShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared Image'**
+  String get aiTaskSourceShare;
+
+  /// No description provided for @aiTaskSourceShortcut.
+  ///
+  /// In en, this message translates to:
+  /// **'Shortcut'**
+  String get aiTaskSourceShortcut;
+
+  /// No description provided for @aiTaskStageQueued.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued ({ahead} ahead)'**
+  String aiTaskStageQueued(int ahead);
+
+  /// No description provided for @aiTaskStagePreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing input…'**
+  String get aiTaskStagePreparing;
+
+  /// No description provided for @aiTaskStageTranscribing.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribing audio…'**
+  String get aiTaskStageTranscribing;
+
+  /// No description provided for @aiTaskStageInferring.
+  ///
+  /// In en, this message translates to:
+  /// **'Extracting bill details…'**
+  String get aiTaskStageInferring;
+
+  /// No description provided for @aiTaskStageMatching.
+  ///
+  /// In en, this message translates to:
+  /// **'Matching category & account…'**
+  String get aiTaskStageMatching;
+
+  /// No description provided for @aiTaskRunningHintReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Results will wait in Review; you can leave this page'**
+  String get aiTaskRunningHintReview;
+
+  /// No description provided for @aiTaskRunningHintAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Will auto-save and notify you; you can leave this page'**
+  String get aiTaskRunningHintAuto;
+
+  /// No description provided for @aiTaskQueueSerialHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs serially to keep device memory safe'**
+  String get aiTaskQueueSerialHint;
+
+  /// No description provided for @aiTaskEvidenceImageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Original receipt saved locally'**
+  String get aiTaskEvidenceImageTitle;
+
+  /// No description provided for @aiTaskEvidenceImageSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to inspect · Attached automatically on save'**
+  String get aiTaskEvidenceImageSubtitle;
+
+  /// No description provided for @aiTaskEvidenceImageNoAttach.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to inspect original image'**
+  String get aiTaskEvidenceImageNoAttach;
+
+  /// No description provided for @aiTaskEvidenceVoiceSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice transcript · Verify before saving'**
+  String get aiTaskEvidenceVoiceSubtitle;
+
+  /// No description provided for @aiTaskEvidenceTextSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Original shortcut text'**
+  String get aiTaskEvidenceTextSubtitle;
+
+  /// No description provided for @aiTaskWarningFallbackCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Fallback category'**
+  String get aiTaskWarningFallbackCategory;
+
+  /// No description provided for @aiTaskWarningMissingAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'No account matched'**
+  String get aiTaskWarningMissingAccount;
+
+  /// No description provided for @aiTaskWarningMissingRate.
+  ///
+  /// In en, this message translates to:
+  /// **'No local FX rate (1:1)'**
+  String get aiTaskWarningMissingRate;
+
+  /// No description provided for @aiTaskWarningPossibleDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible duplicate'**
+  String get aiTaskWarningPossibleDuplicate;
+
+  /// No description provided for @aiTaskWarningLedgerMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Target ledger removed — please edit'**
+  String get aiTaskWarningLedgerMissing;
+
+  /// No description provided for @aiTaskActionConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get aiTaskActionConfirm;
+
+  /// No description provided for @aiTaskActionConfirmSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm ({count})'**
+  String aiTaskActionConfirmSelected(int count);
+
+  /// No description provided for @aiTaskActionConfirmAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm All'**
+  String get aiTaskActionConfirmAll;
+
+  /// No description provided for @aiTaskActionEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get aiTaskActionEdit;
+
+  /// No description provided for @aiTaskActionDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore'**
+  String get aiTaskActionDiscard;
+
+  /// No description provided for @aiTaskActionDiscardGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignore All'**
+  String get aiTaskActionDiscardGroup;
+
+  /// No description provided for @aiTaskActionCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get aiTaskActionCancel;
+
+  /// No description provided for @aiTaskActionRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get aiTaskActionRetry;
+
+  /// No description provided for @aiTaskActionManualBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Manually'**
+  String get aiTaskActionManualBook;
+
+  /// No description provided for @aiTaskActionDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get aiTaskActionDelete;
+
+  /// No description provided for @aiTaskActionClearDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear History'**
+  String get aiTaskActionClearDone;
+
+  /// No description provided for @aiTaskActionMoveToBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Run in Background'**
+  String get aiTaskActionMoveToBackground;
+
+  /// No description provided for @aiTaskActionViewOriginal.
+  ///
+  /// In en, this message translates to:
+  /// **'View Image'**
+  String get aiTaskActionViewOriginal;
+
+  /// No description provided for @aiTaskBatchSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected to confirm'**
+  String aiTaskBatchSummary(int count);
+
+  /// No description provided for @aiTaskBatchSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves to ledger and syncs immediately'**
+  String get aiTaskBatchSub;
+
+  /// No description provided for @aiTaskConfirmAllDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm all pending bills?'**
+  String get aiTaskConfirmAllDialogTitle;
+
+  /// No description provided for @aiTaskConfirmAllDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pending draft(s) will be written to your ledger and synced.'**
+  String aiTaskConfirmAllDialogBody(int count);
+
+  /// No description provided for @aiTaskStatusFailedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get aiTaskStatusFailedBadge;
+
+  /// No description provided for @aiTaskStatusNoBillBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'No bill detected'**
+  String get aiTaskStatusNoBillBadge;
+
+  /// No description provided for @aiTaskStatusConfirmedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get aiTaskStatusConfirmedBadge;
+
+  /// No description provided for @aiTaskStatusAutoBookedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-saved'**
+  String get aiTaskStatusAutoBookedBadge;
+
+  /// No description provided for @aiTaskStatusDiscardedBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignored'**
+  String get aiTaskStatusDiscardedBadge;
+
+  /// No description provided for @aiTaskStatusCancelledBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get aiTaskStatusCancelledBadge;
+
+  /// No description provided for @aiTaskNoBillReason.
+  ///
+  /// In en, this message translates to:
+  /// **'No valid payment bill was detected in this input'**
+  String get aiTaskNoBillReason;
+
+  /// No description provided for @aiTaskDoneRetentionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Kept locally for 7 days, then cleaned automatically'**
+  String get aiTaskDoneRetentionHint;
+
+  /// No description provided for @aiTaskEmptyPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to review'**
+  String get aiTaskEmptyPendingTitle;
+
+  /// No description provided for @aiTaskEmptyPendingDescReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognized AI drafts will appear here for quick confirmation or editing.'**
+  String get aiTaskEmptyPendingDescReview;
+
+  /// No description provided for @aiTaskEmptyPendingDescAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-save mode is active. Enable \"Review before saving\" in Smart Billing to hold results here.'**
+  String get aiTaskEmptyPendingDescAuto;
+
+  /// No description provided for @aiTaskEmptyRunningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No active recognition tasks'**
+  String get aiTaskEmptyRunningTitle;
+
+  /// No description provided for @aiTaskEmptyRunningDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable \"Run silently in background\" to queue image or voice recognition without blocking the UI.'**
+  String get aiTaskEmptyRunningDesc;
+
+  /// No description provided for @aiTaskEmptyAnomalyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No issues'**
+  String get aiTaskEmptyAnomalyTitle;
+
+  /// No description provided for @aiTaskEmptyAnomalyDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Timed-out, failed, or unrecognized items stay here so you can retry or record manually.'**
+  String get aiTaskEmptyAnomalyDesc;
+
+  /// No description provided for @aiTaskEmptyDoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No history in the last 7 days'**
+  String get aiTaskEmptyDoneTitle;
+
+  /// No description provided for @aiTaskEmptyDoneDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed, auto-saved, and ignored tasks are kept locally for 7 days.'**
+  String get aiTaskEmptyDoneDesc;
+
+  /// No description provided for @aiTaskToastQueuedReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued in background; results will wait for review'**
+  String get aiTaskToastQueuedReview;
+
+  /// No description provided for @aiTaskToastQueuedAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued in background; will auto-save and notify you'**
+  String get aiTaskToastQueuedAuto;
+
+  /// No description provided for @aiTaskToastConfirmedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {count} bill(s)'**
+  String aiTaskToastConfirmedCount(int count);
+
+  /// No description provided for @aiTaskToastConfirmedPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {confirmed}, skipped {skipped} needing attention'**
+  String aiTaskToastConfirmedPartial(int confirmed, int skipped);
+
+  /// No description provided for @aiTaskToastDiscarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignored and cleaned staged media'**
+  String get aiTaskToastDiscarded;
+
+  /// No description provided for @aiTaskToastRetried.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-queued for recognition'**
+  String get aiTaskToastRetried;
+
+  /// No description provided for @aiTaskToastRetryMediaMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Original media is no longer available'**
+  String get aiTaskToastRetryMediaMissing;
+
+  /// No description provided for @aiTaskToastCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Recognition task cancelled'**
+  String get aiTaskToastCancelled;
+
+  /// No description provided for @aiTaskToastDoneCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'History cleared'**
+  String get aiTaskToastDoneCleared;
+
+  /// No description provided for @aiTaskToastPendingReady.
+  ///
+  /// In en, this message translates to:
+  /// **'AI finished: {count} bill(s) ready to review'**
+  String aiTaskToastPendingReady(int count);
+
+  /// No description provided for @aiTaskToastAutoBooked.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-saved in background: {amount}'**
+  String aiTaskToastAutoBooked(String amount);
+
+  /// No description provided for @aiTaskToastFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Background recognition failed; retry in Task Center'**
+  String get aiTaskToastFailed;
+
+  /// No description provided for @aiTaskEditorBannerVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript: {text}'**
+  String aiTaskEditorBannerVoice(String text);
+
+  /// No description provided for @aiTaskEditorBannerImage.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} receipt attached automatically on save'**
+  String aiTaskEditorBannerImage(String source);
+
+  /// No description provided for @aiTaskEditorBannerText.
+  ///
+  /// In en, this message translates to:
+  /// **'Source text: {text}'**
+  String aiTaskEditorBannerText(String text);
+
+  /// No description provided for @aiTaskNotifyChannelName.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Recognition Tasks'**
+  String get aiTaskNotifyChannelName;
+
+  /// No description provided for @aiTaskNotifyChannelDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Background AI progress, pending reviews, and auto-book results'**
+  String get aiTaskNotifyChannelDesc;
+
+  /// No description provided for @aiTaskBgServiceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'BeeCount is recognizing bills'**
+  String get aiTaskBgServiceTitle;
+
+  /// No description provided for @aiTaskBgServiceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} task(s) remaining in background queue'**
+  String aiTaskBgServiceBody(int count);
+
+  /// No description provided for @aiTaskNotifyPendingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} AI bill(s) to confirm'**
+  String aiTaskNotifyPendingTitle(int count);
+
+  /// No description provided for @aiTaskNotifyPendingBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · {note}. Tap to review in Task Center'**
+  String aiTaskNotifyPendingBody(String amount, String note);
+
+  /// No description provided for @aiTaskNotifyTapToReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to review in AI Task Center'**
+  String get aiTaskNotifyTapToReview;
+
+  /// No description provided for @aiTaskNotifyIosPausedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Background recognition paused'**
+  String get aiTaskNotifyIosPausedTitle;
+
+  /// No description provided for @aiTaskNotifyIosPausedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open BeeCount to automatically resume remaining AI tasks'**
+  String get aiTaskNotifyIosPausedBody;
+
+  /// No description provided for @aiTaskErrorInterrupted.
+  ///
+  /// In en, this message translates to:
+  /// **'Interrupted while the app was closed. Tap Retry to run again.'**
+  String get aiTaskErrorInterrupted;
+
+  /// No description provided for @aiTaskErrorMediaMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Original image or audio file is missing'**
+  String get aiTaskErrorMediaMissing;
+
+  /// No description provided for @aiTaskAccountUnmatched.
+  ///
+  /// In en, this message translates to:
+  /// **'No account'**
+  String get aiTaskAccountUnmatched;
+
+  /// No description provided for @storageAiTaskCache.
+  ///
+  /// In en, this message translates to:
+  /// **'AI task cache'**
+  String get storageAiTaskCache;
+
+  /// No description provided for @storageClearAiTaskCacheMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Clears finished or expired AI task files ({size}). Active and pending tasks are kept safe.'**
+  String storageClearAiTaskCacheMessage(String size);
+
+  /// No description provided for @accountTypeDeposit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed Deposit'**
+  String get accountTypeDeposit;
+
+  /// No description provided for @loanOverpayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan Overpayment'**
+  String get loanOverpayment;
+
+  /// No description provided for @accountGroupDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily Funds'**
+  String get accountGroupDaily;
+
+  /// No description provided for @accountGroupLiability.
+  ///
+  /// In en, this message translates to:
+  /// **'Credit & Debt'**
+  String get accountGroupLiability;
+
+  /// No description provided for @accountGroupInvestment.
+  ///
+  /// In en, this message translates to:
+  /// **'Investments & Savings'**
+  String get accountGroupInvestment;
+
+  /// No description provided for @accountGroupFixedReceivable.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed & Receivable'**
+  String get accountGroupFixedReceivable;
+
+  /// No description provided for @accountExcludeFromTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude from total assets'**
+  String get accountExcludeFromTotal;
+
+  /// No description provided for @accountExcludeFromTotalDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded from net worth, total assets/liabilities, composition, and trends. Recording and transfers still work.'**
+  String get accountExcludeFromTotalDesc;
+
+  /// No description provided for @accountExcludedTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Excluded'**
+  String get accountExcludedTag;
+
+  /// No description provided for @accountExcludedSummaryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} account(s) excluded from net worth'**
+  String accountExcludedSummaryCount(int count);
+
+  /// No description provided for @accountGroupHasExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains excluded'**
+  String get accountGroupHasExcluded;
+
+  /// No description provided for @accountMoreAccountsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'More +{count}'**
+  String accountMoreAccountsCount(int count);
+
+  /// No description provided for @accountGroupCollapsedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapsed by default'**
+  String get accountGroupCollapsedHint;
+
+  /// No description provided for @accountReconcileUpdateMarketValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Value'**
+  String get accountReconcileUpdateMarketValue;
+
+  /// No description provided for @accountReconcileUpdateValuation.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Valuation'**
+  String get accountReconcileUpdateValuation;
+
+  /// No description provided for @accountReconcileUpdateDebt.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Debt'**
+  String get accountReconcileUpdateDebt;
+
+  /// No description provided for @accountReconcileAdjustBalance.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconcile'**
+  String get accountReconcileAdjustBalance;
+
+  /// No description provided for @accountReconcileActionRepay.
+  ///
+  /// In en, this message translates to:
+  /// **'Repay / Transfer'**
+  String get accountReconcileActionRepay;
+
+  /// No description provided for @accountReconcileActionCollect.
+  ///
+  /// In en, this message translates to:
+  /// **'Collect / Lend'**
+  String get accountReconcileActionCollect;
+
+  /// No description provided for @accountReconcileTargetLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'Ledger: {name}'**
+  String accountReconcileTargetLedger(String name);
+
+  /// No description provided for @accountReconcileSelectLedger.
+  ///
+  /// In en, this message translates to:
+  /// **'Record adjustment in ledger'**
+  String get accountReconcileSelectLedger;
+
+  /// No description provided for @accountReconcileCategoryChip.
+  ///
+  /// In en, this message translates to:
+  /// **'Category: {name}'**
+  String accountReconcileCategoryChip(String name);
+
+  /// No description provided for @accountReconcileExcludeStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude from income/expense'**
+  String get accountReconcileExcludeStats;
+
+  /// No description provided for @accountReconcileExcludeBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude from budget'**
+  String get accountReconcileExcludeBudget;
+
+  /// No description provided for @accountReconcileLoanInputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter remaining debt as a positive amount (stored internally as a liability).'**
+  String get accountReconcileLoanInputHint;
+
+  /// No description provided for @accountReconcileLoanOverpayNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This loan now has a positive balance ({amount}), counted as an asset without offsetting other liabilities.'**
+  String accountReconcileLoanOverpayNotice(String amount);
+
+  /// No description provided for @accountBalanceAdjustmentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance adjustment: {oldBalance} → {newBalance}'**
+  String accountBalanceAdjustmentNote(String oldBalance, String newBalance);
+
+  /// No description provided for @accountTypeSwitchAssetOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Asset types can be freely switched; cross-switching with liability types is disabled.'**
+  String get accountTypeSwitchAssetOnlyHint;
+
+  /// No description provided for @accountTypeSwitchLiabilityOnlyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Liability types cannot switch directly to asset types.'**
+  String get accountTypeSwitchLiabilityOnlyHint;
+
+  /// No description provided for @accountLegacyFlowBannerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Upgrade check: {count} historical transaction(s) detected ({delta})'**
+  String accountLegacyFlowBannerTitle(int count, String delta);
+
+  /// No description provided for @accountLegacyFlowBannerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud sync is active, so opening balance was not modified silently. Choose how to reconcile this former valuation account:'**
+  String get accountLegacyFlowBannerBody;
+
+  /// No description provided for @accountLegacyFlowKeepOld.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {amount}'**
+  String accountLegacyFlowKeepOld(String amount);
+
+  /// No description provided for @accountLegacyFlowRecalc.
+  ///
+  /// In en, this message translates to:
+  /// **'Use flows ({amount})'**
+  String accountLegacyFlowRecalc(String amount);
+
+  /// No description provided for @accountSharedBalanceHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared account'**
+  String get accountSharedBalanceHidden;
+
+  /// No description provided for @accountReconcileCreateDescExcludeBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Also records a \"{category}\" transaction for audit history, excluded from income/expense and budget statistics.'**
+  String accountReconcileCreateDescExcludeBoth(String category);
+
+  /// No description provided for @accountReconcileCreateDescExcludeStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Also records a \"{category}\" transaction, excluded from income/expense statistics but included in budgets.'**
+  String accountReconcileCreateDescExcludeStats(String category);
+
+  /// No description provided for @accountReconcileCreateDescExcludeBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Also records a \"{category}\" transaction, included in income/expense statistics but excluded from budgets.'**
+  String accountReconcileCreateDescExcludeBudget(String category);
+
+  /// No description provided for @accountReconcileCreateDescIncludeBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Also records a \"{category}\" transaction, included in income/expense and budget statistics.'**
+  String accountReconcileCreateDescIncludeBoth(String category);
+
+  /// No description provided for @accountReconcileNoWritableLedgerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No owned ledger available. Only balance-only updates are supported until you create a personal ledger.'**
+  String get accountReconcileNoWritableLedgerHint;
+
+  /// No description provided for @accountDetailNoOwnedLedgerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No owned ledger available. Please create a personal ledger before recording transactions for this account.'**
+  String get accountDetailNoOwnedLedgerHint;
+
+  /// No description provided for @accountIncludedInNetWorth.
+  ///
+  /// In en, this message translates to:
+  /// **'Included in net worth, total assets/liabilities, composition, and net worth trends.'**
+  String get accountIncludedInNetWorth;
+
+  /// No description provided for @v4AssetsHiddenAllExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'All hidden accounts below are excluded from net worth.'**
+  String get v4AssetsHiddenAllExcluded;
+
+  /// No description provided for @v4AssetsHiddenPartialIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Hidden accounts not marked as excluded remain included in net worth.'**
+  String get v4AssetsHiddenPartialIncluded;
+
+  /// No description provided for @widgetGuideExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Show steps'**
+  String get widgetGuideExpand;
+
+  /// No description provided for @widgetGuideCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get widgetGuideCollapse;
+
+  /// No description provided for @widgetAndroidRomTip.
+  ///
+  /// In en, this message translates to:
+  /// **'Xiaomi HyperOS / MIUI tip: if BeeCount is not on the first tab, tap \"All\" at top-right and scroll to \"Android widgets\".'**
+  String get widgetAndroidRomTip;
+
+  /// No description provided for @widgetCategoryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get widgetCategoryAll;
+
+  /// No description provided for @widgetCategoryFlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash Flow'**
+  String get widgetCategoryFlow;
+
+  /// No description provided for @widgetCategoryAsset.
+  ///
+  /// In en, this message translates to:
+  /// **'Assets & Budget'**
+  String get widgetCategoryAsset;
+
+  /// No description provided for @widgetCategoryHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick & Habits'**
+  String get widgetCategoryHabit;
+
+  /// No description provided for @widgetHotzoneGlance.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap left for expense · right for income'**
+  String get widgetHotzoneGlance;
+
+  /// No description provided for @widgetHotzoneQuickAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap card to add an expense'**
+  String get widgetHotzoneQuickAdd;
+
+  /// No description provided for @widgetHotzoneDashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap top for details · bottom button to add'**
+  String get widgetHotzoneDashboard;
+
+  /// No description provided for @widgetHotzoneNetWorth.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to open assets overview'**
+  String get widgetHotzoneNetWorth;
+
+  /// No description provided for @widgetHotzoneBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to open budget details'**
+  String get widgetHotzoneBudget;
+
+  /// No description provided for @widgetHotzoneRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to view transactions'**
+  String get widgetHotzoneRecent;
+
+  /// No description provided for @widgetHotzoneRhythm.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to view insights'**
+  String get widgetHotzoneRhythm;
+
+  /// No description provided for @widgetHotzoneBeeTrail.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to record and light today\'s hex'**
+  String get widgetHotzoneBeeTrail;
+
+  /// No description provided for @widgetStageWallpaper.
+  ///
+  /// In en, this message translates to:
+  /// **'Wallpaper'**
+  String get widgetStageWallpaper;
+
+  /// No description provided for @widgetStageWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get widgetStageWhite;
+
+  /// No description provided for @widgetGridLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Grid {grid}'**
+  String widgetGridLabel(String grid);
+
+  /// No description provided for @widgetRhythmLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Less'**
+  String get widgetRhythmLess;
+
+  /// No description provided for @widgetRhythmMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get widgetRhythmMore;
+
+  /// No description provided for @widgetBeeTrailActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get widgetBeeTrailActive;
+
+  /// No description provided for @widgetRecentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Last {count}'**
+  String widgetRecentCount(int count);
+
+  /// No description provided for @widgetBudgetDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}d left'**
+  String widgetBudgetDaysLeft(int days);
+
+  /// No description provided for @assetCompositionByType.
+  ///
+  /// In en, this message translates to:
+  /// **'By type'**
+  String get assetCompositionByType;
+
+  /// No description provided for @assetCompositionByGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'By group'**
+  String get assetCompositionByGroup;
+
+  /// No description provided for @assetCompositionOtherCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Other ({count})'**
+  String assetCompositionOtherCount(int count);
+
+  /// No description provided for @assetCompositionGroupCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} groups'**
+  String assetCompositionGroupCount(int count);
+
+  /// No description provided for @aiTaskHomeBannerPendingWithAnomaly.
+  ///
+  /// In en, this message translates to:
+  /// **'{anomalyCount} issue(s) also need attention · Tap to review'**
+  String aiTaskHomeBannerPendingWithAnomaly(int anomalyCount);
+
+  /// No description provided for @aiTaskBadgePendingAndAnomaly.
+  ///
+  /// In en, this message translates to:
+  /// **'{pendingCount} pending · {anomalyCount} issue(s)'**
+  String aiTaskBadgePendingAndAnomaly(int pendingCount, int anomalyCount);
+
+  /// No description provided for @aiOnDeviceTestStatusPassed.
+  ///
+  /// In en, this message translates to:
+  /// **'Passed'**
+  String get aiOnDeviceTestStatusPassed;
+
+  /// No description provided for @aiOnDeviceTestStatusFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get aiOnDeviceTestStatusFailed;
+
+  /// No description provided for @aiOnDeviceTestInputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Test Input'**
+  String get aiOnDeviceTestInputLabel;
+
+  /// No description provided for @aiOnDeviceTestOutputLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model Output'**
+  String get aiOnDeviceTestOutputLabel;
+
+  /// No description provided for @aiOnDeviceTestExpectedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected: {expected}'**
+  String aiOnDeviceTestExpectedHint(String expected);
+
+  /// No description provided for @aiOnDeviceSpeechTestInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in Chinese sample audio ({sample})'**
+  String aiOnDeviceSpeechTestInput(String sample);
+
+  /// No description provided for @aiOnDeviceVisionTestImageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'224×224 solid color test image'**
+  String get aiOnDeviceVisionTestImageLabel;
+
+  /// No description provided for @accountReconcileLedgerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Target Ledger'**
+  String get accountReconcileLedgerLabel;
+
+  /// No description provided for @accountReconcileCategoryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjustment Category'**
+  String get accountReconcileCategoryLabel;
+
+  /// No description provided for @accountReconcileSelectCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Adjustment Category'**
+  String get accountReconcileSelectCategory;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
@@ -19298,7 +22426,7 @@ class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> 
   }
 
   @override
-  bool isSupported(Locale locale) => <String>['en', 'ko', 'ru', 'zh'].contains(locale.languageCode);
+  bool isSupported(Locale locale) => <String>['en', 'it', 'ko', 'ru', 'zh'].contains(locale.languageCode);
 
   @override
   bool shouldReload(_AppLocalizationsDelegate old) => false;
@@ -19319,6 +22447,7 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   // Lookup logic when only language code is specified.
   switch (locale.languageCode) {
     case 'en': return AppLocalizationsEn();
+    case 'it': return AppLocalizationsIt();
     case 'ko': return AppLocalizationsKo();
     case 'ru': return AppLocalizationsRu();
     case 'zh': return AppLocalizationsZh();

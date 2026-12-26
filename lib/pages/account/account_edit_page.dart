@@ -9,11 +9,12 @@ import '../../data/repositories/local/local_repository.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/billing/post_processor.dart';
 import '../../utils/currencies.dart';
-import '../../styles/tokens.dart';
 import '../../utils/account_type_utils.dart';
+import '../../utils/credit_card_statement.dart';
 import '../shared/selectors/currency_picker_sheet.dart';
 import '../../providers/credit_card_reminder_providers.dart';
 import '../shared/scaffold/widgets/page_scaffold.dart';
+import 'detail/widgets/account_reconcile_sheet.dart';
 
 part 'edit/bindings/account_edit_actions.dart';
 
@@ -33,33 +34,12 @@ class AccountEditPage extends ConsumerStatefulWidget {
 
 class _AccountEditPageState extends ConsumerState<AccountEditPage>
     with _AccountEditActions {
-  // 日常账户类型（走流水）
-  static const List<String> tradableAccountTypes = [
-    'cash',
-    'bank_card',
-    'credit_card',
-    'alipay',
-    'wechat',
-    'other',
-  ];
-
-  // 估值账户类型（只记当前价值 / 欠款，不走流水）
-  static const List<String> valuationAccountTypes = [
-    'real_estate',
-    'vehicle',
-    'investment',
-    'insurance',
-    'social_fund',
-    'loan',
-  ];
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final credit = _selectedType == 'credit_card';
+    final loan = _selectedType == 'loan';
     final bank = _selectedType == 'bank_card';
-    final editableBalance =
-        !isEditing || !isValuationOnlyType(widget.account!.type);
     Widget section(String id, List<Widget> children) => BeeSurface(
         key: ValueKey('account-section-$id'),
         child: Column(
@@ -82,17 +62,12 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage>
                               BeeAccountTypePicker(
                                   key: const ValueKey('account-type-group'),
                                   groups: [
-                                    for (final group in [0, 1])
+                                    for (final group in AccountGroup.values)
                                       BeeAccountTypeGroup(
-                                          id: group == 0
-                                              ? 'daily'
-                                              : 'valuation',
-                                          label: group == 0
-                                              ? l.accountGroupTradable
-                                              : l.accountTabValuation,
-                                          choices: (group == 0
-                                                  ? tradableAccountTypes
-                                                  : valuationAccountTypes)
+                                          id: group.name,
+                                          label: getAccountGroupLabel(
+                                              context, group),
+                                          choices: getAccountTypesInGroup(group)
                                               .map((type) => BeeIconChoice(
                                                   value: type,
                                                   label: getAccountTypeLabel(
@@ -100,17 +75,21 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage>
                                                   icon: AccountTypeIcon(
                                                       type: type, size: 24),
                                                   enabled: !isEditing ||
-                                                      isValuationOnlyType(
-                                                              type) ==
-                                                          isValuationOnlyType(
-                                                              widget.account!
-                                                                  .type)))
+                                                      canSwitchAccountType(
+                                                          widget.account!.type,
+                                                          type)))
                                               .toList())
                                   ],
-                                  group: _typeTab == 0 ? 'daily' : 'valuation',
+                                  group: _typeGroup.name,
                                   value: _selectedType,
+                                  hint: isEditing
+                                      ? (isLiabilityType(widget.account!.type)
+                                          ? l.accountTypeSwitchLiabilityOnlyHint
+                                          : l.accountTypeSwitchAssetOnlyHint)
+                                      : null,
                                   onGroupChanged: (value) => setState(() =>
-                                      _typeTab = value == 'daily' ? 0 : 1),
+                                      _typeGroup = AccountGroup.values
+                                          .firstWhere((g) => g.name == value)),
                                   onChanged: _selectType)
                             ]),
                             section('basic', [
@@ -132,43 +111,62 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage>
                                       _selectedCurrency, context),
                                   leading: const BeeLineIcon('Globe', size: 20),
                                   onTap: _pickCurrency),
-                              if (editableBalance) ...[
-                                const SizedBox(height: 10),
-                                BeeField(
+                              const SizedBox(height: 10),
+                              BeeField(
+                                  key: const ValueKey('account-balance-amount'),
+                                  label: _getInitialBalanceLabel(l),
+                                  hint: _getInitialBalanceHint(l),
+                                  controller: _initialBalanceController,
+                                  prefixIcon: Padding(
+                                      padding: const EdgeInsets.all(12),
+                                      child: Text(getCurrencySymbol(
+                                          _selectedCurrency))),
+                                  readOnly:
+                                      !_balanceLoaded || _balanceLoadFailed,
+                                  suffixIcon: _balanceLoadFailed
+                                      ? IconButton(
+                                          tooltip: l.helpCenterRetry,
+                                          onPressed:
+                                              _retryEditableCurrentBalance,
+                                          icon: const BeeLineIcon('RefreshCw',
+                                              size: 18))
+                                      : !_balanceLoaded
+                                          ? const Padding(
+                                              padding: EdgeInsets.all(14),
+                                              child: SizedBox(
+                                                  width: 16,
+                                                  height: 16,
+                                                  child:
+                                                      CircularProgressIndicator(
+                                                          strokeWidth: 2)))
+                                          : null,
+                                  keyboardType: TextInputType.numberWithOptions(
+                                      decimal: true, signed: !credit && !loan),
+                                  validator: _validateBalance),
+                              if (loan && !_canToggleLoanOverpayment) ...[
+                                const SizedBox(height: 6),
+                                Text(
+                                  l.accountReconcileLoanInputHint,
+                                  key: const ValueKey('account-loan-input-hint'),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    height: 1.45,
+                                    color: Theme.of(context).hintColor,
+                                  ),
+                                ),
+                              ],
+                              if (loan && _canToggleLoanOverpayment) ...[
+                                const SizedBox(height: 12),
+                                BeeSegmented<bool>(
                                     key: const ValueKey(
-                                        'account-balance-amount'),
-                                    label: isEditing && !credit
-                                        ? l.accountBalance
-                                        : _getInitialBalanceLabel(l),
-                                    hint: _getInitialBalanceHint(l),
-                                    controller: _initialBalanceController,
-                                    prefixIcon: Padding(
-                                        padding: const EdgeInsets.all(12),
-                                        child: Text(getCurrencySymbol(
-                                            _selectedCurrency))),
-                                    readOnly:
-                                        !_balanceLoaded || _balanceLoadFailed,
-                                    suffixIcon: _balanceLoadFailed
-                                        ? IconButton(
-                                            tooltip: l.helpCenterRetry,
-                                            onPressed:
-                                                _retryEditableCurrentBalance,
-                                            icon: const BeeLineIcon('RefreshCw',
-                                                size: 18))
-                                        : !_balanceLoaded
-                                            ? const Padding(
-                                                padding: EdgeInsets.all(14),
-                                                child: SizedBox(
-                                                    width: 16,
-                                                    height: 16,
-                                                    child:
-                                                        CircularProgressIndicator(
-                                                            strokeWidth: 2)))
-                                            : null,
-                                    keyboardType:
-                                        const TextInputType.numberWithOptions(
-                                            decimal: true, signed: true),
-                                    validator: _validateBalance),
+                                        'account-loan-balance-kind'),
+                                    items: [
+                                      BeeSegment(false, l.valuationCurrentDebt),
+                                      BeeSegment(true, l.loanOverpayment)
+                                    ],
+                                    value: _loanOverpayment,
+                                    onChanged: (v) =>
+                                        setState(() => _loanOverpayment = v)),
                               ],
                               if (credit) ...[
                                 const SizedBox(height: 12),
@@ -183,6 +181,15 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage>
                                     onChanged: (v) =>
                                         setState(() => _creditOverpayment = v)),
                               ],
+                              const SizedBox(height: 8),
+                              BeeToggleRow(
+                                  key: const ValueKey(
+                                      'account-exclude-from-total'),
+                                  title: l.accountExcludeFromTotal,
+                                  subtitle: l.accountExcludeFromTotalDesc,
+                                  value: _excludeFromTotal,
+                                  onChanged: (v) =>
+                                      setState(() => _excludeFromTotal = v)),
                             ]),
                             if (credit)
                               section('credit', [
@@ -212,6 +219,14 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage>
                                     }),
                                 const SizedBox(height: 10),
                                 _creditDays(l),
+                                if (isEditing &&
+                                    (_billingDay == null ||
+                                        _paymentDueDay == null)) ...[
+                                  const SizedBox(height: 8),
+                                  _creditDaysSoftHint(l),
+                                ],
+                                const SizedBox(height: 12),
+                                _creditBillingRule(l),
                                 const Divider(height: 20),
                                 _bankFields(l),
                                 const SizedBox(height: 8),
@@ -300,22 +315,89 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage>
   Widget _creditDays(AppLocalizations l) =>
       LayoutBuilder(builder: (context, bounds) {
         final billing = _AccountCreditDayField(
+            key: const ValueKey('account-billing-day'),
             label: l.billingDay,
             value: _billingDay,
+            required: !isEditing,
+            requiredMessage: l.creditCardBillingDayRequired,
             onChanged: (v) => setState(() => _billingDay = v));
         final due = _AccountCreditDayField(
+            key: const ValueKey('account-payment-due-day'),
             label: l.paymentDueDay,
             value: _paymentDueDay,
+            required: !isEditing,
+            requiredMessage: l.creditCardPaymentDueDayRequired,
             onChanged: (v) => setState(() => _paymentDueDay = v));
         return bounds.maxWidth < 300 ||
                 MediaQuery.textScalerOf(context).scale(12) > 14
-            ? Column(children: [billing, due])
-            : Row(children: [
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [billing, const SizedBox(height: 4), due])
+            : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(child: billing),
                 const SizedBox(width: 8),
                 Expanded(child: due)
               ]);
       });
+
+  Widget _creditBillingRule(AppLocalizations l) {
+    final enabled = _billingDay != null;
+    final desc = !enabled
+        ? l.creditBillingDayRuleNeedDay
+        : _billingDayRule == CreditBillingDayRule.nextCycle
+            ? l.creditBillingDayRuleNextCycleDesc(_billingDay!)
+            : l.creditBillingDayRuleCurrentCycleDesc(_billingDay!);
+    return Column(
+      key: const ValueKey('account-credit-billing-rule'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          l.creditBillingDayRuleTitle,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+        ),
+        const SizedBox(height: 8),
+        BeeSegmented<CreditBillingDayRule>(
+          key: const ValueKey('account-credit-billing-rule-segmented'),
+          items: [
+            BeeSegment(
+              CreditBillingDayRule.nextCycle,
+              l.creditBillingDayRuleNextCycle,
+            ),
+            BeeSegment(
+              CreditBillingDayRule.currentCycle,
+              l.creditBillingDayRuleCurrentCycle,
+            ),
+          ],
+          value: _billingDayRule,
+          onChanged: enabled
+              ? (value) => setState(() => _billingDayRule = value)
+              : null,
+        ),
+        const SizedBox(height: 6),
+        Text(
+          desc,
+          style: TextStyle(
+            fontSize: 11,
+            height: 1.5,
+            color: Theme.of(context).hintColor,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _creditDaysSoftHint(AppLocalizations l) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+        key: const ValueKey('account-credit-days-soft-hint'),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+            color: beeToneColor(context, BeeTone.warning)
+                .withValues(alpha: dark ? .14 : .10),
+            borderRadius: BorderRadius.circular(12)),
+        child:
+            BeeStatus(label: l.creditCardDaysSoftHint, tone: BeeTone.warning));
+  }
 
   Widget _bankFields(AppLocalizations l) =>
       Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -339,42 +421,118 @@ class _AccountEditPageState extends ConsumerState<AccountEditPage>
 
 class _AccountCreditDayField extends StatelessWidget {
   const _AccountCreditDayField(
-      {required this.label, required this.value, required this.onChanged});
+      {super.key,
+      required this.label,
+      required this.value,
+      required this.onChanged,
+      this.required = false,
+      this.requiredMessage});
   final String label;
   final int? value;
   final ValueChanged<int?> onChanged;
+  final bool required;
+  final String? requiredMessage;
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return BeeMenuRow(
-        title: label,
-        subtitle: value == null ? l.selectDay : l.dayOfMonth(value!),
-        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-          if (value != null)
-            IconButton(
-                tooltip: l.commonRemove,
-                onPressed: () => onChanged(null),
-                icon: const BeeLineIcon('X', size: 16)),
-          const BeeLineIcon('ChevronDown', size: 16)
-        ]),
-        onTap: () => showBeeSheet<void>(context,
-            title: label,
-            child: SingleChildScrollView(
-                child: Wrap(spacing: 6, runSpacing: 6, children: [
-              for (var day = 1; day <= 28; day++)
-                SizedBox(
-                    width: 58,
-                    height: 44,
-                    child: BeeButton(
-                        compact: true,
-                        label: '$day',
-                        kind: value == day
-                            ? BeeButtonKind.primary
-                            : BeeButtonKind.secondary,
-                        onPressed: () {
-                          onChanged(day);
-                          Navigator.pop(context);
-                        })),
-            ]))));
+    final theme = Theme.of(context);
+    final errorColor = theme.colorScheme.error;
+    return FormField<int>(
+        initialValue: value,
+        validator: (selected) =>
+            required && selected == null ? requiredMessage : null,
+        builder: (field) {
+          void update(int? next) {
+            field.didChange(next);
+            if (field.hasError) field.validate();
+            onChanged(next);
+          }
+
+          return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(
+                    container: true,
+                    child: InkWell(
+                        borderRadius: BorderRadius.circular(13),
+                        onTap: () => showBeeSheet<void>(context,
+                            title: label,
+                            child: SingleChildScrollView(
+                                child: Wrap(spacing: 6, runSpacing: 6, children: [
+                              for (var day = 1; day <= 28; day++)
+                                SizedBox(
+                                    width: 58,
+                                    height: 44,
+                                    child: BeeButton(
+                                        compact: true,
+                                        label: '$day',
+                                        kind: value == day
+                                            ? BeeButtonKind.primary
+                                            : BeeButtonKind.secondary,
+                                        onPressed: () {
+                                          update(day);
+                                          Navigator.pop(context);
+                                        })),
+                            ]))),
+                        child: Container(
+                            constraints: const BoxConstraints(minHeight: 53),
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(13),
+                                border: field.hasError
+                                    ? Border.all(color: errorColor, width: 1.2)
+                                    : null),
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 10, horizontal: 12),
+                            child: Row(children: [
+                              Expanded(
+                                  child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                    Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Flexible(
+                                              child: Text(label,
+                                                  style: const TextStyle(
+                                                      fontSize: 14))),
+                                          if (required)
+                                            Text(' *',
+                                                style: TextStyle(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: errorColor)),
+                                        ]),
+                                    Text(
+                                        value == null
+                                            ? l.selectDay
+                                            : l.dayOfMonth(value!),
+                                        style: TextStyle(
+                                            fontSize: 11,
+                                            color: field.hasError
+                                                ? errorColor
+                                                : theme.hintColor)),
+                                  ])),
+                              const SizedBox(width: 8),
+                              Row(mainAxisSize: MainAxisSize.min, children: [
+                                if (value != null)
+                                  IconButton(
+                                      tooltip: l.commonRemove,
+                                      onPressed: () => update(null),
+                                      icon: const BeeLineIcon('X', size: 16)),
+                                const BeeLineIcon('ChevronDown', size: 16)
+                              ]),
+                            ])))),
+                if (field.hasError)
+                  Padding(
+                      padding: const EdgeInsets.only(left: 12, top: 6),
+                      child: Text(field.errorText!,
+                          style: TextStyle(fontSize: 12, color: errorColor))),
+              ]);
+        });
   }
 }

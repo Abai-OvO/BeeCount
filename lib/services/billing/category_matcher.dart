@@ -42,15 +42,14 @@ class CategoryMatcher {
     'cost',
   };
 
-  /// A known parent is a hard boundary. A hint must identify one of its
-  /// children even when other branches contain more popular categories.
+  /// Refine a parent match when the text identifies one of its children.
   static Category? matchChild({
     required String parent,
     required List<Category> children,
     required String note,
     String? sourceText,
   }) {
-    if (children.length == 1) return children.single;
+    if (children.isEmpty) return null;
     final parentKey = parent.toLowerCase().replaceAll(_separators, '');
     bool isNeutral(Category child) {
       final key = child.name.toLowerCase().replaceAll(_separators, '');
@@ -58,7 +57,6 @@ class CategoryMatcher {
           (n) => key == n || key == '$parentKey$n' || key == '$n$parentKey');
     }
 
-    final neutral = children.where(isNeutral).toList();
     final specific = children.where((c) => !isNeutral(c)).toList();
     // Pad whole alphabetic words so "tea" cannot match "steak" or "teapot".
     String phrase(String value) => value
@@ -135,7 +133,7 @@ class CategoryMatcher {
       };
       if (candidates.length == 1) return candidates.single;
     }
-    return neutral.length == 1 ? neutral.single : null;
+    return null;
   }
 
   // 分类关键词映射
@@ -143,6 +141,7 @@ class CategoryMatcher {
     // 餐饮
     '餐饮': [
       '餐厅', '饭店', '美食', '火锅', '烧烤', '小吃', '快餐', '外卖',
+      '午饭', '午飯', '午餐',
       '麦当劳', '肯德基', '星巴克', '瑞幸', '喜茶', '奈雪',
       '海底捞', '西贝', '必胜客', '汉堡王', '德克士',
       '饿了么', '美团外卖', '餐饮',

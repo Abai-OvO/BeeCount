@@ -1,4 +1,5 @@
 import '../db.dart';
+import '../../utils/credit_card_statement.dart';
 
 /// 账户余额修改后的落库结果。
 class AccountBalanceUpdateResult {
@@ -55,6 +56,7 @@ abstract class AccountRepository {
     String? cardLastFour,
     String? note,
     String? syncId,
+    bool excludeFromTotal = false,
   });
 
   /// 按 name 取账户(name 全局唯一,账户跨账本可用);不存在则建一条。
@@ -89,6 +91,7 @@ abstract class AccountRepository {
     String? note,
     bool clearMetadataFields = false,
     bool? hidden,
+    bool? excludeFromTotal,
   });
 
   /// 隐藏 / 恢复账户(账户隐藏 #240)。内部走 [updateAccount] → 记
@@ -97,11 +100,27 @@ abstract class AccountRepository {
   /// 的教训)。
   Future<void> setAccountHidden(int id, bool hidden);
 
+  /// 切换账户是否不计入总资产(#651)。内部走 [updateAccount] 同步。
+  Future<void> setAccountExcludeFromTotal(int id, bool excludeFromTotal);
+
   /// 获取所有信用卡账户
   Future<List<Account>> getCreditCardAccounts();
 
   /// 获取信用卡已用额度（负余额 = 欠款额度）
   Future<double> getCreditCardUsedAmount(int accountId);
+
+  /// 获取单张信用卡的本期账单摘要（未设账单日或无历史流水返回 null）
+  Future<CreditCardStatement?> getCreditCardStatement(
+    int accountId, {
+    CreditBillingDayRule rule = CreditBillingDayRule.nextCycle,
+    DateTime? now,
+  });
+
+  /// 批量获取所有已设账单日信用卡的本期账单摘要（单次查询，无 N+1）
+  Future<Map<int, CreditCardStatement>> getAllCreditCardStatements({
+    Map<int, CreditBillingDayRule> rules = const {},
+    DateTime? now,
+  });
 
   /// 删除账户
   Future<void> deleteAccount(int id);
@@ -117,6 +136,16 @@ abstract class AccountRepository {
 
   /// 批量获取所有账户余额
   Future<Map<int, double>> getAllAccountBalances(int ledgerId);
+
+  /// 单次 SQL GROUP BY 批量计算账户实时余额（零 N+1，排除他人共享账本流水）。
+  /// [accountIds] 为 null 时计算全部本地账户。
+  Future<Map<int, double>> getAccountBalancesBatch({Iterable<int>? accountIds});
+
+  /// 读取某旧估值账户在 v40 云同步升级时的待确认历史流水提示（纯本地，无则返回 null）。
+  Future<LegacyValuationNotice?> getLegacyValuationNotice(int accountId);
+
+  /// 消除某账户的 v40 旧估值历史流水一次性核对提示。
+  Future<void> dismissLegacyValuationNotice(int accountId);
 
   /// 获取账户的交易数量
   Future<int> getTransactionCountByAccount(int accountId);

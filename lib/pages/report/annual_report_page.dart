@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
+import '../../data/category_rollup.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers.dart';
 import '../../utils/month_range.dart';
@@ -15,6 +16,7 @@ import 'annual/bindings/annual_poster_projection.dart';
 import '../../data/db.dart';
 import '../../services/export/share_poster_types.dart';
 import '../../services/export/share_poster_service.dart';
+import '../shared/widgets/community_honor_widgets.dart';
 
 /// 年度账单数据
 class AnnualReportData {
@@ -89,7 +91,7 @@ final annualReportDataProvider =
   final totalDays = uniqueDays.length;
 
   // 获取分类统计
-  final categoryTotals = await repo.totalsByCategory(
+  final categoryTotals = await repo.totalsByTopCategory(
     ledgerId: ledgerId,
     type: 'expense',
     start: startDate,
@@ -437,6 +439,12 @@ class _AnnualReportPageState extends ConsumerState<AnnualReportPage> {
       await precacheImage(const AssetImage('assets/logo2.png'), context);
 
       // Create poster widget
+      final community = ref.read(githubCommunityProvider);
+      final Widget? communityMark = (community.isBound &&
+              community.prefs.showPosterStamp &&
+              community.profile!.hasPosterChopHonor)
+          ? CommunityPosterChop(profile: community.profile!)
+          : null;
       final posterKey = GlobalKey();
       final poster = RepaintBoundary(
         key: posterKey,
@@ -444,6 +452,7 @@ class _AnnualReportPageState extends ConsumerState<AnnualReportPage> {
           data: data,
           primaryColor: primaryColor,
           monthStartDay: monthStartDay,
+          communityMark: communityMark,
         ),
       );
 
@@ -463,6 +472,7 @@ class _AnnualReportPageState extends ConsumerState<AnnualReportPage> {
           data: data,
           primaryColor: primaryColor,
           monthStartDay: monthStartDay,
+          communityMark: communityMark,
         ),
       );
     } catch (e) {
@@ -520,12 +530,14 @@ class _AnnualReportPosterPreview extends StatefulWidget {
   final AnnualReportData data;
   final Color primaryColor;
   final int monthStartDay;
+  final Widget? communityMark;
 
   const _AnnualReportPosterPreview({
     required this.initialImageBytes,
     required this.data,
     required this.primaryColor,
     required this.monthStartDay,
+    this.communityMark,
   });
 
   @override
@@ -564,6 +576,7 @@ class _AnnualReportPosterPreviewState
           primaryColor: widget.primaryColor,
           hideIncome: _hideIncome,
           monthStartDay: widget.monthStartDay,
+          communityMark: widget.communityMark,
         ),
       );
 

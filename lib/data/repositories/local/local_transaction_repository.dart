@@ -372,7 +372,9 @@ class LocalTransactionRepository implements TransactionRepository {
       kind: s.kind,
       icon: s.icon,
       sortOrder: s.sortOrder,
-      parentId: null,
+      parentId: (s.parentSyncId != null && s.parentSyncId!.isNotEmpty)
+          ? syntheticIdForSyncId(s.parentSyncId!)
+          : null,
       level: s.level,
       iconType: s.iconType,
       customIconPath: s.iconType == 'custom' && s.iconCloudSha256 != null
@@ -402,9 +404,8 @@ class LocalTransactionRepository implements TransactionRepository {
       cardLastFour: s.cardLastFour,
       note: s.note,
       syncId: s.syncId,
-      // SharedLedgerAccounts 镜像表没有 hidden 概念(隐藏是 Owner 侧个人状态,
-      // 不随共享账本镜像同步),synthetic 账户固定按「未隐藏」处理。
-      hidden: false,
+      hidden: s.hidden,
+      excludeFromTotal: s.excludeFromTotal,
     );
   }
 
@@ -838,6 +839,31 @@ class LocalTransactionRepository implements TransactionRepository {
     return _getTxJoinWithSharedHydration(q);
   }
 
+  d.Expression<bool> _ledgerDateFilter(
+    $TransactionsTable table,
+    int ledgerId,
+    TransactionDateRange? range,
+  ) {
+    final ledger = table.ledgerId.equals(ledgerId);
+    if (range == null) return ledger;
+    return ledger &
+        table.happenedAt.isBiggerOrEqualValue(range.start) &
+        table.happenedAt.isSmallerThanValue(range.endExclusive);
+  }
+
+  @override
+  Stream<int> watchTransactionCount({
+    required int ledgerId,
+    TransactionDateRange? range,
+  }) {
+    final transactions = db.transactions;
+    final count = transactions.id.count();
+    final query = db.selectOnly(transactions)
+      ..addColumns([count])
+      ..where(_ledgerDateFilter(transactions, ledgerId, range));
+    return query.watchSingle().map((row) => row.read(count) ?? 0).distinct();
+  }
+
   @override
   Future<
       List<
@@ -853,9 +879,7 @@ class LocalTransactionRepository implements TransactionRepository {
   }) {
     final q = (db.select(db.transactions)
           ..where((t) =>
-              t.ledgerId.equals(ledgerId) &
-              t.happenedAt.isBiggerOrEqualValue(start) &
-              t.happenedAt.isSmallerThanValue(end))
+              _ledgerDateFilter(t, ledgerId, (start: start, endExclusive: end)))
           ..orderBy([
             (t) => d.OrderingTerm(
                   expression: t.happenedAt,
@@ -1483,7 +1507,9 @@ class LocalTransactionRepository implements TransactionRepository {
               kind: s.kind,
               icon: s.icon,
               sortOrder: s.sortOrder,
-              parentId: null,
+              parentId: (s.parentSyncId != null && s.parentSyncId!.isNotEmpty)
+          ? syntheticIdForSyncId(s.parentSyncId!)
+          : null,
               level: s.level,
               iconType: s.iconType,
               customIconPath:
@@ -1519,9 +1545,8 @@ class LocalTransactionRepository implements TransactionRepository {
               createdAt: DateTime.now(),
               updatedAt: DateTime.now(),
               syncId: s.syncId,
-              // SharedLedgerAccounts 镜像表没有 hidden 概念(隐藏是 Owner 侧
-              // 个人状态,不随共享账本镜像同步),synthetic 账户固定按「未隐藏」处理。
-              hidden: false,
+              hidden: s.hidden,
+              excludeFromTotal: s.excludeFromTotal,
             );
           }
         }

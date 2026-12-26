@@ -254,7 +254,10 @@ class _BusinessAcceptancePageState extends State<BusinessAcceptancePage> {
   Set<String> configScopes = {'ledgers', 'accounts', 'categories', 'tags'};
   String pin = '';
   bool balanceAdjustmentRecord = false;
-  bool overviewHidden = false, accountsEnabled = true;
+  bool overviewHidden = false,
+      accountsEnabled = true,
+      creditStatementExpanded = true,
+      creditSecondaryExpanded = false;
   int overviewChart = 0, overviewPoint = 5;
   int _chartSlice = -1;
   String accountType = 'cash', accountTypeGroup = 'daily';
@@ -1775,6 +1778,75 @@ class _BusinessAcceptancePageState extends State<BusinessAcceptancePage> {
                 repayLabel: '记一笔还款',
                 onRepay: () => record('未设置额度也可还款')),
             const SizedBox(height: 12),
+            BeeCreditStatementHeroCard(
+              title: '招行 Visa 白金',
+              subtitle: '招商银行 · •• 8862 · CNY',
+              icon: const BeeLineIcon('CreditCard', size: 22),
+              heroLabel: '本期应还',
+              amount: '3,253.50',
+              prefix: '¥',
+              badgeLabel: '剩 17 天',
+              cycleLabel: '11/05 – 12/04',
+              datesLabel: '每月5日出账 · 23日还款',
+              ruleActionLabel: '口径',
+              onRuleTap: () => record('进入账户编辑调整账单日归属'),
+              showBreakdownToggle: true,
+              expanded: creditStatementExpanded,
+              onToggleExpanded: () => setState(
+                  () => creditStatementExpanded = !creditStatementExpanded),
+              expandLabel: '查看本期明细',
+              collapseLabel: '收起本期明细',
+              breakdownRows: const [
+                BeeStatementBreakdownRow(label: '上期结转', value: '¥520.00'),
+                BeeStatementBreakdownRow(
+                  label: '本期消费',
+                  value: '+¥5,120.00',
+                  subLabel: '其中含取现 / 转出',
+                  subBadge: '单独标注',
+                  subValue: '¥500.00',
+                ),
+                BeeStatementBreakdownRow(
+                  label: '本期退款',
+                  value: '−¥86.50',
+                  valueTone: BeeTone.success,
+                ),
+                BeeStatementBreakdownRow(
+                  label: '周期内还款',
+                  value: '−¥2,300.00',
+                  valueTone: BeeTone.success,
+                ),
+              ],
+              totalLabel: '本期应还合计',
+              totalValue: '¥3,253.50',
+              reconcileRows: const [
+                BeeCreditDetailRow(label: '未出账消费（计入下期）', value: '¥1,466.50'),
+                BeeCreditDetailRow(label: '当前总欠款（计入净资产）', value: '¥4,720.00'),
+              ],
+              ruleSummaryLabel: '归属规则：',
+              ruleSummaryValue: '账单日当天计入下期',
+              ruleModifyLabel: '修改',
+              disclaimer: '按已记流水估算，实际应还以银行为准。',
+            ),
+            const SizedBox(height: 12),
+            BeeCreditSecondaryCard(
+              title: '额度与账户',
+              expanded: creditSecondaryExpanded,
+              onToggleExpanded: () => setState(
+                  () => creditSecondaryExpanded = !creditSecondaryExpanded),
+              usagePercentLabel: '已用 15.7%',
+              usage: 4720 / 30000,
+              usageColor: const Color(0xff25856d),
+              creditLimitLabel: '信用额度',
+              creditLimitValue: '¥30,000.00',
+              availableLabel: '估算可用',
+              availableValue: '¥25,280.00',
+              detailRows: const [
+                BeeCreditDetailRow(label: '当前总欠款', value: '¥4,720.00'),
+                BeeCreditDetailRow(label: '卡片备注', value: '日常消费主卡'),
+              ],
+              footnote: '估算可用与本期应还均按已记流水计算，实际以银行为准。',
+            ),
+            const SizedBox(height: 12),
             const BeeResourceHero(
                 title: '旅行',
                 titleWidget: Align(
@@ -1859,14 +1931,16 @@ class _BusinessAcceptancePageState extends State<BusinessAcceptancePage> {
         38 => BeeSurface(
               child: BeeAccountTypePicker(
                   groups: [
-                for (final group in ['daily', 'valuation'])
+                for (final group in AccountGroup.values)
                   BeeAccountTypeGroup(
-                      id: group,
-                      label: group == 'daily' ? '日常账户' : '估值账户',
-                      choices: accountTypeOrder
-                          .where((type) =>
-                              isValuationOnlyType(type) ==
-                              (group == 'valuation'))
+                      id: group.name,
+                      label: switch (group) {
+                        AccountGroup.daily => '日常资金',
+                        AccountGroup.liability => '信用与负债',
+                        AccountGroup.investment => '投资与储蓄',
+                        AccountGroup.fixedReceivable => '固定与应收',
+                      },
+                      choices: getAccountTypesInGroup(group)
                           .map((type) => BeeIconChoice(
                               value: type,
                               label: const {
@@ -1878,10 +1952,12 @@ class _BusinessAcceptancePageState extends State<BusinessAcceptancePage> {
                                 'other': '其他',
                                 'real_estate': '房产',
                                 'vehicle': '车辆',
-                                'investment': '投资',
+                                'investment': '投资理财',
+                                'deposit': '定期存款',
                                 'insurance': '保险',
-                                'social_fund': '社保公积金',
+                                'social_fund': '公积金/社保',
                                 'loan': '贷款',
+                                'receivable': '应收款',
                               }[type]!,
                               icon: AccountTypeIcon(type: type, size: 24)))
                           .toList())
@@ -1982,12 +2058,65 @@ class _BusinessAcceptancePageState extends State<BusinessAcceptancePage> {
                         detailLabel: '近6个月 · CNY',
                         onSelected: (v) => setState(() => overviewPoint = v),
                         onDetails: () => record('查看净值详情'))
-                    : BeeAssetComposition(hidden: overviewHidden, items: const [
-                        BeeAssetAllocation(
-                            label: '现金', value: 30, amount: '¥3,000'),
-                        BeeAssetAllocation(
-                            label: '银行卡', value: 70, amount: '¥7,000'),
-                      ])),
+                    : BeeAssetComposition(
+                        hidden: overviewHidden,
+                        totalLabel: '正余额资产',
+                        totalAmount: '¥32,750.82',
+                        items: [
+                          BeeAssetAllocation(
+                            label: '投资理财',
+                            value: 15000,
+                            amount: '¥15,000',
+                            color: getColorForAccountType(
+                              'investment',
+                              Theme.of(context).colorScheme.primary,
+                            ),
+                            groupKey: AccountGroup.investment.name,
+                            groupLabel: '投资与储蓄',
+                            groupColor:
+                                getAccountGroupColor(AccountGroup.investment),
+                          ),
+                          BeeAssetAllocation(
+                            label: '定期存款',
+                            value: 7750.82,
+                            amount: '¥7,750.82',
+                            color: getColorForAccountType(
+                              'deposit',
+                              Theme.of(context).colorScheme.primary,
+                            ),
+                            groupKey: AccountGroup.investment.name,
+                            groupLabel: '投资与储蓄',
+                            groupColor:
+                                getAccountGroupColor(AccountGroup.investment),
+                          ),
+                          BeeAssetAllocation(
+                            label: '银行卡',
+                            value: 7000,
+                            amount: '¥7,000',
+                            color: getColorForAccountType(
+                              'bank_card',
+                              Theme.of(context).colorScheme.primary,
+                            ),
+                            groupKey: AccountGroup.daily.name,
+                            groupLabel: '日常资金',
+                            groupColor:
+                                getAccountGroupColor(AccountGroup.daily),
+                          ),
+                          BeeAssetAllocation(
+                            label: '现金',
+                            value: 3000,
+                            amount: '¥3,000',
+                            color: getColorForAccountType(
+                              'cash',
+                              Theme.of(context).colorScheme.primary,
+                            ),
+                            groupKey: AccountGroup.daily.name,
+                            groupLabel: '日常资金',
+                            groupColor:
+                                getAccountGroupColor(AccountGroup.daily),
+                          ),
+                        ],
+                      )),
             const SizedBox(height: 12),
             BeeAssetTypeGroup(
                 title: '银行卡',

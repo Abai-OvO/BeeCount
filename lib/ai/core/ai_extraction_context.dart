@@ -1,6 +1,10 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../data/category_node.dart';
+import '../../data/db.dart' show Account, Category;
 import '../../data/repositories/base_repository.dart';
+import '../../data/repositories/local/local_repository.dart';
+import '../../utils/shared_ledger_picker_filter.dart';
 import '../providers/ai_constants.dart';
 
 /// 喂给 AI 的账户候选:名称 + 币种。
@@ -8,6 +12,7 @@ import '../providers/ai_constants.dart';
 /// 带币种是多币种记账的前提(.docs/multi-currency-ai A3)——AI 要能看出
 /// 「Chase 是美元账户」,才可能在用户说「用我的美元卡付的」时选中它。
 typedef AiAccountRef = ({String name, String currency});
+typedef AiCategoryGroup = ({String name, List<String> children});
 
 /// AI 多模态记账底座 · 上下文
 ///
@@ -15,11 +20,12 @@ typedef AiAccountRef = ({String name, String currency});
 /// object,由应用层显式构造后传入底座。底座只读取字段,**不**反向依赖
 /// Repository / SharedPreferences。
 class AiExtractionContext {
-  /// 用户可用支出分类(已过滤掉有子分类的父分类)
+  /// 用户可用支出分类
   final List<String> expenseCategories;
 
   /// 用户可用收入分类
   final List<String> incomeCategories;
+  final List<AiCategoryGroup> expenseHierarchy, incomeHierarchy;
 
   /// 可用账户(名称 + 币种)。**不再按账本本位币过滤** —— 见 [AiAccountRef]。
   final List<AiAccountRef> accounts;
@@ -38,6 +44,8 @@ class AiExtractionContext {
   const AiExtractionContext({
     this.expenseCategories = const [],
     this.incomeCategories = const [],
+    this.expenseHierarchy = const [],
+    this.incomeHierarchy = const [],
     this.accounts = const [],
     this.ledgerCurrency = 'CNY',
     this.availableCurrencies = const [],
@@ -56,25 +64,49 @@ class AiExtractionContext {
     required BaseRepository repository,
     required int ledgerId,
   }) async {
-    final expenseCats = await repository.getUsableCategories('expense');
-    final incomeCats = await repository.getUsableCategories('income');
+    final ledger = await repository.getLedgerById(ledgerId);
+    final categories = await CategoryHierarchy.forLedger(repository, ledger);
+    final expenseCats = categories.where((c) => c.kind == 'expense').toList();
+    final incomeCats = categories.where((c) => c.kind == 'income').toList();
 
     final accountRefs = <AiAccountRef>[];
     var ledgerCurrency = 'CNY';
     final currencies = <String>{};
-    final ledger = await repository.getLedgerById(ledgerId);
     if (ledger != null) {
       if (ledger.currency.isNotEmpty) {
         ledgerCurrency = ledger.currency.toUpperCase();
       }
-      final allAccounts = await repository.getAllAccounts();
-      // 账户隐藏(#240):不把隐藏账户喂给 AI 作候选 —— 隐藏账户不再作为新交易
-      // 的记账目标,与手动选择器 / Web AI 候选一致。
+      final isEditorInShared = ledger.isShared && ledger.myRole != 'owner';
+      final List<Account> candidateAccounts;
+      if (repository is LocalRepository) {
+        final pickerCtx = LedgerPickerContext(
+          ledgerSyncId: ledger.syncId,
+          isShared: ledger.isShared,
+          myRole: ledger.myRole,
+        );
+        if (pickerCtx.isEditorInShared &&
+            (pickerCtx.ledgerSyncId == null ||
+                pickerCtx.ledgerSyncId!.isEmpty)) {
+          candidateAccounts = const [];
+        } else {
+          final allAccounts = await repository.getAllAccounts();
+          candidateAccounts = await repository.db
+              .filterAccountsForLedger(allAccounts, pickerCtx);
+        }
+      } else if (isEditorInShared) {
+        candidateAccounts = const [];
+      } else {
+        candidateAccounts = (await repository.getAllAccounts())
+            .where((a) => !a.hidden)
+            .toList();
+      }
+      // 账户隐藏(#240)与共享账本隔离:仅向 AI 暴露当前账本可见的非隐藏账户
+      // （加入的共享账本仅使用 Owner 的公开共享账户镜像，绝不泄漏 Editor 个人账户）。
       //
       // 多币种(A3):**不再**按 `a.currency == ledger.currency` 过滤。过滤掉外币
       // 账户会让 AI 永远看不见它们,「用我的美元卡付的」这类指令无解(#437);
       // 币种匹配下沉到 BillCreationService,按这笔交易的币种去筛。
-      for (final a in allAccounts) {
+      for (final a in candidateAccounts) {
         if (a.hidden) continue;
         final code =
             (a.currency.isNotEmpty ? a.currency : ledgerCurrency).toUpperCase();
@@ -92,10 +124,29 @@ class AiExtractionContext {
     return AiExtractionContext(
       expenseCategories: expenseCats.map((c) => c.name).toList(),
       incomeCategories: incomeCats.map((c) => c.name).toList(),
+      expenseHierarchy: _categoryGroups(expenseCats),
+      incomeHierarchy: _categoryGroups(incomeCats),
       accounts: accountRefs,
       ledgerCurrency: ledgerCurrency,
       availableCurrencies: currencies.toList()..sort(),
       customPromptTemplate: customTemplate,
     );
+  }
+
+  static List<AiCategoryGroup> _categoryGroups(List<Category> categories) {
+    final roots = <Category>[];
+    final children = <int, List<String>>{};
+    final parents = {for (final c in categories) if (c.level == 1) c.id};
+    for (final category in categories) {
+      if (category.level == 2 && parents.contains(category.parentId)) {
+        (children[category.parentId!] ??= []).add(category.name);
+      } else {
+        roots.add(category);
+      }
+    }
+    return [
+      for (final root in roots)
+        (name: root.name, children: children[root.id] ?? const <String>[]),
+    ];
   }
 }

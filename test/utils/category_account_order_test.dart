@@ -14,6 +14,7 @@ Account _acc(int id,
       initialBalance: 0,
       sortOrder: 0,
       hidden: hidden,
+      excludeFromTotal: false,
     );
 
 List<({int accountId, int usageCount})> usageOf(List<int> ids) => [
@@ -57,11 +58,11 @@ void main() {
     expect(r, isEmpty);
   });
 
-  test('隐藏/币种不符/估值账户跳过,由后续候选顺延(P2-1)', () async {
+  test('隐藏/币种不符跳过,全 14 类账户均可作为候选', () async {
     final accounts = {
       1: _acc(1, hidden: true),
       2: _acc(2, currency: 'USD'),
-      3: _acc(3, type: 'investment'), // 估值账户,选择器里不会出现
+      3: _acc(3, type: 'investment'), // v40 起投资账户也可直接记账
       4: _acc(4),
     };
     final r = await resolveCategoryAccountOrder(
@@ -74,7 +75,7 @@ void main() {
       ],
       currencyByAnyId: (_) async => null,
     );
-    expect(r, [4]);
+    expect(r, [3, 4]);
   });
 
   test('P1-1:共享账本 Editor 视角丢弃正 id,只保留 synthetic', () async {

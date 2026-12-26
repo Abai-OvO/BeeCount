@@ -29,6 +29,7 @@ typedef CategoryFilterCallback = Future<bool> Function(Category category);
 /// [onlyTopLevel] 是否只显示一级分类（不显示二级分类）
 /// [categoryFilter] 自定义过滤器，决定分类是否可选
 /// [title] 自定义标题
+/// [transactionCounts] 分类迁移传入的直属笔数，二级分类将笔数显示在名称后
 Future<Category?> showCategorySelector(
   BuildContext context, {
   required String type,
@@ -42,6 +43,11 @@ Future<Category?> showCategorySelector(
   bool onlyTopLevel = false,
   CategoryFilterCallback? categoryFilter,
   String? title,
+  Map<int, int>? transactionCounts,
+  String? defaultOptionLabel,
+  Widget? defaultOptionIcon,
+  bool isDefaultSelected = false,
+  VoidCallback? onDefaultSelected,
 }) {
   FocusManager.instance.primaryFocus?.unfocus();
   return showDialog<Category>(
@@ -58,6 +64,11 @@ Future<Category?> showCategorySelector(
       onlyTopLevel: onlyTopLevel,
       categoryFilter: categoryFilter,
       title: title,
+      transactionCounts: transactionCounts,
+      defaultOptionLabel: defaultOptionLabel,
+      defaultOptionIcon: defaultOptionIcon,
+      isDefaultSelected: isDefaultSelected,
+      onDefaultSelected: onDefaultSelected,
     ),
   );
 }
@@ -74,6 +85,11 @@ class CategorySelectorDialog extends ConsumerStatefulWidget {
   final bool onlyTopLevel;
   final CategoryFilterCallback? categoryFilter;
   final String? title;
+  final Map<int, int>? transactionCounts;
+  final String? defaultOptionLabel;
+  final Widget? defaultOptionIcon;
+  final bool isDefaultSelected;
+  final VoidCallback? onDefaultSelected;
 
   const CategorySelectorDialog({
     super.key,
@@ -88,6 +104,11 @@ class CategorySelectorDialog extends ConsumerStatefulWidget {
     this.onlyTopLevel = false,
     this.categoryFilter,
     this.title,
+    this.transactionCounts,
+    this.defaultOptionLabel,
+    this.defaultOptionIcon,
+    this.isDefaultSelected = false,
+    this.onDefaultSelected,
   });
 
   @override
@@ -156,9 +177,17 @@ class _CategorySelectorDialogState
         width: double.maxFinite,
         height: math.min(440, availableHeight * .62),
         child: FutureBuilder<CategorySelectorData>(
+          key: ValueKey((
+            ref.read(repositoryProvider),
+            widget.ledgerId,
+            widget.onlyTopLevel,
+            widget.showTransactionCount,
+            widget.categoryFilter,
+          )),
           future: _future,
           builder: (context, snapshot) {
-            if (snapshot.connectionState != ConnectionState.done) {
+            if (!snapshot.hasData &&
+                snapshot.connectionState != ConnectionState.done) {
               return const Center(child: CircularProgressIndicator());
             }
             if (snapshot.hasError) {
@@ -181,19 +210,23 @@ class _CategorySelectorDialogState
                     !(widget.excludeIds?.contains(c.id) ?? false))
                 .toList();
             final parents = records.where((c) => c.parentId == null).toList();
+            final counts = widget.transactionCounts ?? data.counts;
             BeeCategoryChoice choice(Category category, {bool parent = false}) {
               final children = parent
                   ? records.where((c) => c.parentId == category.id).toList()
                   : <Category>[];
-              final count = data.counts[category.id] ?? 0;
+              final count = counts[category.id] ?? 0;
               final details = [
                 if (widget.type == 'all')
                   category.kind == 'income'
                       ? l.categoryIncome
                       : l.categoryExpense,
-                if (widget.showTransactionCount && count > 0)
-                  l.tagTransactionCount(count),
+                if (count > 0) l.tagTransactionCount(count),
               ];
+              final detail = details.isEmpty ? null : details.join(' · ');
+              final inlineCount = !parent &&
+                  widget.type != 'all' &&
+                  widget.transactionCounts != null;
               return BeeCategoryChoice(
                 id: '${category.id}',
                 label: CategoryUtils.getDisplayName(category.name, context),
@@ -202,10 +235,24 @@ class _CategorySelectorDialogState
                     (!parent ||
                         children.isEmpty ||
                         widget.includeParentCategories),
-                detail: details.isEmpty ? null : details.join(' · '),
+                detail: inlineCount ? null : detail,
+                inlineDetail: inlineCount ? detail : null,
                 children: children.map((c) => choice(c)).toList(),
               );
             }
+
+            const defaultOptionId = '__default__';
+            final items = <BeeCategoryChoice>[
+              if (widget.defaultOptionLabel != null)
+                BeeCategoryChoice(
+                  id: defaultOptionId,
+                  label: widget.defaultOptionLabel!,
+                  icon: widget.defaultOptionIcon ??
+                      const BeeLineIcon('Scale', size: 18),
+                  enabled: true,
+                ),
+              ...parents.map((c) => choice(c, parent: true)),
+            ];
 
             return BeeCategoryPicker(
               key: ValueKey((
@@ -213,20 +260,32 @@ class _CategorySelectorDialogState
                 widget.ledgerId,
                 widget.onlyTopLevel,
                 widget.includeParentCategories,
+                widget.defaultOptionLabel,
                 Object.hashAll(widget.excludeNames ?? []),
                 Object.hashAll(widget.excludeIds ?? [])
               )),
-              items: parents.map((c) => choice(c, parent: true)).toList(),
-              selected: widget.currentCategoryId?.toString(),
+              items: items,
+              selected: widget.defaultOptionLabel != null &&
+                      widget.isDefaultSelected
+                  ? defaultOptionId
+                  : widget.currentCategoryId?.toString(),
               immediate: true,
               expandAllChildren: widget.expandChildrenByDefault,
               searchLabel: l.searchCategoryHint,
               emptyLabel: l.categoryEmpty,
               confirmLabel: l.commonConfirm,
               cancelLabel: l.commonCancel,
+              useParentLabelBuilder: l.categoryPickerUseParent,
               onCancel: () => Navigator.pop(context),
-              onConfirm: (id) => Navigator.pop(
-                  context, records.firstWhere((c) => '${c.id}' == id)),
+              onConfirm: (id) {
+                if (id == defaultOptionId) {
+                  widget.onDefaultSelected?.call();
+                  Navigator.pop(context);
+                  return;
+                }
+                Navigator.pop(
+                    context, records.firstWhere((c) => '${c.id}' == id));
+              },
             );
           },
         ),

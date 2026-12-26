@@ -51,6 +51,8 @@ String _localizeUpdateMessage(BuildContext context, String? message) {
       return AppLocalizations.of(context).updateNoApkFound;
     case '__UPDATE_ALREADY_LATEST_SIMPLE__':
       return AppLocalizations.of(context).updateAlreadyLatest;
+    case '__UPDATE_CHECK_RATE_LIMITED__':
+      return AppLocalizations.of(context).githubRateLimitUpdateHint;
     default:
       return message;
   }
@@ -309,6 +311,7 @@ class UpdateService {
     BuildContext context, {
     required Function(bool loading) setLoading,
     required Function(double progress, String status) setProgress,
+    VoidCallback? onConfigureGitHubToken,
   }) async {
     // 防重复点击
     if (Platform.isAndroid) {
@@ -325,12 +328,19 @@ class UpdateService {
           // 检查是否是网络错误或API错误，提供兜底方案
           final localizedMessage = _localizeUpdateMessage(context, checkResult.message);
           final message = localizedMessage.isEmpty ? AppLocalizations.of(context).updateCurrentLatestVersion : localizedMessage;
-          final isNetworkError = message.contains(AppLocalizations.of(context).updateCheckFailedGeneric) ||
+          final isRateLimited =
+              checkResult.message == '__UPDATE_CHECK_RATE_LIMITED__';
+          final isNetworkError = isRateLimited ||
+              message.contains(AppLocalizations.of(context).updateCheckFailedGeneric) ||
               message.contains('HTTP') ||
               checkResult.message?.startsWith('__UPDATE_CHECK') == true;
           if (isNetworkError) {
-            // 网络错误或API错误，提供去GitHub的兜底选项
-            await UpdateDialogs.showUpdateErrorWithFallback(context, message);
+            // 网络错误或API错误，提供去GitHub与配置Token的兜底选项
+            await UpdateDialogs.showUpdateErrorWithFallback(
+              context,
+              message,
+              onConfigureToken: onConfigureGitHubToken,
+            );
           } else {
             // 正常情况（已是最新版本）
             await AppDialog.info(
@@ -404,6 +414,47 @@ class UpdateService {
         setLoading(false);
         setProgress(0.0, '');
       }
+    }
+  }
+
+  /// 已知版本与下载地址时的更新入口（首页升级提醒条使用）：跳过远程检查，
+  /// 走与手动检查相同的下载、安装与失败兜底。
+  static Future<void> installKnownUpdate(
+    BuildContext context,
+    String downloadUrl, {
+    required Function(double progress, String status) setProgress,
+  }) async {
+    if (!Platform.isAndroid) return;
+    try {
+      final downloadResult = await downloadAndInstallUpdate(
+        context,
+        downloadUrl,
+        onProgress: setProgress,
+      );
+      if (!context.mounted) return;
+      // 成功、用户取消或没有可展示的错误时保持静默
+      if (downloadResult.success ||
+          downloadResult.message == null ||
+          downloadResult.type == UpdateResultType.userCancelled) {
+        return;
+      }
+
+      // 等待一段时间确保下载对话框完全关闭，避免黑屏
+      await Future.delayed(const Duration(milliseconds: 500));
+      if (!context.mounted) return;
+
+      final localizedError =
+          _localizeUpdateMessage(context, downloadResult.message!);
+      await UpdateDialogs.showDownloadErrorWithFallback(
+          context, localizedError.isNotEmpty ? localizedError : downloadResult.message!);
+    } catch (e) {
+      logger.error('UpdateService', '下载更新失败', e);
+      if (context.mounted) {
+        await UpdateDialogs.showDownloadErrorWithFallback(
+            context, AppLocalizations.of(context).updateCheckingUpdateError('$e'));
+      }
+    } finally {
+      setProgress(0.0, '');
     }
   }
 

@@ -2,6 +2,7 @@ import '../../agent/model/ledger_query_replay.dart';
 import 'dart:async';
 import 'dart:convert';
 import '../../ai/providers/ai_provider_factory.dart';
+import '../../ai/providers/ai_provider_manager.dart';
 
 import 'package:agentcore/agentcore.dart'
     hide
@@ -84,6 +85,7 @@ final class AgentAppFacade {
         _permissionStore = permissionStore,
         _executionSettingsStore =
             executionSettingsStore ?? _DefaultAgentExecutionSettingsStore(),
+        _usesSelectedProvider = model == null,
         _model = model ??
             NativeToolAgentModel(
               transport: OpenAiCompatibleNativeToolTransport(),
@@ -103,6 +105,7 @@ final class AgentAppFacade {
   final AgentModelCapabilityLoader? modelCapabilityLoader;
   final Future<String> Function(String) textChat;
   final AgentModel _model;
+  final bool _usesSelectedProvider;
   final AgentPolicy _policy;
   final DateTime Function() _now;
   final String Function() _runIdFactory;
@@ -156,16 +159,16 @@ final class AgentAppFacade {
     Map<String, Object?> context = const {},
     AppLocalizations? l10n,
   }) =>
-      _processMessage(
-        message: message,
-        ledgerId: ledgerId,
-        allowsExplicitMemory: allowsExplicitMemory,
-        readOnly: readOnly,
-        context: context,
-        l10n: l10n,
-        conversationId: conversationId,
-        authorization: _createAuthorization(),
-      );
+      _withTextProvider(() => _processMessage(
+            message: message,
+            ledgerId: ledgerId,
+            allowsExplicitMemory: allowsExplicitMemory,
+            readOnly: readOnly,
+            context: context,
+            l10n: l10n,
+            conversationId: conversationId,
+            authorization: _createAuthorization(),
+          ));
 
   /// Emits live model text and the lifecycle of each locally executed tool.
   /// The completed event is always last, including safe error responses.
@@ -195,19 +198,19 @@ final class AgentAppFacade {
           cancellation: cancellation,
         );
         try {
-          final response = await _processMessage(
-            message: message,
-            ledgerId: ledgerId,
-            allowsExplicitMemory: allowsExplicitMemory,
-            readOnly: readOnly,
-            context: context,
-            l10n: l10n,
-            conversationId: conversationId,
-            authorization: authorization,
-            emit: emit,
-            cancellationToken: cancellation,
-            providedRunId: activeRunId,
-          );
+          final response = await _withTextProvider(() => _processMessage(
+                message: message,
+                ledgerId: ledgerId,
+                allowsExplicitMemory: allowsExplicitMemory,
+                readOnly: readOnly,
+                context: context,
+                l10n: l10n,
+                conversationId: conversationId,
+                authorization: authorization,
+                emit: emit,
+                cancellationToken: cancellation,
+                providedRunId: activeRunId,
+              ));
           emit(AgentRunCompletedEvent(response));
         } catch (error, stackTrace) {
           if (!canceled) controller.addError(error, stackTrace);
@@ -227,6 +230,9 @@ final class AgentAppFacade {
     return controller.stream;
   }
 
+  Future<T> _withTextProvider<T>(Future<T> Function() run) =>
+      _usesSelectedProvider ? AIProviderManager.withTextProvider(run) : run();
+
   _RunAuthorization _createAuthorization({
     void Function(AgentRunEvent event)? emit,
   }) {
@@ -239,6 +245,11 @@ final class AgentAppFacade {
           : (request) {
               _pendingAuthorizations[request.authorizationId] =
                   authorization.broker;
+              if (AIProviderManager.isOnDeviceTextRequest() &&
+                  request.toolName == 'record_transaction_from_text') {
+                logger
+                    .onDeviceAi(OnDeviceAiLogEvent.awaitingRecordConfirmation);
+              }
               logger.info(
                   'AgentCore', '工具等待用户授权', authorization._requestLogData);
               emit(AgentToolAuthorizationRequestedEvent(request));
@@ -373,7 +384,11 @@ final class AgentAppFacade {
       'runId': runId,
       'tools': toolSelection.names.toList()..sort(),
     });
-    var bufferQueryText = false;
+    final onDevice = AIProviderManager.isOnDeviceTextRequest();
+    // The local transport emits a complete reply in one delta. Publish it
+    // only after checking the local tool result so a false receipt never
+    // appears in the chat while the run is finishing.
+    var bufferQueryText = onDevice;
     var request = AgentRequest(
       text: message,
       scope: scope,
@@ -506,13 +521,12 @@ final class AgentAppFacade {
             !{'ambiguous', 'unmatched'}.contains(data['matchStatus']),
         completesRequest: (call, data) =>
             call.name == 'record_transaction_from_text' &&
-            (data['error'] == 'category_choice_required' ||
-                (call.arguments['receiptOnly'] == true &&
+            call.arguments['receiptOnly'] == true &&
                     data['success'] == true &&
                     RegExp(r'\d+(?:\.\d+)?').allMatches(message).length == 1 &&
                     !RegExp(r'[？?，,；;\n×*]|顺便|順便|另外|算|分析|对比|對比|how much|also|compare|calculate',
                             caseSensitive: false)
-                        .hasMatch(message))),
+                        .hasMatch(message),
         validateToolCall: (request, call) {
           final issue = LedgerQueryCallValidator.validate(request, call);
           if (issue != null) bufferQueryText = true;
@@ -567,6 +581,11 @@ final class AgentAppFacade {
         'finalText': result.text,
       });
 
+      if (onDevice &&
+          localTools.savedRecord == null &&
+          _recordSuccessClaim.hasMatch(result.text)) {
+        return _unverifiedRecordResponse(runId, l10n);
+      }
       final baseResponse = _responseFor(result, localTools, l10n);
       if (suggestionEvidence.isEmpty &&
           result.executedCalls.isNotEmpty &&
@@ -583,8 +602,7 @@ final class AgentAppFacade {
       }
       final canSuggest =
           (baseResponse.type == 'text' || baseResponse.type == 'bill_card') &&
-              !localTools.needsCategoryChoice &&
-              result.terminationReason == AgentRunTerminationReason.completed &&
+                            result.terminationReason == AgentRunTerminationReason.completed &&
               result.deniedCalls.isEmpty &&
               failedToolAudits.isEmpty;
       final recent = requestContext['recentMessages'];
@@ -644,8 +662,7 @@ final class AgentAppFacade {
       await _memoryRepository.finishRun(
           runId: runId,
           status: blocked.isEmpty &&
-                  !localTools.needsCategoryChoice &&
-                  (localTools.savedRecord?.failedCount ?? 0) == 0
+                                    (localTools.savedRecord?.failedCount ?? 0) == 0
               ? 'completed'
               : 'partial');
       return AgentChatResponse(runId: runId, response: response);
@@ -699,10 +716,25 @@ final class AgentAppFacade {
         status: 'failed',
         errorMessage: 'agent_run_failed',
       );
+      final strings = l10n ?? resolveAppLocalizations(null);
+      final code = error is AIException ? error.code : null;
+      final message = switch (code) {
+        AIExceptionCode.localModelUnavailable => strings.aiOnDeviceRecovery,
+        AIExceptionCode.localContextTooLong => strings.aiOnDeviceContextTooLong,
+        AIExceptionCode.localModelTimedOut => strings.aiOnDeviceTimedOut,
+        AIExceptionCode.localModelFailed => strings.aiOnDeviceFailed,
+        AIExceptionCode.cloudConsentRequired => strings.aiCloudConsentRequired,
+        _ => strings.agentRunFailed,
+      };
       return AgentChatResponse(
         runId: runId,
-        response: retainEvidence(AIResponse.error(l10n?.agentRunFailed ??
-            resolveAppLocalizations(null).agentRunFailed)),
+        response: retainEvidence(AIResponse.error(
+          message,
+          action: code == AIExceptionCode.localModelUnavailable ||
+                  code == AIExceptionCode.cloudConsentRequired
+              ? AIResponseAction.openProviderSettings
+              : null,
+        )),
       );
     }
   }
@@ -793,13 +825,41 @@ final class AgentAppFacade {
           (decoded['answer'] as String).trim().isEmpty) {
         return null;
       }
+      final answer = (decoded['answer'] as String).trim();
+      if (AIProviderManager.isOnDeviceTextRequest() &&
+          _recordSuccessClaim.hasMatch(answer)) {
+        return _unverifiedRecordResponse(runId, l10n);
+      }
       await _memoryRepository.finishRun(runId: runId, status: 'completed');
-      return AgentChatResponse(
-          runId: runId,
-          response: AIResponse.text((decoded['answer'] as String).trim()));
+      return AgentChatResponse(runId: runId, response: AIResponse.text(answer));
     } on Object {
       return null;
     }
+  }
+
+  static final _recordSuccessClaim = RegExp(
+    r'[记記][账帳]成功|[入][账帳]成功|'
+    r'已(?:经|經)?(?:为你|為你|帮你|幫你)?(?:成功)?'
+    r'(?:[记記][账帳]|入[账帳]|[记記](?:下|了(?:一|这|這)[笔筆])|'
+    r'(?:保存|[记記][录錄])(?:了)?(?:[账帳][单單]|这笔|這筆|到[账帳]本))|'
+    r'(?:这笔|這筆|[账帳][单單])已(?:经|經)?(?:保存|入[账帳])|'
+    r'\b(?:successfully (?:recorded|saved|logged)|'
+    r'(?:recorded|saved|logged) (?:your|the|this) (?:transaction|expense|income))\b',
+    caseSensitive: false,
+  );
+
+  Future<AgentChatResponse> _unverifiedRecordResponse(
+      String runId, AppLocalizations? l10n) async {
+    logger.onDeviceAi(OnDeviceAiLogEvent.unverifiedRecordReply);
+    await _memoryRepository.finishRun(
+        runId: runId,
+        status: 'failed',
+        errorMessage: 'unverified_record_reply');
+    return AgentChatResponse(
+      runId: runId,
+      response: AIResponse.error(
+          (l10n ?? resolveAppLocalizations(null)).agentRecordNotSaved),
+    );
   }
 
   Future<void> _loadConversationHistory({
@@ -922,6 +982,12 @@ final class AgentAppFacade {
           },
           onFinished: (call, result, error) {
             if (error == null && result != null) onResult(call, result);
+            if (AIProviderManager.isOnDeviceTextRequest() &&
+                call.name == 'record_transaction_from_text') {
+              logger.onDeviceAi(result?['success'] == true
+                  ? OnDeviceAiLogEvent.recordSaved
+                  : OnDeviceAiLogEvent.recordIncomplete);
+            }
             final data = {
               'runId': runId,
               'callId': call.id,
@@ -1015,11 +1081,6 @@ final class AgentAppFacade {
     for (final call in result.executedCalls) {
       if (call.name != 'record_transaction_from_text') continue;
       final recorded = tools.recordResultFor(call);
-      if (recorded?.categoryChoice case final choice?) {
-        final l = l10n ?? resolveAppLocalizations(null);
-        return AIResponse.text(l.agentRecordChooseSubcategory(
-            choice.parent, choice.choices.join(' / ')));
-      }
       if (recorded == null || !recorded.success) {
         return AIResponse.text(
           l10n?.agentRecordIncomplete ??
@@ -1206,6 +1267,11 @@ final class _RunAuthorization
       return const AgentPolicyDecision.deny('用户未授权此操作。');
     }
     final decision = await _policy.decide(request, call);
+    if (AIProviderManager.isOnDeviceTextRequest() &&
+        call.name == 'record_transaction_from_text' &&
+        (!decision.isAllowed || _canceled)) {
+      logger.onDeviceAi(OnDeviceAiLogEvent.recordDenied);
+    }
     if (_currentRequest != null) {
       logger.info('AgentCore', '工具授权决定已完成', {
         ..._requestLogData,

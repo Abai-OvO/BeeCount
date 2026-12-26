@@ -1,7 +1,7 @@
 /// 按分类记忆账户 — 共享查询管线（交易编辑器 / 周期记账模板 / 记账卡片共用）。
 ///
 /// 流程：开关早退 → 分类子树 / 共享账本 override 展开 → 使用统计（仓储按
-/// 次数+最近使用排序）→ 逐条校验（共享视角 / 隐藏 / 币种 / 估值账户）→
+/// 次数+最近使用排序）→ 逐条校验（共享视角 / 隐藏 / 币种）→
 /// 候选顺序。上层语义：统计第一名默认选中；统计为空时回退全局默认账户
 /// （[defaultAccountForKind]）。
 library;
@@ -14,7 +14,6 @@ import '../data/repositories/local/local_repository.dart';
 import '../providers/database_providers.dart';
 import '../providers/ui_state_providers.dart';
 import '../services/system/logger_service.dart';
-import 'account_type_utils.dart';
 import 'shared_ledger_picker_filter.dart';
 
 /// 分类范围：主表正 id 或共享账本 synthetic(syncId) 二选一。
@@ -32,8 +31,7 @@ class CategoryScope {
 /// - P1-1 防御层：共享账本 Editor 视角下正 id 是 Editor 私人账户，必然不在
 ///   选择器候选里（那里只列 mirror synthetic 账户），整行丢弃 —— 否则会
 ///   「默认选中列表里没有的账户」，一键保存把交易写进私人账户并同步错位；
-/// - 隐藏 / 币种不符 / 估值账户（P2-1，investment/insurance/loan 等不可记账）
-///   跳过，由后续候选顺延；
+/// - 隐藏 / 币种不符跳过，由后续候选顺延；
 /// - 正 id 走 [accountsByIds] 批量预取（P1-2：一次 IN 查询替代逐条 PK）；
 ///   synthetic 行走 [currencyByAnyId] 逐条查，由 [maxResults] 早停兜住次数。
 Future<List<int>> resolveCategoryAccountOrder({
@@ -66,7 +64,6 @@ Future<List<int>> resolveCategoryAccountOrder({
       if (isEditorInShared) continue;
       final account = accountsById[entry.accountId];
       if (account == null || account.hidden) continue;
-      if (!isTradableType(account.type)) continue;
       if (account.currency.toUpperCase() != wanted) continue;
     } else {
       final currency = await currencyByAnyId(entry.accountId);

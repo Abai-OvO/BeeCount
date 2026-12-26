@@ -12,6 +12,7 @@ mixin _RecurringEditorActions on ConsumerState<RecurringEditorControls> {
   int? _dayOfMonth;
   Category? _selectedCategory;
   int? _selectedAccountId, _selectedToAccountId, _selectedLedgerId;
+  Set<int>? _tagIds;
   late bool _enabled;
   bool _hasAttemptedSave = false, _saving = false, _initializing = true;
   bool _accountHidden = false, _toAccountHidden = false;
@@ -278,11 +279,37 @@ mixin _RecurringEditorActions on ConsumerState<RecurringEditorControls> {
       currentLedgerId: _selectedLedgerId,
     );
 
-    if (selected != null && mounted) {
+    if (selected != null && mounted && selected != _selectedLedgerId) {
       setState(() {
         _selectedLedgerId = selected;
+        _tagIds = {};
       });
       await _loadLedgerCurrency();
+    }
+  }
+
+  List<Tag> _selectedTags(List<Tag> options) {
+    final chosen = _tagIds;
+    final original = widget.recurring?.tagSyncIds.toSet() ?? const <String>{};
+    return options
+        .where(
+            (tag) => chosen?.contains(tag.id) ?? original.contains(tag.syncId))
+        .toList();
+  }
+
+  Future<void> _selectTags(List<Tag> options) async {
+    final ledgerId = _selectedLedgerId;
+    final color = Theme.of(context).colorScheme.primary;
+    final chosen = await showRecurringTagPicker(
+      context,
+      tags: [
+        for (final tag in options)
+          BeeTagData('${tag.id}', tag.name, tagDetailColor(tag.color, color)),
+      ],
+      selected: _selectedTags(options).map((tag) => '${tag.id}').toSet(),
+    );
+    if (chosen != null && mounted && ledgerId == _selectedLedgerId) {
+      setState(() => _tagIds = chosen.map(int.parse).toSet());
     }
   }
 
@@ -318,6 +345,7 @@ mixin _RecurringEditorActions on ConsumerState<RecurringEditorControls> {
       context,
       type: _type,
       currentCategoryId: _selectedCategory?.id,
+      includeParentCategories: true,
     );
 
     if (selected != null && mounted) {
@@ -393,39 +421,84 @@ mixin _RecurringEditorActions on ConsumerState<RecurringEditorControls> {
       accounts = accounts.where((a) => a.id != _selectedAccountId).toList();
     }
 
+    final localIds = accounts.where((a) => a.id >= 0).map((a) => a.id).toList();
+    final balances = localIds.isEmpty
+        ? const <int, double>{}
+        : await repo.getAccountBalancesBatch(accountIds: localIds);
+
     if (!mounted) return;
 
+    final l = AppLocalizations.of(context);
+    final hideAmounts = ref.read(hideAmountsProvider);
     final title = isFromAccount
-        ? (_type == 'transfer'
-            ? AppLocalizations.of(context).transferFromAccount
-            : AppLocalizations.of(context).accountSelectTitle)
-        : AppLocalizations.of(context).transferToAccount;
+        ? (_type == 'transfer' ? l.transferFromAccount : l.accountSelectTitle)
+        : l.transferToAccount;
+    final currentSelectedId =
+        isFromAccount ? _selectedAccountId : _selectedToAccountId;
 
-    final selected = await showBeeDialog<int?>(
+    final byGroup = <AccountGroup, List<Account>>{
+      for (final g in AccountGroup.values) g: <Account>[],
+    };
+    for (final a in accounts) {
+      byGroup[getAccountGroup(a.type)]!.add(a);
+    }
+
+    final choices = <BeeAccountChoice>[];
+    for (final group in AccountGroup.values) {
+      final groupAccounts = byGroup[group]!;
+      if (groupAccounts.isEmpty) continue;
+      final groupTitle = getAccountGroupLabel(context, group);
+      final groupColor = getAccountGroupColor(group);
+      for (final a in groupAccounts) {
+        final isSharedSynthetic = a.id < 0;
+        final bal = balances[a.id];
+        final balanceText = isSharedSynthetic
+            ? ''
+            : hideAmounts
+                ? '••••'
+                : bal == null
+                    ? ''
+                    : '${bal < 0 ? '-' : ''}${getCurrencySymbol(a.currency)}${bal.abs().toStringAsFixed(2)}';
+        final detailParts = <String>[
+          getAccountTypeLabel(context, a.type),
+          if (a.excludeFromTotal) l.accountExcludedTag,
+          if (isSharedSynthetic) l.accountSharedBalanceHidden,
+        ];
+        choices.add(BeeAccountChoice(
+          id: '${a.id}',
+          name: a.name,
+          currency: a.currency,
+          balance: balanceText,
+          detail: detailParts.join(' · '),
+          icon: AccountTypeIcon(type: a.type, size: 24),
+          groupId: group.name,
+          groupTitle: groupTitle,
+          groupColor: groupColor,
+          groupInitiallyExpanded: true,
+        ));
+      }
+    }
+
+    const unsetSentinel = '__unset__';
+    final selectedStr = await showBeeSheet<String?>(
       context,
       title: title,
-      child: SizedBox(
-        width: double.maxFinite,
-        child: accounts.isEmpty && _type == 'transfer' && !isFromAccount
-            ? Text(AppLocalizations.of(context).commonEmpty)
-            : Column(mainAxisSize: MainAxisSize.min, children: [
-                if (_type != 'transfer' || isFromAccount)
-                  BeeMenuRow(
-                      title: AppLocalizations.of(context).accountNone,
-                      onTap: () => Navigator.of(context).pop(null)),
-                for (final account in accounts)
-                  BeeMenuRow(
-                      title: account.name,
-                      selected: account.id ==
-                          (isFromAccount
-                              ? _selectedAccountId
-                              : _selectedToAccountId),
-                      onTap: () => Navigator.of(context).pop(account.id)),
-              ]),
+      child: BeeAccountPicker(
+        accounts: choices,
+        currency: currency,
+        filterByCurrency: false,
+        allowUnset: _type != 'transfer',
+        selected: currentSelectedId?.toString(),
+        searchLabel: l.commonSearch,
+        emptyLabel: l.commonEmpty,
+        unsetLabel: l.accountNone,
+        onSelected: (id) => Navigator.of(context).pop(id ?? unsetSentinel),
       ),
     );
 
-    if (!mounted) return;
+    if (!mounted || selectedStr == null) return;
+    final selected =
+        selectedStr == unsetSentinel ? null : int.tryParse(selectedStr);
     setState(() {
       if (isFromAccount) {
         _selectedAccountId = selected;
@@ -504,6 +577,7 @@ mixin _RecurringEditorActions on ConsumerState<RecurringEditorControls> {
           lastGeneratedDate: null,
           updateLastGeneratedDate: shouldResetCursor,
           currencyCode: _currencyCode,
+          tagIds: _tagIds?.toList(),
         );
       } else {
         await repo.addRecurringTransaction(
@@ -522,12 +596,13 @@ mixin _RecurringEditorActions on ConsumerState<RecurringEditorControls> {
           startDate: normalizedStart,
           endDate: normalizedEnd,
           currencyCode: _currencyCode,
+          tagIds: _tagIds?.toList(),
         );
       }
 
       if (_enabled) {
-        final generatedLedgers = await RecurringTransactionService
-            .generatePendingTransactionsStatic(
+        final generatedLedgers =
+            await RecurringTransactionService.generatePendingTransactionsStatic(
           repository: repo,
           rescanIfBusy: true,
         );
