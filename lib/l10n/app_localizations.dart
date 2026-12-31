@@ -7272,6 +7272,12 @@ abstract class AppLocalizations {
   /// **'Day of Month'**
   String get recurringTransactionDayOfMonth;
 
+  /// No description provided for @recurringTransactionTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing Time'**
+  String get recurringTransactionTime;
+
   /// No description provided for @recurringTransactionStartDate.
   ///
   /// In en, this message translates to:

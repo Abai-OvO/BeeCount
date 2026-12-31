@@ -17,6 +17,9 @@ abstract class RecurringTransactionRepository {
   ///
   /// [currencyCode] v32(issue #444)模板币种(ISO,大小写不敏感)。
   /// null = 账本本位币;挂了账户时生成仍以账户币种为准(账户内不混币)。
+  ///
+  /// [timeHour]/[timeMinute] v41 生成账单的记账时刻(0-23/0-59)。
+  /// null = 未设置,生成账单沿用 00:00;排期与防重仍按自然日,不受时刻影响。
   Future<int> addRecurringTransaction({
     required int ledgerId,
     required String type,
@@ -35,6 +38,8 @@ abstract class RecurringTransactionRepository {
     bool enabled = true,
     String? currencyCode,
     List<int>? tagIds,
+    int? timeHour,
+    int? timeMinute,
   });
 
   /// 更新周期记账
@@ -43,6 +48,8 @@ abstract class RecurringTransactionRepository {
   ///
   /// [updateLastGeneratedDate] 默认为 false，保留既有 `lastGeneratedDate` 执行游标；
   /// 仅当显式传 true 时才将 `lastGeneratedDate` 更新为传入值（可为 null 以重置）。
+  ///
+  /// [timeHour]/[timeMinute] v41 生成账单的记账时刻；null = 未设置(00:00)。
   Future<void> updateRecurringTransaction({
     required int id,
     required int ledgerId,
@@ -64,6 +71,8 @@ abstract class RecurringTransactionRepository {
     bool updateLastGeneratedDate = false,
     String? currencyCode,
     List<int>? tagIds,
+    int? timeHour,
+    int? timeMinute,
   });
 
   /// 删除周期记账

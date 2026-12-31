@@ -3872,6 +3872,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get recurringTransactionDayOfMonth => '매월 날짜';
 
   @override
+  String get recurringTransactionTime => 'Billing Time';
+
+  @override
   String get recurringTransactionStartDate => '시작일';
 
   @override

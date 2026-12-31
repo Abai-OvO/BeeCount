@@ -39,7 +39,9 @@ class _Repository extends LocalRepository {
       DateTime? endDate,
       bool enabled = true,
       String? currencyCode,
-      List<int>? tagIds}) async {
+      List<int>? tagIds,
+      int? timeHour,
+      int? timeMinute}) async {
     if (addGate != null) await addGate!.future;
     return super.addRecurringTransaction(
         ledgerId: ledgerId,
@@ -58,7 +60,9 @@ class _Repository extends LocalRepository {
         endDate: endDate,
         enabled: enabled,
         currencyCode: currencyCode,
-        tagIds: tagIds);
+        tagIds: tagIds,
+        timeHour: timeHour,
+        timeMinute: timeMinute);
   }
 }
 

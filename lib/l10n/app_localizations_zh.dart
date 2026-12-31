@@ -3860,6 +3860,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get recurringTransactionDayOfMonth => '每月第几天';
 
   @override
+  String get recurringTransactionTime => '记账时间';
+
+  @override
   String get recurringTransactionStartDate => '开始日期';
 
   @override
@@ -15936,6 +15939,9 @@ class AppLocalizationsZhTw extends AppLocalizationsZh {
 
   @override
   String get recurringTransactionDayOfMonth => '每月第幾天';
+
+  @override
+  String get recurringTransactionTime => '記帳時間';
 
   @override
   String get recurringTransactionStartDate => '開始日期';

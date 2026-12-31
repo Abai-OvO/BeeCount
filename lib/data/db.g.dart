@@ -3106,6 +3106,18 @@ class $RecurringTransactionsTable extends RecurringTransactions
   late final GeneratedColumn<DateTime> lastGeneratedDate =
       GeneratedColumn<DateTime>('last_generated_date', aliasedName, true,
           type: DriftSqlType.dateTime, requiredDuringInsert: false);
+  static const VerificationMeta _timeHourMeta =
+      const VerificationMeta('timeHour');
+  @override
+  late final GeneratedColumn<int> timeHour = GeneratedColumn<int>(
+      'time_hour', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _timeMinuteMeta =
+      const VerificationMeta('timeMinute');
+  @override
+  late final GeneratedColumn<int> timeMinute = GeneratedColumn<int>(
+      'time_minute', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
   static const VerificationMeta _enabledMeta =
       const VerificationMeta('enabled');
   @override
@@ -3156,6 +3168,8 @@ class $RecurringTransactionsTable extends RecurringTransactions
         startDate,
         endDate,
         lastGeneratedDate,
+        timeHour,
+        timeMinute,
         enabled,
         createdAt,
         updatedAt
@@ -3292,6 +3306,16 @@ class $RecurringTransactionsTable extends RecurringTransactions
           lastGeneratedDate.isAcceptableOrUnknown(
               data['last_generated_date']!, _lastGeneratedDateMeta));
     }
+    if (data.containsKey('time_hour')) {
+      context.handle(_timeHourMeta,
+          timeHour.isAcceptableOrUnknown(data['time_hour']!, _timeHourMeta));
+    }
+    if (data.containsKey('time_minute')) {
+      context.handle(
+          _timeMinuteMeta,
+          timeMinute.isAcceptableOrUnknown(
+              data['time_minute']!, _timeMinuteMeta));
+    }
     if (data.containsKey('enabled')) {
       context.handle(_enabledMeta,
           enabled.isAcceptableOrUnknown(data['enabled']!, _enabledMeta));
@@ -3357,6 +3381,10 @@ class $RecurringTransactionsTable extends RecurringTransactions
           .read(DriftSqlType.dateTime, data['${effectivePrefix}end_date']),
       lastGeneratedDate: attachedDatabase.typeMapping.read(
           DriftSqlType.dateTime, data['${effectivePrefix}last_generated_date']),
+      timeHour: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}time_hour']),
+      timeMinute: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}time_minute']),
       enabled: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}enabled'])!,
       createdAt: attachedDatabase.typeMapping
@@ -3401,6 +3429,11 @@ class RecurringTransaction extends DataClass
   final DateTime startDate;
   final DateTime? endDate;
   final DateTime? lastGeneratedDate;
+
+  /// v41 周期账单记账时间(issue:默认00:00):生成账单的 happenedAt 时刻。
+  /// NULL = 未设置,沿用存量 00:00 语义;排期与防重仍按自然日,不受时刻影响。
+  final int? timeHour;
+  final int? timeMinute;
   final bool enabled;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -3427,6 +3460,8 @@ class RecurringTransaction extends DataClass
       required this.startDate,
       this.endDate,
       this.lastGeneratedDate,
+      this.timeHour,
+      this.timeMinute,
       required this.enabled,
       required this.createdAt,
       required this.updatedAt});
@@ -3484,6 +3519,12 @@ class RecurringTransaction extends DataClass
     }
     if (!nullToAbsent || lastGeneratedDate != null) {
       map['last_generated_date'] = Variable<DateTime>(lastGeneratedDate);
+    }
+    if (!nullToAbsent || timeHour != null) {
+      map['time_hour'] = Variable<int>(timeHour);
+    }
+    if (!nullToAbsent || timeMinute != null) {
+      map['time_minute'] = Variable<int>(timeMinute);
     }
     map['enabled'] = Variable<bool>(enabled);
     map['created_at'] = Variable<DateTime>(createdAt);
@@ -3543,6 +3584,12 @@ class RecurringTransaction extends DataClass
       lastGeneratedDate: lastGeneratedDate == null && nullToAbsent
           ? const Value.absent()
           : Value(lastGeneratedDate),
+      timeHour: timeHour == null && nullToAbsent
+          ? const Value.absent()
+          : Value(timeHour),
+      timeMinute: timeMinute == null && nullToAbsent
+          ? const Value.absent()
+          : Value(timeMinute),
       enabled: Value(enabled),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -3578,6 +3625,8 @@ class RecurringTransaction extends DataClass
       endDate: serializer.fromJson<DateTime?>(json['endDate']),
       lastGeneratedDate:
           serializer.fromJson<DateTime?>(json['lastGeneratedDate']),
+      timeHour: serializer.fromJson<int?>(json['timeHour']),
+      timeMinute: serializer.fromJson<int?>(json['timeMinute']),
       enabled: serializer.fromJson<bool>(json['enabled']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -3609,6 +3658,8 @@ class RecurringTransaction extends DataClass
       'startDate': serializer.toJson<DateTime>(startDate),
       'endDate': serializer.toJson<DateTime?>(endDate),
       'lastGeneratedDate': serializer.toJson<DateTime?>(lastGeneratedDate),
+      'timeHour': serializer.toJson<int?>(timeHour),
+      'timeMinute': serializer.toJson<int?>(timeMinute),
       'enabled': serializer.toJson<bool>(enabled),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -3638,6 +3689,8 @@ class RecurringTransaction extends DataClass
           DateTime? startDate,
           Value<DateTime?> endDate = const Value.absent(),
           Value<DateTime?> lastGeneratedDate = const Value.absent(),
+          Value<int?> timeHour = const Value.absent(),
+          Value<int?> timeMinute = const Value.absent(),
           bool? enabled,
           DateTime? createdAt,
           DateTime? updatedAt}) =>
@@ -3674,6 +3727,8 @@ class RecurringTransaction extends DataClass
         lastGeneratedDate: lastGeneratedDate.present
             ? lastGeneratedDate.value
             : this.lastGeneratedDate,
+        timeHour: timeHour.present ? timeHour.value : this.timeHour,
+        timeMinute: timeMinute.present ? timeMinute.value : this.timeMinute,
         enabled: enabled ?? this.enabled,
         createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt ?? this.updatedAt,
@@ -3719,6 +3774,9 @@ class RecurringTransaction extends DataClass
       lastGeneratedDate: data.lastGeneratedDate.present
           ? data.lastGeneratedDate.value
           : this.lastGeneratedDate,
+      timeHour: data.timeHour.present ? data.timeHour.value : this.timeHour,
+      timeMinute:
+          data.timeMinute.present ? data.timeMinute.value : this.timeMinute,
       enabled: data.enabled.present ? data.enabled.value : this.enabled,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
@@ -3750,6 +3808,8 @@ class RecurringTransaction extends DataClass
           ..write('startDate: $startDate, ')
           ..write('endDate: $endDate, ')
           ..write('lastGeneratedDate: $lastGeneratedDate, ')
+          ..write('timeHour: $timeHour, ')
+          ..write('timeMinute: $timeMinute, ')
           ..write('enabled: $enabled, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -3781,6 +3841,8 @@ class RecurringTransaction extends DataClass
         startDate,
         endDate,
         lastGeneratedDate,
+        timeHour,
+        timeMinute,
         enabled,
         createdAt,
         updatedAt
@@ -3811,6 +3873,8 @@ class RecurringTransaction extends DataClass
           other.startDate == this.startDate &&
           other.endDate == this.endDate &&
           other.lastGeneratedDate == this.lastGeneratedDate &&
+          other.timeHour == this.timeHour &&
+          other.timeMinute == this.timeMinute &&
           other.enabled == this.enabled &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -3840,6 +3904,8 @@ class RecurringTransactionsCompanion
   final Value<DateTime> startDate;
   final Value<DateTime?> endDate;
   final Value<DateTime?> lastGeneratedDate;
+  final Value<int?> timeHour;
+  final Value<int?> timeMinute;
   final Value<bool> enabled;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -3866,6 +3932,8 @@ class RecurringTransactionsCompanion
     this.startDate = const Value.absent(),
     this.endDate = const Value.absent(),
     this.lastGeneratedDate = const Value.absent(),
+    this.timeHour = const Value.absent(),
+    this.timeMinute = const Value.absent(),
     this.enabled = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -3893,6 +3961,8 @@ class RecurringTransactionsCompanion
     required DateTime startDate,
     this.endDate = const Value.absent(),
     this.lastGeneratedDate = const Value.absent(),
+    this.timeHour = const Value.absent(),
+    this.timeMinute = const Value.absent(),
     this.enabled = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -3924,6 +3994,8 @@ class RecurringTransactionsCompanion
     Expression<DateTime>? startDate,
     Expression<DateTime>? endDate,
     Expression<DateTime>? lastGeneratedDate,
+    Expression<int>? timeHour,
+    Expression<int>? timeMinute,
     Expression<bool>? enabled,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -3951,6 +4023,8 @@ class RecurringTransactionsCompanion
       if (startDate != null) 'start_date': startDate,
       if (endDate != null) 'end_date': endDate,
       if (lastGeneratedDate != null) 'last_generated_date': lastGeneratedDate,
+      if (timeHour != null) 'time_hour': timeHour,
+      if (timeMinute != null) 'time_minute': timeMinute,
       if (enabled != null) 'enabled': enabled,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -3980,6 +4054,8 @@ class RecurringTransactionsCompanion
       Value<DateTime>? startDate,
       Value<DateTime?>? endDate,
       Value<DateTime?>? lastGeneratedDate,
+      Value<int?>? timeHour,
+      Value<int?>? timeMinute,
       Value<bool>? enabled,
       Value<DateTime>? createdAt,
       Value<DateTime>? updatedAt}) {
@@ -4006,6 +4082,8 @@ class RecurringTransactionsCompanion
       startDate: startDate ?? this.startDate,
       endDate: endDate ?? this.endDate,
       lastGeneratedDate: lastGeneratedDate ?? this.lastGeneratedDate,
+      timeHour: timeHour ?? this.timeHour,
+      timeMinute: timeMinute ?? this.timeMinute,
       enabled: enabled ?? this.enabled,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -4081,6 +4159,12 @@ class RecurringTransactionsCompanion
     if (lastGeneratedDate.present) {
       map['last_generated_date'] = Variable<DateTime>(lastGeneratedDate.value);
     }
+    if (timeHour.present) {
+      map['time_hour'] = Variable<int>(timeHour.value);
+    }
+    if (timeMinute.present) {
+      map['time_minute'] = Variable<int>(timeMinute.value);
+    }
     if (enabled.present) {
       map['enabled'] = Variable<bool>(enabled.value);
     }
@@ -4118,6 +4202,8 @@ class RecurringTransactionsCompanion
           ..write('startDate: $startDate, ')
           ..write('endDate: $endDate, ')
           ..write('lastGeneratedDate: $lastGeneratedDate, ')
+          ..write('timeHour: $timeHour, ')
+          ..write('timeMinute: $timeMinute, ')
           ..write('enabled: $enabled, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -17223,6 +17309,8 @@ typedef $$RecurringTransactionsTableCreateCompanionBuilder
   required DateTime startDate,
   Value<DateTime?> endDate,
   Value<DateTime?> lastGeneratedDate,
+  Value<int?> timeHour,
+  Value<int?> timeMinute,
   Value<bool> enabled,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
@@ -17251,6 +17339,8 @@ typedef $$RecurringTransactionsTableUpdateCompanionBuilder
   Value<DateTime> startDate,
   Value<DateTime?> endDate,
   Value<DateTime?> lastGeneratedDate,
+  Value<int?> timeHour,
+  Value<int?> timeMinute,
   Value<bool> enabled,
   Value<DateTime> createdAt,
   Value<DateTime> updatedAt,
@@ -17335,6 +17425,12 @@ class $$RecurringTransactionsTableFilterComposer
   ColumnFilters<DateTime> get lastGeneratedDate => $composableBuilder(
       column: $table.lastGeneratedDate,
       builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get timeHour => $composableBuilder(
+      column: $table.timeHour, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get timeMinute => $composableBuilder(
+      column: $table.timeMinute, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<bool> get enabled => $composableBuilder(
       column: $table.enabled, builder: (column) => ColumnFilters(column));
@@ -17427,6 +17523,12 @@ class $$RecurringTransactionsTableOrderingComposer
       column: $table.lastGeneratedDate,
       builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get timeHour => $composableBuilder(
+      column: $table.timeHour, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get timeMinute => $composableBuilder(
+      column: $table.timeMinute, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<bool> get enabled => $composableBuilder(
       column: $table.enabled, builder: (column) => ColumnOrderings(column));
 
@@ -17512,6 +17614,12 @@ class $$RecurringTransactionsTableAnnotationComposer
   GeneratedColumn<DateTime> get lastGeneratedDate => $composableBuilder(
       column: $table.lastGeneratedDate, builder: (column) => column);
 
+  GeneratedColumn<int> get timeHour =>
+      $composableBuilder(column: $table.timeHour, builder: (column) => column);
+
+  GeneratedColumn<int> get timeMinute => $composableBuilder(
+      column: $table.timeMinute, builder: (column) => column);
+
   GeneratedColumn<bool> get enabled =>
       $composableBuilder(column: $table.enabled, builder: (column) => column);
 
@@ -17575,6 +17683,8 @@ class $$RecurringTransactionsTableTableManager extends RootTableManager<
             Value<DateTime> startDate = const Value.absent(),
             Value<DateTime?> endDate = const Value.absent(),
             Value<DateTime?> lastGeneratedDate = const Value.absent(),
+            Value<int?> timeHour = const Value.absent(),
+            Value<int?> timeMinute = const Value.absent(),
             Value<bool> enabled = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
@@ -17602,6 +17712,8 @@ class $$RecurringTransactionsTableTableManager extends RootTableManager<
             startDate: startDate,
             endDate: endDate,
             lastGeneratedDate: lastGeneratedDate,
+            timeHour: timeHour,
+            timeMinute: timeMinute,
             enabled: enabled,
             createdAt: createdAt,
             updatedAt: updatedAt,
@@ -17629,6 +17741,8 @@ class $$RecurringTransactionsTableTableManager extends RootTableManager<
             required DateTime startDate,
             Value<DateTime?> endDate = const Value.absent(),
             Value<DateTime?> lastGeneratedDate = const Value.absent(),
+            Value<int?> timeHour = const Value.absent(),
+            Value<int?> timeMinute = const Value.absent(),
             Value<bool> enabled = const Value.absent(),
             Value<DateTime> createdAt = const Value.absent(),
             Value<DateTime> updatedAt = const Value.absent(),
@@ -17656,6 +17770,8 @@ class $$RecurringTransactionsTableTableManager extends RootTableManager<
             startDate: startDate,
             endDate: endDate,
             lastGeneratedDate: lastGeneratedDate,
+            timeHour: timeHour,
+            timeMinute: timeMinute,
             enabled: enabled,
             createdAt: createdAt,
             updatedAt: updatedAt,

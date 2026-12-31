@@ -1580,6 +1580,7 @@
   "recurringTransactionYearly": "每年",
   "recurringTransactionInterval": "间隔",
   "recurringTransactionDayOfMonth": "每月第几天",
+  "recurringTransactionTime": "记账时间",
   "recurringTransactionStartDate": "开始日期",
   "recurringTransactionEndDate": "结束日期",
   "recurringTransactionNoEndDate": "永久周期",

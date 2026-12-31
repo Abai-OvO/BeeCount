@@ -1862,6 +1862,7 @@
   "recurringTransactionYearly": "Yearly",
   "recurringTransactionInterval": "Interval",
   "recurringTransactionDayOfMonth": "Day of Month",
+  "recurringTransactionTime": "Billing Time",
   "recurringTransactionStartDate": "Start Date",
   "recurringTransactionEndDate": "End Date",
   "recurringTransactionNoEndDate": "Perpetual",

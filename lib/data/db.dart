@@ -196,6 +196,11 @@ class RecurringTransactions extends Table {
   DateTimeColumn get lastGeneratedDate =>
       dateTime().nullable()(); // 最后一次生成交易的日期
 
+  /// v41 周期账单记账时间(issue:默认00:00):生成账单的 happenedAt 时刻。
+  /// NULL = 未设置,沿用存量 00:00 语义;排期与防重仍按自然日,不受时刻影响。
+  IntColumn get timeHour => integer().nullable()(); // 0-23
+  IntColumn get timeMinute => integer().nullable()(); // 0-59
+
   // 状态
   BoolColumn get enabled => boolean().withDefault(const Constant(true))();
 
@@ -633,7 +638,7 @@ class BeeDatabase extends _$BeeDatabase {
   BeeDatabase.forTesting(QueryExecutor executor) : super(executor);
 
   @override
-  int get schemaVersion => 40;
+  int get schemaVersion => 41;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -1455,6 +1460,21 @@ class BeeDatabase extends _$BeeDatabase {
             );
             await _reconcileLegacyValuationAccountsOnV40Upgrade();
             logger.info('DBMigration', 'v40 迁移完成');
+          }
+          if (from < 41) {
+            logger.info('DBMigration', '开始迁移到 v41: 周期账单记账时间(time_hour/time_minute)');
+            // 不回填:NULL = 未设置,沿用存量 00:00 生成行为一字不差。
+            await _addColumnIfMissing(
+              'recurring_transactions',
+              'time_hour',
+              'ALTER TABLE recurring_transactions ADD COLUMN time_hour INTEGER;',
+            );
+            await _addColumnIfMissing(
+              'recurring_transactions',
+              'time_minute',
+              'ALTER TABLE recurring_transactions ADD COLUMN time_minute INTEGER;',
+            );
+            logger.info('DBMigration', 'v41 迁移完成');
           }
         },
         onCreate: (m) async {

@@ -1826,6 +1826,7 @@
     "recurringTransactionAdd": "新增週期帳單",
     "recurringTransactionDaily": "每天",
     "recurringTransactionDayOfMonth": "每月第幾天",
+    "recurringTransactionTime": "記帳時間",
     "recurringTransactionDeleteConfirm": "確定要刪除這個週期帳單嗎？",
     "recurringTransactionEdit": "編輯週期帳單",
     "recurringTransactionEmpty": "暫無週期帳單",

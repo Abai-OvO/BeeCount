@@ -10,6 +10,9 @@ mixin _RecurringEditorActions on ConsumerState<RecurringEditorControls> {
   late DateTime _startDate;
   DateTime? _endDate;
   int? _dayOfMonth;
+  // v41 记账时刻:新建默认 09:00;存量规则(NULL)按 00:00 显示,保存后落库
+  int _timeHour = 9;
+  int _timeMinute = 0;
   Category? _selectedCategory;
   int? _selectedAccountId, _selectedToAccountId, _selectedLedgerId;
   Set<int>? _tagIds;
@@ -51,6 +54,8 @@ mixin _RecurringEditorActions on ConsumerState<RecurringEditorControls> {
     _dayOfMonth = _frequency == RecurringFrequency.monthly
         ? (rule == null ? today.day : (rule.dayOfMonth ?? _startDate.day))
         : null;
+    _timeHour = rule?.timeHour ?? 9;
+    _timeMinute = rule?.timeMinute ?? 0;
     _selectedAccountId = rule?.accountId;
     _selectedToAccountId = rule?.toAccountId;
     _enabled = rule?.enabled ?? true;
@@ -173,6 +178,35 @@ mixin _RecurringEditorActions on ConsumerState<RecurringEditorControls> {
         labelBuilder: (value) => '$value',
         title: l.recurringTransactionDayOfMonth);
     if (result != null && mounted) setState(() => _dayOfMonth = result);
+  }
+
+  /// v41 记账时刻:与提醒设置同款 BeeTimeWheels 草稿-确认弹层
+  Future<void> _pickTime() async {
+    final l = AppLocalizations.of(context);
+    var draft = TimeOfDay(hour: _timeHour, minute: _timeMinute);
+    final value = await showBeeSheet<TimeOfDay>(context,
+        title: l.commonSelectTime,
+        child: StatefulBuilder(
+            builder: (context, setDraft) => BeeTimeWheels(
+                value: draft, onChanged: (v) => setDraft(() => draft = v))),
+        footer: Row(children: [
+          Expanded(
+              child: BeeButton(
+                  label: l.commonCancel,
+                  kind: BeeButtonKind.secondary,
+                  onPressed: () => Navigator.pop(context))),
+          const SizedBox(width: 8),
+          Expanded(
+              child: BeeButton(
+                  label: l.commonOk,
+                  onPressed: () => Navigator.pop(context, draft))),
+        ]));
+    if (mounted && value != null) {
+      setState(() {
+        _timeHour = value.hour;
+        _timeMinute = value.minute;
+      });
+    }
   }
 
   @override
@@ -578,6 +612,8 @@ mixin _RecurringEditorActions on ConsumerState<RecurringEditorControls> {
           updateLastGeneratedDate: shouldResetCursor,
           currencyCode: _currencyCode,
           tagIds: _tagIds?.toList(),
+          timeHour: _timeHour,
+          timeMinute: _timeMinute,
         );
       } else {
         await repo.addRecurringTransaction(
@@ -597,6 +633,8 @@ mixin _RecurringEditorActions on ConsumerState<RecurringEditorControls> {
           endDate: normalizedEnd,
           currencyCode: _currencyCode,
           tagIds: _tagIds?.toList(),
+          timeHour: _timeHour,
+          timeMinute: _timeMinute,
         );
       }
 

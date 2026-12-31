@@ -89,6 +89,8 @@ class LocalRecurringTransactionRepository
     bool enabled = true,
     String? currencyCode,
     List<int>? tagIds,
+    int? timeHour,
+    int? timeMinute,
   }) =>
       db.transaction(() async {
         final tags =
@@ -113,6 +115,8 @@ class LocalRecurringTransactionRepository
                 currencyCode: d.Value(_normalizeCurrency(currencyCode)),
                 tagSyncIdsJson:
                     tags == null ? const d.Value.absent() : d.Value(tags),
+                timeHour: d.Value(timeHour),
+                timeMinute: d.Value(timeMinute),
               ),
             );
       });
@@ -148,6 +152,8 @@ class LocalRecurringTransactionRepository
     bool updateLastGeneratedDate = false,
     String? currencyCode,
     List<int>? tagIds,
+    int? timeHour,
+    int? timeMinute,
   }) =>
       db.transaction(() async {
         final tags =
@@ -181,6 +187,8 @@ class LocalRecurringTransactionRepository
             currencyCode: d.Value(_normalizeCurrency(currencyCode)),
             tagSyncIdsJson:
                 tags == null ? const d.Value.absent() : d.Value(tags),
+            timeHour: d.Value(timeHour),
+            timeMinute: d.Value(timeMinute),
             updatedAt: d.Value(DateTime.now()),
           ),
         );

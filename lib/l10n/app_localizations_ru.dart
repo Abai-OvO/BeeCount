@@ -4000,6 +4000,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get recurringTransactionDayOfMonth => 'День месяца';
 
   @override
+  String get recurringTransactionTime => 'Billing Time';
+
+  @override
   String get recurringTransactionStartDate => 'Дата начала';
 
   @override

@@ -472,4 +472,128 @@ void main() {
     await trackedRepo.deleteLedger(99);
     expect(await trackedRepo.getRecurringTransactionsByLedger(99), isEmpty);
   });
+
+  // v41 记账时间:生成账单的 happenedAt 带规则设置的时刻;
+  // 排期/防重/游标仍按自然日,不受时刻影响。
+  group('v41 记账时间(time_hour/time_minute)', () {
+    test('设置 09:30 → 生成账单 happenedAt 为今日 09:30,游标仍为零点', () async {
+      final id = await repo.addRecurringTransaction(
+        ledgerId: ledgerId,
+        type: 'expense',
+        amount: 10,
+        frequency: 'daily',
+        interval: 1,
+        startDate: DateTime.now(),
+        timeHour: 9,
+        timeMinute: 30,
+      );
+
+      final service = RecurringTransactionService(repo);
+      final generated = await service.generatePendingTransactions();
+
+      expect(generated, hasLength(1));
+      final at = generated.first.happenedAt;
+      expectIsToday(at);
+      expect(at.hour, 9);
+      expect(at.minute, 30);
+      expect(at.second, 0);
+
+      final rule =
+          (await repo.getRecurringTransactionsByLedger(ledgerId)).single;
+      expect(rule.id, id);
+      expect(rule.timeHour, 9);
+      expect(rule.timeMinute, 30);
+      // 游标按自然日零点推进,不带时刻
+      final cursor = rule.lastGeneratedDate!;
+      expect(cursor.hour, 0);
+      expect(cursor.minute, 0);
+    });
+
+    test('未设置时间(NULL) → 沿用存量 00:00 语义', () async {
+      await repo.addRecurringTransaction(
+        ledgerId: ledgerId,
+        type: 'expense',
+        amount: 10,
+        frequency: 'daily',
+        interval: 1,
+        startDate: DateTime.now(),
+      );
+
+      final service = RecurringTransactionService(repo);
+      final generated = await service.generatePendingTransactions();
+
+      expect(generated, hasLength(1));
+      final at = generated.first.happenedAt;
+      expectIsToday(at);
+      expect(at.hour, 0);
+      expect(at.minute, 0);
+    });
+
+    test('带时刻规则同日不重复生成(防重保持天粒度)', () async {
+      final id = await repo.addRecurringTransaction(
+        ledgerId: ledgerId,
+        type: 'expense',
+        amount: 10,
+        frequency: 'daily',
+        interval: 1,
+        startDate: DateTime.now(),
+        timeHour: 21,
+        timeMinute: 45,
+      );
+
+      final service = RecurringTransactionService(repo);
+      expect(await service.generatePendingTransactions(), hasLength(1));
+
+      // 同一天再次扫描:游标=今天零点,09:00/21:45 时刻不得让它判定"今天还没生成"
+      expect(await service.generatePendingTransactions(), isEmpty);
+
+      final rule =
+          (await repo.getRecurringTransactionsByLedger(ledgerId)).single;
+      expect(rule.id, id);
+      expect(rule.timeHour, 21);
+    });
+
+    test('updateRecurringTransaction 持久化并清除时刻', () async {
+      final id = await repo.addRecurringTransaction(
+        ledgerId: ledgerId,
+        type: 'expense',
+        amount: 10,
+        frequency: 'daily',
+        interval: 1,
+        startDate: DateTime.now(),
+        timeHour: 8,
+        timeMinute: 15,
+      );
+      await repo.updateRecurringTransaction(
+        id: id,
+        ledgerId: ledgerId,
+        type: 'expense',
+        amount: 20,
+        frequency: 'daily',
+        interval: 1,
+        startDate: DateTime.now(),
+        timeHour: 14,
+        timeMinute: 5,
+      );
+
+      var rule =
+          (await repo.getRecurringTransactionsByLedger(ledgerId)).single;
+      expect(rule.timeHour, 14);
+      expect(rule.timeMinute, 5);
+
+      // 传 null 清除 → 回到 00:00 存量语义
+      await repo.updateRecurringTransaction(
+        id: id,
+        ledgerId: ledgerId,
+        type: 'expense',
+        amount: 20,
+        frequency: 'daily',
+        interval: 1,
+        startDate: DateTime.now(),
+      );
+      rule = (await repo.getRecurringTransactionsByLedger(ledgerId)).single;
+      expect(rule.timeHour, isNull);
+      expect(rule.timeMinute, isNull);
+    });
+  });
 }

@@ -3872,6 +3872,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get recurringTransactionDayOfMonth => 'Giorno del mese';
 
   @override
+  String get recurringTransactionTime => 'Billing Time';
+
+  @override
   String get recurringTransactionStartDate => 'Data di inizio';
 
   @override

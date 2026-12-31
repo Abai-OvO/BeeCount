@@ -235,6 +235,12 @@ class _RecurringEditorControlsState
           value: '${_dayOfMonth ?? 1}',
           icon: 'CalendarDays',
           onSelect: _pickDayOfMonth),
+      BeeRecurringEditorField.time: BeeRecurringEditorValue(
+          label: l.recurringTransactionTime,
+          value:
+              '${_timeHour.toString().padLeft(2, '0')}:${_timeMinute.toString().padLeft(2, '0')}',
+          icon: 'Watch',
+          onSelect: _pickTime),
       BeeRecurringEditorField.startDate: BeeRecurringEditorValue(
           label: l.recurringTransactionStartDate,
           value: DateFormat.yMd().format(_startDate),

@@ -799,6 +799,8 @@ class RecurringTransactionItem {
   final String? endDate;
   final bool enabled;
   final String? currencyCode; // v32(#444)模板币种;null = 账本本位币
+  final int? timeHour; // v41 记账时刻(0-23);null = 未设置(00:00)
+  final int? timeMinute; // v41 记账时刻(0-59)
 
   const RecurringTransactionItem({
     required this.ledgerName,
@@ -818,6 +820,8 @@ class RecurringTransactionItem {
     this.endDate,
     required this.enabled,
     this.currencyCode,
+    this.timeHour,
+    this.timeMinute,
   });
 
   Map<String, dynamic> toMap() {
@@ -840,6 +844,8 @@ class RecurringTransactionItem {
     if (monthOfYear != null) map['month_of_year'] = monthOfYear;
     if (endDate != null) map['end_date'] = endDate;
     if (currencyCode != null) map['currency_code'] = currencyCode;
+    if (timeHour != null) map['time_hour'] = timeHour;
+    if (timeMinute != null) map['time_minute'] = timeMinute;
     return map;
   }
 
@@ -862,6 +868,8 @@ class RecurringTransactionItem {
       endDate: map['end_date'] as String?,
       enabled: map['enabled'] as bool,
       currencyCode: map['currency_code'] as String?,
+      timeHour: map['time_hour'] as int?,
+      timeMinute: map['time_minute'] as int?,
     );
   }
 
@@ -894,6 +902,8 @@ class RecurringTransactionItem {
       endDate: rt.endDate?.toIso8601String(),
       enabled: rt.enabled,
       currencyCode: rt.currencyCode,
+      timeHour: rt.timeHour,
+      timeMinute: rt.timeMinute,
     );
   }
 }
@@ -2888,6 +2898,8 @@ class ConfigExportService {
             endDate: item.endDate != null ? DateTime.parse(item.endDate!) : null,
             enabled: item.enabled,
             currencyCode: item.currencyCode,
+            timeHour: item.timeHour,
+            timeMinute: item.timeMinute,
             tagIds: item.tagNames
                 .map((name) => tagIdByName[name])
                 .whereType<int>()

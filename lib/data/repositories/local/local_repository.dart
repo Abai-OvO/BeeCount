@@ -2669,6 +2669,8 @@ class LocalRepository extends BaseRepository {
     bool enabled = true,
     String? currencyCode,
     List<int>? tagIds,
+    int? timeHour,
+    int? timeMinute,
   }) =>
       _recurringTransactionRepo.addRecurringTransaction(
         ledgerId: ledgerId,
@@ -2688,6 +2690,8 @@ class LocalRepository extends BaseRepository {
         enabled: enabled,
         currencyCode: currencyCode,
         tagIds: tagIds,
+        timeHour: timeHour,
+        timeMinute: timeMinute,
       );
 
   @override
@@ -2712,6 +2716,8 @@ class LocalRepository extends BaseRepository {
     bool updateLastGeneratedDate = false,
     String? currencyCode,
     List<int>? tagIds,
+    int? timeHour,
+    int? timeMinute,
   }) =>
       _recurringTransactionRepo.updateRecurringTransaction(
         id: id,
@@ -2734,6 +2740,8 @@ class LocalRepository extends BaseRepository {
         updateLastGeneratedDate: updateLastGeneratedDate,
         currencyCode: currencyCode,
         tagIds: tagIds,
+        timeHour: timeHour,
+        timeMinute: timeMinute,
       );
 
   @override
@@ -2744,7 +2752,8 @@ class LocalRepository extends BaseRepository {
     // Local-First: check Cloud ownership before acquiring the SQLite write
     // transaction lock so a network version probe never stalls DB writes.
     if (await cloudExecutesRecurring()) return null;
-    final targetDay =
+    // 排期与防重一律按自然日零点比较;时刻只体现在生成账单的 happenedAt 上。
+    final targetDate =
         DateTime(scheduledDate.year, scheduledDate.month, scheduledDate.day);
     return db.transaction(() async {
       final current = await (db.select(db.recurringTransactions)
@@ -2768,7 +2777,7 @@ class LocalRepository extends BaseRepository {
           current.lastGeneratedDate!.month,
           current.lastGeneratedDate!.day,
         );
-        if (!targetDay.isAfter(lastDay)) return null;
+        if (!targetDate.isAfter(lastDay)) return null;
       }
 
       final ledger = await getLedgerById(current.ledgerId);
@@ -2791,6 +2800,14 @@ class LocalRepository extends BaseRepository {
       final txCurrency =
           current.accountId != null ? null : current.currencyCode;
       final tags = await db.resolveTagsBySyncIds(ledger, current.tagSyncIds);
+      // v41:记账时刻带规则设置的时间,未设置(NULL)沿用 00:00 存量语义
+      final happenedAt = DateTime(
+        targetDate.year,
+        targetDate.month,
+        targetDate.day,
+        current.timeHour ?? 0,
+        current.timeMinute ?? 0,
+      );
       final txId = await addTransaction(
         ledgerId: current.ledgerId,
         type: current.type,
@@ -2798,13 +2815,13 @@ class LocalRepository extends BaseRepository {
         categoryId: current.categoryId,
         accountId: current.accountId,
         toAccountId: current.toAccountId,
-        happenedAt: targetDay,
+        happenedAt: happenedAt,
         note: current.note,
         recurringId: current.id,
         currencyCode: txCurrency,
         tagIds: tags.map((tag) => tag.id).toList(),
       );
-      await updateLastGeneratedDate(current.id, targetDay);
+      await updateLastGeneratedDate(current.id, targetDate);
       return await _transactionRepo.getTransactionById(txId);
     });
   }

@@ -11,6 +11,7 @@ enum BeeRecurringEditorField {
   frequency,
   interval,
   dayOfMonth,
+  time,
   startDate,
   endDate,
 }
@@ -150,6 +151,9 @@ class BeeRecurringEditorForm extends StatelessWidget {
           BeeRecurringEditorField.frequency,
           if (showInterval) BeeRecurringEditorField.interval,
           if (showDayOfMonth) BeeRecurringEditorField.dayOfMonth,
+          // Hosts opt in by supplying a value; Cloud rules hide the row.
+          if (values.containsKey(BeeRecurringEditorField.time))
+            BeeRecurringEditorField.time,
           BeeRecurringEditorField.startDate,
           BeeRecurringEditorField.endDate,
         ],

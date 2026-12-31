@@ -285,7 +285,11 @@ class RecurringBillBinding extends ConsumerWidget {
         nextRunMuted = true;
       } else {
         final next = upcoming.first;
-        nextRunLabel = DateFormat.MMMd(localeName).format(next.date);
+        // v41:设置了记账时刻则一并展示;未设置(存量 00:00)保持纯日期
+        nextRunLabel = DateFormat.MMMd(localeName).format(next.date) +
+            (recurring.timeHour == null
+                ? ''
+                : ' ${recurring.timeHour.toString().padLeft(2, '0')}:${(recurring.timeMinute ?? 0).toString().padLeft(2, '0')}');
         final String relative;
         if (next.daysFromToday <= 0) {
           relative = l.calendarToday;
